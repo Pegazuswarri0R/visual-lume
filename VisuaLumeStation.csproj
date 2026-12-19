@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>VisuaLumeStation</AssemblyName>
+    <RootNamespace>VisuaLumeStation</RootNamespace>
+    <Version>1.5.0</Version>
+    <ApplicationIcon>Assets\brand\visualume.ico</ApplicationIcon>
+    <Authors>Lume Ecosystem</Authors>
+    <Product>Visual Lume</Product>
+    <Description>Visual Lume (Lume Ecosystem) — Studio nativo de personalização Windows 11, papéis de parede do usuário (estáticos e .mp4), monitoramento de hardware em tempo real e controle RGB avançado. 100% transparente e sem telemetria.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
+    <PackageReference Include="HidSharp" Version="2.6.4" />
+    <PackageReference Include="NAudio.Wasapi" Version="3.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>

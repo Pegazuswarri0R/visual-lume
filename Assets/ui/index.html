@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http://127.0.0.1:* https://th.wallhaven.cc https://assets.mixkit.co data:; media-src 'self' http://127.0.0.1:* https://assets.mixkit.co; connect-src 'none'; frame-src 'none';" />
+  <title>Visual Lume — Lume Ecosystem</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar (Identidade Visual Lume Ecosystem) -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="logo.svg" class="brand-logo" alt="Logo Visual Lume" />
+        <div>
+          <div class="brand-title">Visual Lume</div>
+          <div class="brand-sub">Lume Ecosystem • v1.5.0</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-tab="wallpapers">
+          <span class="nav-icon">🖼</span>
+          <span>Papéis de Parede &amp; .MP4</span>
+        </button>
+        <button class="nav-btn" data-tab="monitor">
+          <span class="nav-icon">🌡</span>
+          <span>Monitoramento &amp; Clima</span>
+        </button>
+        <button class="nav-btn" data-tab="rgb">
+          <span class="nav-icon">🌈</span>
+          <span>Luzes RGB &amp; Sequências</span>
+        </button>
+        <button class="nav-btn" data-tab="desktop">
+          <span class="nav-icon">✦</span>
+          <span>Relógio, Dock &amp; Modo Jogo</span>
+        </button>
+        <button class="nav-btn" data-tab="security">
+          <span class="nav-icon">🛡</span>
+          <span>Segurança &amp; Privacidade</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-quick-links">
+        <button id="btnSideGitHub" class="side-link-btn" title="Abrir página do projeto Visual Lume no GitHub">
+          <span>🐙 Página no GitHub</span>
+          <span class="side-link-arrow">↗</span>
+        </button>
+        <button id="btnSideUpdates" class="side-link-btn" title="Verificar atualizações do Visual Lume agora">
+          <span>↻ Verificar Atualizações</span>
+          <span id="sideUpdateDot" class="update-dot hidden" title="Nova versão disponível"></span>
+        </button>
+      </div>
+
+      <div class="sidebar-live">
+        <div class="mini-stat">
+          <span>CPU</span>
+          <strong id="sideCpu">-- °C</strong>
+        </div>
+        <div class="mini-stat">
+          <span>GPU</span>
+          <strong id="sideGpu">-- °C</strong>
+        </div>
+        <div class="mini-stat">
+          <span>FANS</span>
+          <strong id="sideFan">--</strong>
+        </div>
+        <div id="sideGameBadge" class="offline-pill">● 100% Local • Zero Telemetria</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- ON-SCREEN AUTOMATIC UPDATE BANNER (VISIBLE ON ANY TAB) -->
+      <div id="updateBanner" class="update-banner hidden">
+        <div class="update-banner-main">
+          <span class="badge badge-lume">✨ ATUALIZAÇÃO DISPONÍVEL</span>
+          <strong id="updateBannerTitle">Nova versão do Visual Lume disponível!</strong>
+          <span id="updateBannerSubtitle" class="muted">Suas configurações, pastas e perfis ficam 100% preservados.</span>
+        </div>
+        <div class="update-banner-actions">
+          <button id="btnBannerUpdateNow" class="btn btn-sm btn-primary">⬇ Atualizar Agora</button>
+          <button id="btnBannerNotes" class="btn btn-sm btn-ghost">📋 Novidades</button>
+          <button id="btnBannerGitHub" class="btn btn-sm btn-ghost">🐙 GitHub</button>
+          <button id="btnBannerDismiss" class="btn btn-sm btn-ghost" title="Fechar aviso">✕</button>
+        </div>
+        <div id="updateBannerProgressWrap" class="progress-bar hidden" style="margin-top:8px;">
+          <div id="updateBannerProgressBar" class="progress-fill lume"></div>
+        </div>
+        <div id="updateBannerStatus" class="muted hidden" style="margin-top:6px;"></div>
+      </div>
+      <!-- TAB 1: WALLPAPERS & MP4 -->
+      <section id="tab-wallpapers" class="tab-panel active">
+        <header class="page-header">
+          <div>
+            <h1>Papéis de Parede do Usuário &amp; Vídeos .MP4</h1>
+            <p>Nenhum papel de parede embutido. Aponte sua pasta local de imagens e vídeos animados (.mp4, .webm, .mkv).</p>
+          </div>
+          <div class="header-actions">
+            <button id="btnPickFolder" class="btn btn-primary">📁 Escolher Pasta</button>
+            <button id="btnRescanFolder" class="btn btn-ghost">↻ Atualizar</button>
+            <button id="btnOpenFolder" class="btn btn-ghost">↗ Abrir Pasta</button>
+            <button id="btnRestoreWallpaper" class="btn btn-danger-soft">↺ Restaurar Original</button>
+          </div>
+        </header>
+
+        <div class="wp-source-tabs">
+          <button id="btnWpViewLocal" class="wp-src-tab active">📁 Minha Pasta Local</button>
+          <button id="btnWpViewOnline" class="wp-src-tab">🌐 Motor de Busca Online (4K Estático &amp; .MP4 Animado)</button>
+        </div>
+
+        <div id="wpOnlinePanel" class="card online-search-panel hidden">
+          <div class="card-title-row">
+            <div>
+              <strong>🌐 Buscar Wallpapers Online — Estáticos 4K (Wallhaven) &amp; Com Movimento .MP4 (Mixkit)</strong>
+              <span id="onlineCountBadge" class="badge badge-cyan">Sob demanda</span>
+            </div>
+            <div class="segmented" id="onlineModeGroup">
+              <button class="seg-btn active" data-mode="all">Todos</button>
+              <button class="seg-btn" data-mode="video">Com Movimento (.MP4)</button>
+              <button class="seg-btn" data-mode="image">Estáticos (4K)</button>
+            </div>
+          </div>
+          <div class="online-search-row">
+            <input type="text" id="inpOnlineSearch" class="input-sm" placeholder="Busque por tema (ex: cyberpunk, neon, espaço, chuva, natureza, anime, oceano)..." />
+            <button id="btnOnlineSearch" class="btn btn-primary">⌕ Buscar Wallpapers</button>
+          </div>
+          <div class="tag-chips" id="onlineQuickTags">
+            <button class="tag-chip" data-q="cyberpunk">Cyberpunk</button>
+            <button class="tag-chip" data-q="neon">Neon</button>
+            <button class="tag-chip" data-q="space">Espaço</button>
+            <button class="tag-chip" data-q="rain">Chuva</button>
+            <button class="tag-chip" data-q="nature">Natureza</button>
+            <button class="tag-chip" data-q="ocean">Oceano</button>
+            <button class="tag-chip" data-q="city">Cidade</button>
+            <button class="tag-chip" data-q="abstract">Abstrato</button>
+            <button class="tag-chip" data-q="forest">Floresta</button>
+            <button class="tag-chip" data-q="fire">Fogo</button>
+            <button class="tag-chip" data-q="gaming">Gaming</button>
+            <button class="tag-chip" data-q="dark">Dark</button>
+          </div>
+          <div id="onlineStatusText" class="muted">Digite um tema ou clique numa tag acima para buscar papéis de parede estáticos 4K ou vídeos animados .mp4.</div>
+          <div id="onlineGrid" class="wp-grid"></div>
+        </div>
+
+        <div id="wpLocalPanel" class="wp-local-wrap">
+        <div class="card folder-bar">
+          <div class="folder-info">
+            <span class="badge badge-lume">PASTA ATUAL</span>
+            <span id="folderPathText" class="mono">Nenhuma pasta selecionada ainda</span>
+          </div>
+          <div class="folder-filters">
+            <label class="toggle-inline">
+              <input type="checkbox" id="chkSubfolders" />
+              <span>Incluir subpastas</span>
+            </label>
+            <div class="segmented" id="wpFilterGroup">
+              <button class="seg-btn active" data-filter="all">Todos</button>
+              <button class="seg-btn" data-filter="video">Vídeos (.MP4)</button>
+              <button class="seg-btn" data-filter="image">Imagens</button>
+            </div>
+            <input type="text" id="wpSearch" class="input-sm" placeholder="Buscar na pasta..." />
+          </div>
+        </div>
+
+        <div class="card video-controls">
+          <div class="vc-header">
+            <div>
+              <strong>Motor de Papel de Parede Animado (.MP4) &amp; Ajustes Visuais</strong>
+              <span id="activeWpBadge" class="badge badge-purple">Inativo</span>
+            </div>
+            <button id="btnStopVideo" class="btn btn-sm btn-danger-soft">⏹ Parar Vídeo</button>
+          </div>
+          <div class="vc-grid">
+            <label class="ctrl-item">
+              <span>Enquadramento</span>
+              <select id="selVideoFit" class="select-sm">
+                <option value="cover">Preencher tela (Cover)</option>
+                <option value="contain">Ajustar inteiro (Contain)</option>
+                <option value="fill">Esticar (Fill)</option>
+              </select>
+            </label>
+            <label class="ctrl-item">
+              <span>Velocidade (<b id="lblSpeed">1.00x</b>)</span>
+              <input type="range" id="rngSpeed" min="0.25" max="2.0" step="0.05" value="1.0" />
+            </label>
+            <label class="ctrl-item">
+              <span>Volume (<b id="lblVolume">0%</b>)</span>
+              <input type="range" id="rngVolume" min="0" max="1" step="0.05" value="0" />
+            </label>
+            <label class="ctrl-item">
+              <span>Brilho (<b id="lblBright">100%</b>)</span>
+              <input type="range" id="rngBright" min="0.4" max="1.5" step="0.05" value="1.0" />
+            </label>
+            <label class="ctrl-item">
+              <span>Saturação (<b id="lblSat">100%</b>)</span>
+              <input type="range" id="rngSat" min="0" max="1.8" step="0.05" value="1.0" />
+            </label>
+            <label class="ctrl-item">
+              <span>Desfoque (<b id="lblBlur">0px</b>)</span>
+              <input type="range" id="rngBlur" min="0" max="16" step="1" value="0" />
+            </label>
+          </div>
+          <div class="vc-switches">
+            <label class="toggle-inline"><input type="checkbox" id="chkVideoMuted" /><span>Mudo no vídeo</span></label>
+            <label class="toggle-inline"><input type="checkbox" id="chkPauseFs" /><span>Pausar vídeo automaticamente em jogos/tela cheia</span></label>
+            <label class="toggle-inline"><input type="checkbox" id="chkSyncLock" /><span>Aplicar imagens também na Tela de Bloqueio</span></label>
+            <label class="toggle-inline"><input type="checkbox" id="chkSlideshow" /><span>Troca automática a cada</span></label>
+            <input type="number" id="numSlideMin" class="input-xs" min="1" max="1440" value="15" />
+            <span class="muted">min</span>
+          </div>
+        </div>
+
+        <div id="wallpaperGrid" class="wp-grid"></div>
+        <div id="wallpaperEmpty" class="empty-state hidden">
+          <div class="empty-icon">🎬</div>
+          <h3>Escolha a sua pasta de Papéis de Parede</h3>
+          <p>Clique em <b>Escolher Pasta</b> acima para listar suas fotos (.jpg, .png, .webp) e seus vídeos animados (.mp4, .webm, .mkv).</p>
+          <button id="btnPickFolderEmpty" class="btn btn-primary">📁 Selecionar Pasta Agora</button>
+        </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PC MONITORING & WEATHER (UP TO 3 LOCATIONS) -->
+      <section id="tab-monitor" class="tab-panel">
+        <header class="page-header">
+          <div>
+            <h1>Monitoramento de Hardware &amp; Clima (até 3 Locais)</h1>
+            <p id="hwBackendsText">Lendo sensores de CPU, GPU, Fans, RAM e Discos...</p>
+          </div>
+          <div class="header-actions">
+            <span id="adminBadge" class="badge badge-amber hidden">Modo Usuário</span>
+            <button id="btnRestartAdmin" class="btn btn-ghost hidden">🛡 Abrir como Admin (Fans da Placa-Mãe)</button>
+          </div>
+        </header>
+
+        <div class="metrics-grid">
+          <div class="card metric-card glow-lume">
+            <div class="metric-top">
+              <span class="metric-label">PROCESSADOR (CPU)</span>
+              <span id="cpuClock" class="badge badge-lume">-- MHz</span>
+            </div>
+            <div class="metric-big" id="cpuTemp">-- °C</div>
+            <div class="metric-name" id="cpuName">Detectando CPU...</div>
+            <div class="progress-bar"><div id="cpuLoadBar" class="progress-fill lume"></div></div>
+            <div class="metric-foot">
+              <span id="cpuLoad">Uso: --%</span>
+              <span id="cpuPower">-- W</span>
+            </div>
+          </div>
+
+          <div class="card metric-card glow-cyan">
+            <div class="metric-top">
+              <span class="metric-label">PLACA DE VÍDEO (GPU)</span>
+              <span id="gpuClock" class="badge badge-cyan">-- MHz</span>
+            </div>
+            <div class="metric-big" id="gpuTemp">-- °C</div>
+            <div class="metric-name" id="gpuName">Detectando GPU...</div>
+            <div class="progress-bar"><div id="gpuLoadBar" class="progress-fill cyan"></div></div>
+            <div class="metric-foot">
+              <span id="gpuLoad">Uso: --%</span>
+              <span id="gpuVram">VRAM: -- / -- MB</span>
+              <span id="gpuPower">-- W</span>
+            </div>
+          </div>
+
+          <div class="card metric-card glow-purple">
+            <div class="metric-top">
+              <span class="metric-label">MEMÓRIA RAM</span>
+              <span id="ramPct" class="badge badge-purple">--%</span>
+            </div>
+            <div class="metric-big" id="ramUsed">-- GB</div>
+            <div class="metric-name" id="ramTotal">Total: -- GB</div>
+            <div class="progress-bar"><div id="ramBar" class="progress-fill purple"></div></div>
+            <div class="metric-foot">
+              <span id="mbName">Placa-Mãe: --</span>
+              <span id="uptimeText">Ativo: --</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="monitor-two-col">
+          <div class="card">
+            <div class="card-title-row">
+              <strong>Histórico Térmico ao Vivo (60s)</strong>
+              <div class="legend">
+                <span class="leg-dot lume"></span> CPU °C
+                <span class="leg-dot cyan"></span> GPU °C
+              </div>
+            </div>
+            <canvas id="tempChart" width="640" height="210"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <strong>Velocidade dos Fans &amp; Refrigeração</strong>
+              <span class="badge badge-lume" id="fanCountBadge">0 sensores</span>
+            </div>
+            <div id="fansList" class="fans-list"></div>
+          </div>
+        </div>
+
+        <!-- WEATHER MONITORING (UP TO 3 LOCATIONS - OPT-IN) -->
+        <div class="card weather-section">
+          <div class="card-title-row">
+            <div>
+              <strong>🌤 Monitoramento do Tempo (até 3 Locais)</strong>
+              <span class="badge badge-cyan" id="weatherCountBadge">0 / 3 locais</span>
+            </div>
+            <div class="header-actions">
+              <label class="toggle-inline">
+                <input type="checkbox" id="chkWeatherEnabled" />
+                <span>Ativar consulta de clima (opcional)</span>
+              </label>
+              <label class="toggle-inline">
+                <input type="checkbox" id="chkDesktopWeatherQuick" />
+                <span>Exibir no Desktop (Arrastável)</span>
+              </label>
+              <button id="btnWeatherRefresh" class="btn btn-sm btn-ghost">↻ Atualizar Clima</button>
+            </div>
+          </div>
+
+          <div class="weather-search-bar">
+            <input type="text" id="inpWeatherSearch" class="input-sm" placeholder="Buscar cidade (ex: São Paulo, Curitiba, Lisboa)..." />
+            <button id="btnWeatherSearch" class="btn btn-sm btn-primary">⌕ Buscar Cidade</button>
+          </div>
+          <div class="vc-grid">
+            <label class="ctrl-item">
+              <span>Opacidade no Desktop (<b id="lblWeatherOpQuick">78%</b>)</span>
+              <input type="range" id="rngWeatherOpQuick" min="0.15" max="1" step="0.05" value="0.78" />
+            </label>
+            <label class="ctrl-item">
+              <span>Largura no Desktop (<b id="lblWeatherWidthQuick">305px</b>)</span>
+              <input type="range" id="rngWeatherWidthQuick" min="250" max="520" step="5" value="305" />
+            </label>
+            <label class="ctrl-item">
+              <span>Escala do Conteúdo (<b id="lblWeatherScaleQuick">1.00x</b>)</span>
+              <input type="range" id="rngWeatherScaleQuick" min="0.75" max="1.5" step="0.05" value="1.0" />
+            </label>
+          </div>
+          <div id="weatherSearchResults" class="weather-results hidden"></div>
+          <div id="weatherCards" class="weather-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <strong>Armazenamento &amp; Temperaturas NVMe / SSD</strong>
+          </div>
+          <div id="drivesList" class="drives-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: RGB STUDIO -->
+      <section id="tab-rgb" class="tab-panel">
+        <header class="page-header">
+          <div>
+            <h1>Estúdio RGB — Fans, Memórias RAM &amp; Placas</h1>
+            <p>Combine efeitos modernos, sequências sincronizadas, modo térmico, áudio reativo e controle individual por zona.</p>
+          </div>
+          <div class="header-actions">
+            <label class="power-switch">
+              <input type="checkbox" id="chkRgbPower" checked />
+              <span>Iluminação Ativa</span>
+            </label>
+            <button id="btnRgbReconnect" class="btn btn-primary">⚡ Conectar Hardware RGB</button>
+          </div>
+        </header>
+
+        <div class="rgb-hero">
+          <div class="card case-preview-card">
+            <div class="card-title-row">
+              <strong>Prévia em Tempo Real do Gabinete</strong>
+              <div class="hw-status-pills">
+                <span id="pillOpenRgb" class="badge badge-muted">OpenRGB: Offline</span>
+                <span id="pillGigaHid" class="badge badge-muted">Gigabyte HID: --</span>
+              </div>
+            </div>
+
+            <div class="pc-chassis">
+              <div class="chassis-top-fans">
+                <div class="fan-ring" id="visFan0"><div class="fan-hub">TOP 1</div></div>
+                <div class="fan-ring" id="visFan1"><div class="fan-hub">TOP 2</div></div>
+              </div>
+              <div class="chassis-middle">
+                <div class="fan-ring small" id="visFan2"><div class="fan-hub">REAR</div></div>
+                <div class="mobo-box" id="visMobo">
+                  <div class="mobo-label">PLACA-MÃE &amp; VRM</div>
+                  <div class="mobo-strip" id="visMoboStrip"></div>
+                  <div class="ram-bank" id="visRamBank">
+                    <div class="ram-stick" id="visRam0"></div>
+                    <div class="ram-stick" id="visRam1"></div>
+                    <div class="ram-stick" id="visRam2"></div>
+                    <div class="ram-stick" id="visRam3"></div>
+                  </div>
+                  <div class="gpu-bar" id="visGpuBar"><span>RTX GPU LED</span></div>
+                </div>
+                <div class="front-fans">
+                  <div class="fan-ring small" id="visFan3"><div class="fan-hub">F1</div></div>
+                  <div class="fan-ring small" id="visFan4"><div class="fan-hub">F2</div></div>
+                  <div class="fan-ring small" id="visFan5"><div class="fan-hub">F3</div></div>
+                </div>
+              </div>
+              <div class="chassis-strip" id="visArgStrip"></div>
+            </div>
+          </div>
+
+          <div class="card rgb-controls-card">
+            <strong>Ajustes Globais da Sequência</strong>
+            <div class="color-row">
+              <label class="color-pick"><span>Cor 1</span><input type="color" id="colRgb1" value="#8CFF1A" /></label>
+              <label class="color-pick"><span>Cor 2</span><input type="color" id="colRgb2" value="#00F0FF" /></label>
+              <label class="color-pick"><span>Cor 3</span><input type="color" id="colRgb3" value="#8B5CF6" /></label>
+            </div>
+
+            <label class="ctrl-item">
+              <span>Brilho Geral (<b id="lblRgbBright">90%</b>)</span>
+              <input type="range" id="rngRgbBright" min="0.05" max="1" step="0.05" value="0.9" />
+            </label>
+            <label class="ctrl-item">
+              <span>Velocidade da Sequência (<b id="lblRgbSpeed">1.0x</b>)</span>
+              <input type="range" id="rngRgbSpeed" min="0.2" max="3.0" step="0.1" value="1.0" />
+            </label>
+            <label class="toggle-inline">
+              <input type="checkbox" id="chkRgbReverse" />
+              <span>Inverter direção da onda / sequência</span>
+            </label>
+
+            <div class="divider"></div>
+            <strong>Perfis Salvos</strong>
+            <div class="profile-save-row">
+              <input type="text" id="inpProfileName" class="input-sm" placeholder="Nome do perfil (ex: Lume Neon)" />
+              <button id="btnSaveProfile" class="btn btn-sm btn-primary">Salvar</button>
+            </div>
+            <div id="profilesList" class="profiles-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <strong>Combinações e Sequências Modernas (14 Modos)</strong>
+            <span class="muted">Clique para aplicar instantaneamente em todo o PC</span>
+          </div>
+          <div id="rgbEffectsGrid" class="effects-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <strong>Controle Individual por Componente (Fans, Memórias RAM, Placa-Mãe, GPU, Fitas)</strong>
+          </div>
+          <div id="zonesGrid" class="zones-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <strong>Dispositivos Físicos Detectados &amp; Ponte de Hardware</strong>
+          </div>
+          <div class="bridge-row">
+            <label class="ctrl-item compact">
+              <span>OpenRGB Host</span>
+              <input type="text" id="inpOrgbHost" class="input-sm" value="127.0.0.1" />
+            </label>
+            <label class="ctrl-item compact">
+              <span>Porta SDK</span>
+              <input type="number" id="inpOrgbPort" class="input-xs" value="6742" />
+            </label>
+            <label class="toggle-inline"><input type="checkbox" id="chkAutoOrgb" checked /><span>Auto-conectar OpenRGB SDK</span></label>
+            <label class="toggle-inline"><input type="checkbox" id="chkGigaHid" checked /><span>Ponte Gigabyte ITE USB HID</span></label>
+          </div>
+          <div id="rgbDevicesList" class="devices-list"></div>
+          <p class="hint-box">
+            💡 Para controlar 100% dos LEDs físicos (placa-mãe Gigabyte AORUS, memórias XPG/ADATA, fans ARGB e GPU RTX), inicie o <b>OpenRGB</b> com <i>SDK Server → Start Server</i> (porta 6742). O Visual Lume conecta automaticamente e envia todas as sequências em 25 FPS!
+          </p>
+        </div>
+      </section>
+
+      <!-- TAB 4: DESKTOP CLOCK, DOCK, HUD & GAME MODE -->
+      <section id="tab-desktop" class="tab-panel">
+        <header class="page-header">
+          <div>
+            <h1>Relógio Desktop, Dock, Barra &amp; Modo Jogo Automático</h1>
+            <p>Personalize dia/data/hora na área de trabalho com fontes exclusivas e configure a hibernação automática em jogos.</p>
+          </div>
+          <div class="header-actions">
+            <button id="btnTestSpotlight" class="btn btn-primary">⌕ Spotlight (Alt+Espaço)</button>
+            <button id="btnOpenControlCenter" class="btn btn-ghost">🎛 Central (Alt+A)</button>
+            <button id="btnOpenStartMenu" class="btn btn-ghost">⊞ Menu Iniciar (Alt+S)</button>
+            <button id="btnRestoreAll" class="btn btn-danger-soft">↺ Restaurar Tudo</button>
+          </div>
+        </header>
+
+        <!-- CRYSTAL GLASS BAR & MAC DOCK ANIMATION STUDIO (TOTAL USER CONTROL) -->
+        <div class="card clock-studio-card">
+          <div class="setting-head">
+            <div>
+              <strong>💎 Barra Cristal &amp; Dock Estilo Mac (Controle Total de Animações)</strong>
+              <p>Efeito vidro/cristal translúcido com reflexo especular, onda de lupa estilo macOS em 60 FPS e pulo ao abrir apps — ative ou desative cada efeito separadamente.</p>
+            </div>
+            <input type="checkbox" class="switch" id="chkDock" />
+          </div>
+
+          <div class="clock-controls-grid">
+            <label class="ctrl-item">
+              <span>Estilo do Vidro / Cristal</span>
+              <select id="selDockStyle" class="select-sm">
+                <option value="crystal">Vidro Cristal Claro (Estilo Mac)</option>
+                <option value="dark_acrylic">Acrílico Obsidiana (Lume)</option>
+                <option value="tinted">Vidro Cristal Colorido</option>
+                <option value="solid">Sólido Fosco (Sem Vidro)</option>
+              </select>
+            </label>
+            <label class="ctrl-item">
+              <span>Cor do Vidro (Modo Colorido)</span>
+              <input type="color" id="colDockTint" value="#8CFF1A" />
+            </label>
+            <label class="ctrl-item">
+              <span>Opacidade do Vidro (<b id="lblDockOpacity">38%</b>)</span>
+              <input type="range" id="rngDockOpacity" min="0.10" max="0.95" step="0.05" value="0.38" />
+            </label>
+            <label class="ctrl-item">
+              <span>Tamanho dos Ícones (<b id="lblDockIconSize">46px</b>)</span>
+              <input type="range" id="rngDockIconSize" min="34" max="64" step="2" value="46" />
+            </label>
+            <label class="ctrl-item">
+              <span>Zoom Máximo da Lupa Mac (<b id="lblDockMagScale">1.55x</b>)</span>
+              <input type="range" id="rngDockMagScale" min="1.10" max="2.00" step="0.05" value="1.55" />
+            </label>
+            <label class="ctrl-item">
+              <span>Alcance nos Vizinhos (<b id="lblDockMagRange">135px</b>)</span>
+              <input type="range" id="rngDockMagRange" min="60" max="220" step="5" value="135" />
+            </label>
+            <label class="ctrl-item">
+              <span>Elevação Vertical (<b id="lblDockMagLift">14px</b>)</span>
+              <input type="range" id="rngDockMagLift" min="0" max="26" step="1" value="14" />
+            </label>
+          </div>
+
+          <div class="vc-switches">
+            <label class="toggle-inline"><input type="checkbox" id="chkDockMag" checked /><span>Animação Lupa Mac (onda nos ícones)</span></label>
+            <label class="toggle-inline"><input type="checkbox" id="chkDockBounce" checked /><span>Animação de Pulo (Mac Bounce ao clicar)</span></label>
+            <label class="toggle-inline"><input type="checkbox" id="chkDockShimmer" checked /><span>Brilho / Reflexo Cristal animado</span></label>
+            <label class="toggle-inline"><input type="checkbox" id="chkDockRunning" checked /><span>Mostrar Apps Abertos (com ponto indicador)</span></label>
+            <label class="toggle-inline"><input type="checkbox" id="chkDockPinned" checked /><span>Mostrar Atalhos Fixos (Downloads, Lixeira...)</span></label>
+            <label class="toggle-inline"><input type="checkbox" id="chkDockAutoHide" /><span>Ocultar Dock automaticamente (Auto-Hide)</span></label>
+            <button id="btnDisableAllAnim" class="btn btn-sm btn-ghost">⚡ Desativar Animações (Modo Ultra Leve)</button>
+          </div>
+        </div>
+
+        <!-- NATIVE WINDOWS 11 TASKBAR CRYSTAL GLASS (ZERO DLL INJECTION!) -->
+        <div class="card game-mode-card">
+          <div class="setting-head">
+            <div>
+              <strong>🪟 Efeito Vidro / Cristal na Barra Original do Windows 11 (Seguro — Sem Injeção)</strong>
+              <p>Deixa a própria barra de tarefas nativa do Windows 11 com efeito vidro/cristal translúcido sem injetar nenhuma DLL no explorer.exe (100% reversível em 1 clique).</p>
+            </div>
+            <input type="checkbox" class="switch" id="chkNativeTaskbarCrystal" />
+          </div>
+          <div class="clock-controls-grid">
+            <label class="ctrl-item">
+              <span>Modo da Barra Nativa</span>
+              <select id="selNativeTbMode" class="select-sm">
+                <option value="crystal">Vidro Cristal Fosco (Blur)</option>
+                <option value="acrylic">Acrílico Windows 11</option>
+                <option value="clear">Totalmente Transparente</option>
+              </select>
+            </label>
+            <label class="ctrl-item">
+              <span>Cor / Tom do Vidro</span>
+              <input type="color" id="colNativeTbTint" value="#0A1018" />
+            </label>
+            <label class="ctrl-item">
+              <span>Intensidade / Opacidade (<b id="lblNativeTbOp">25%</b>)</span>
+              <input type="range" id="rngNativeTbOp" min="0.02" max="0.85" step="0.03" value="0.25" />
+            </label>
+          </div>
+        </div>
+
+        <!-- MENU INICIAR EM TELA CHEIA (5 ESTILOS + SLIDERS AO VIVO) -->
+        <div class="card clock-studio-card">
+          <div class="setting-head">
+            <div>
+              <strong>⊞ Menu Iniciar em Tela Cheia (Estilo Launchpad)</strong>
+              <p>Abre com <b>Alt + S</b>, pelo Dock, Barra Superior ou Canto Ativo. Clique com o botão direito no fundo do Menu para ajustar a aparência ao vivo.</p>
+            </div>
+            <div class="header-actions">
+              <button id="btnStartMenuLaunch2" class="btn btn-sm btn-primary">⊞ Abrir Menu Agora</button>
+              <input type="checkbox" class="switch" id="chkStartMenuHotkey" checked />
+            </div>
+          </div>
+
+          <div class="tag-chips" id="startMenuPresetGroup">
+            <button class="tag-chip" data-preset="vidro_claro">Vidro claro</button>
+            <button class="tag-chip" data-preset="desfocado">Desfocado</button>
+            <button class="tag-chip" data-preset="escuro_elegante">Escuro elegante</button>
+            <button class="tag-chip" data-preset="nitido">Nítido</button>
+            <button class="tag-chip" data-preset="bem_escuro">Bem escuro</button>
+          </div>
+
+          <div class="clock-controls-grid">
+            <label class="ctrl-item">
+              <span>Desfoque (<b id="lblSmBlur">22px</b>)</span>
+              <input type="range" id="rngSmBlur" min="0" max="45" step="1" value="22" />
+            </label>
+            <label class="ctrl-item">
+              <span>Escurecer (<b id="lblSmDarken">48%</b>)</span>
+              <input type="range" id="rngSmDarken" min="0" max="92" step="2" value="48" />
+            </label>
+            <label class="ctrl-item">
+              <span>Véu / Névoa (<b id="lblSmVeil">10%</b>)</span>
+              <input type="range" id="rngSmVeil" min="0" max="65" step="2" value="10" />
+            </label>
+            <label class="ctrl-item">
+              <span>Tamanho dos Ícones (<b id="lblSmIcon">64px</b>)</span>
+              <input type="range" id="rngSmIcon" min="44" max="96" step="4" value="64" />
+            </label>
+            <label class="ctrl-item">
+              <span>Cor do Fundo</span>
+              <input type="color" id="colSmTint" value="#0A1422" />
+            </label>
+          </div>
+        </div>
+
+        <!-- CANTOS ATIVOS (HOT CORNERS) -->
+        <div class="card game-mode-card">
+          <div class="setting-head">
+            <div>
+              <strong>📐 Cantos Ativos (Hot Corners)</strong>
+              <p>Encoste o mouse em qualquer canto da tela para abrir a visão das janelas, área de trabalho, notificações, Central de Controle, Menu Iniciar ou Spotlight (desativado automaticamente em jogos).</p>
+            </div>
+            <input type="checkbox" class="switch" id="chkHotCorners" />
+          </div>
+          <div class="clock-controls-grid">
+            <label class="ctrl-item">
+              <span>Canto Superior Esquerdo</span>
+              <select id="selHcTL" class="select-sm">
+                <option value="none">Desativado</option>
+                <option value="task_view">Visão das Janelas (Win+Tab)</option>
+                <option value="show_desktop">Área de Trabalho (Win+D)</option>
+                <option value="notifications">Notificações (Win+N)</option>
+                <option value="control_center">Central de Controle</option>
+                <option value="start_menu">Menu Iniciar Tela Cheia</option>
+                <option value="spotlight">Spotlight</option>
+              </select>
+            </label>
+            <label class="ctrl-item">
+              <span>Canto Superior Direito</span>
+              <select id="selHcTR" class="select-sm">
+                <option value="none">Desativado</option>
+                <option value="task_view">Visão das Janelas (Win+Tab)</option>
+                <option value="show_desktop">Área de Trabalho (Win+D)</option>
+                <option value="notifications">Notificações (Win+N)</option>
+                <option value="control_center">Central de Controle</option>
+                <option value="start_menu">Menu Iniciar Tela Cheia</option>
+                <option value="spotlight">Spotlight</option>
+              </select>
+            </label>
+            <label class="ctrl-item">
+              <span>Canto Inferior Esquerdo</span>
+              <select id="selHcBL" class="select-sm">
+                <option value="none">Desativado</option>
+                <option value="task_view">Visão das Janelas (Win+Tab)</option>
+                <option value="show_desktop">Área de Trabalho (Win+D)</option>
+                <option value="notifications">Notificações (Win+N)</option>
+                <option value="control_center">Central de Controle</option>
+                <option value="start_menu">Menu Iniciar Tela Cheia</option>
+                <option value="spotlight">Spotlight</option>
+              </select>
+            </label>
+            <label class="ctrl-item">
+              <span>Canto Inferior Direito</span>
+              <select id="selHcBR" class="select-sm">
+                <option value="none">Desativado</option>
+                <option value="task_view">Visão das Janelas (Win+Tab)</option>
+                <option value="show_desktop">Área de Trabalho (Win+D)</option>
+                <option value="notifications">Notificações (Win+N)</option>
+                <option value="control_center">Central de Controle</option>
+                <option value="start_menu">Menu Iniciar Tela Cheia</option>
+                <option value="spotlight">Spotlight</option>
+              </select>
+            </label>
+            <label class="ctrl-item">
+              <span>Tempo no Canto (<b id="lblHcDwell">280ms</b>)</span>
+              <input type="range" id="rngHcDwell" min="140" max="700" step="20" value="280" />
+            </label>
+          </div>
+        </div>
+
+        <!-- DESKTOP CLOCK CARD (Screenshot 2 — Mond / Anurati Style) -->
+        <div class="card clock-studio-card">
+          <div class="setting-head">
+            <div>
+              <strong>🕒 Dia, Data e Hora na Tela Desktop (Estilo Mond / Anurati)</strong>
+              <p>Exibe o dia da semana estilizado (ex: S Á B A D O), data completa e horário direto na área de trabalho — com fonte original Anurati/Quicksand e escolha de qualquer fonte do sistema ou arquivo .ttf/.otf.</p>
+            </div>
+            <input type="checkbox" class="switch" id="chkDesktopClock" />
+          </div>
+
+          <div class="clock-controls-grid">
+            <label class="ctrl-item">
+              <span>Fonte do Dia da Semana</span>
+              <select id="selClockDayFont" class="select-sm"></select>
+            </label>
+            <label class="ctrl-item">
+              <span>Fonte da Data e Hora</span>
+              <select id="selClockDateFont" class="select-sm"></select>
+            </label>
+            <label class="ctrl-item">
+              <span>Posição no Desktop</span>
+              <select id="selClockPos" class="select-sm">
+                <option value="center">Centro Superior (Clássico)</option>
+                <option value="top-center">Topo Centro</option>
+                <option value="top-left">Topo Esquerdo</option>
+                <option value="top-right">Topo Direito</option>
+                <option value="bottom-center">Inferior Centro</option>
+                <option value="custom">Posição Livre (Arrastada)</option>
+              </select>
+            </label>
+            <label class="ctrl-item">
+              <span>Tamanho / Escala (<b id="lblClockScale">1.25x</b>)</span>
+              <input type="range" id="rngClockScale" min="0.6" max="2.4" step="0.05" value="1.25" />
+            </label>
+            <label class="ctrl-item">
+              <span>Espaçamento das Letras (<b id="lblClockSpace">2</b>)</span>
+              <input type="range" id="rngClockSpace" min="0" max="4" step="1" value="2" />
+            </label>
+            <label class="ctrl-item">
+              <span>Opacidade (<b id="lblClockOpacity">95%</b>)</span>
+              <input type="range" id="rngClockOpacity" min="0.2" max="1" step="0.05" value="0.95" />
+            </label>
+            <label class="ctrl-item">
+              <span>Cor do Texto</span>
+              <input type="color" id="colClockText" value="#FFFFFF" />
+            </label>
+          </div>
+
+          <div class="vc-switches">
+            <label class="toggle-inline"><input type="checkbox" id="chkClockShowDay" checked /><span>Mostrar Dia</span></label>
+            <label class="toggle-inline"><input type="checkbox" id="chkClockShowDate" checked /><span>Mostrar Data</span></label>
+            <label class="toggle-inline"><input type="checkbox" id="chkClockShowTime" checked /><span>Mostrar Hora</span></label>
+            <label class="toggle-inline"><input type="checkbox" id="chkClockShowSec" /><span>Mostrar Segundos</span></label>
+            <button id="btnClockImportFont" class="btn btn-sm btn-ghost">🔤 Importar Nova Fonte (.TTF / .OTF)</button>
+            <button id="btnClockDragMode" class="btn btn-sm btn-primary">✥ Arraste Livre Ativo (Clique para Travar)</button>
+          </div>
+          <p class="hint-box">💡 Clique e arraste o relógio diretamente sobre a área de trabalho para posicioná-lo onde desejar. A posição é salva automaticamente!</p>
+        </div>
+
+        <!-- GAME MODE AUTO-HIBERNATE CARD -->
+        <div class="card game-mode-card">
+          <div class="setting-head">
+            <div>
+              <strong>🎮 Modo Jogo Automático (Hibernar / Parar ao Executar Jogos)</strong>
+              <p>Detecta automaticamente jogos (Steam, Epic, Xbox, Ubisoft, EA, Riot, emuladores e tela cheia) e hiberna vídeo .mp4, sensores, RGB e overlays para entregar 100% de FPS ao jogo.</p>
+            </div>
+            <input type="checkbox" class="switch" id="chkGameMode" checked />
+          </div>
+
+          <div class="hud-opts">
+            <label class="ctrl-item">
+              <span>Ação ao Detectar Jogo</span>
+              <select id="selGameAction" class="select-sm">
+                <option value="hibernate">Hibernar e pausar tudo (retoma ao sair do jogo)</option>
+                <option value="exit">Encerrar completamente o Visual Lume</option>
+              </select>
+            </label>
+            <label class="ctrl-item">
+              <span>Jogos / Processos extras (separados por vírgula)</span>
+              <input type="text" id="inpCustomGames" class="input-sm" placeholder="ex: eldenring.exe, cyberpunk2077.exe" />
+            </label>
+          </div>
+          <div class="game-status-row">
+            <span id="gameModeStatusBadge" class="badge badge-lume">Ativo — Monitorando execução de jogos</span>
+            <span class="muted">Também configurável diretamente durante a instalação do app.</span>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="card setting-card">
+            <div class="setting-head">
+              <div>
+                <strong>Barra de Status Superior (Estilo Mac)</strong>
+                <p>Faixa fina no topo com app ativo, temperatura de CPU/GPU, RPM dos fans e relógio. Oculta automaticamente em jogos.</p>
+              </div>
+              <input type="checkbox" class="switch" id="chkTopBar" />
+            </div>
+            <div class="vc-switches">
+              <label class="toggle-inline"><input type="checkbox" id="chkTopBarCrystal" checked /><span>Efeito Vidro / Cristal na Barra Superior</span></label>
+            </div>
+          </div>
+
+          <div class="card setting-card">
+            <div class="setting-head">
+              <div>
+                <strong>Widget de Clima Independente no Desktop (Arrastável &amp; Redimensionável)</strong>
+                <p>Exibe suas cidades monitoradas (até 3 locais) na mesma largura do HUD (305px) ou redimensionado manualmente pelo canto inferior direito (◢) na tela.</p>
+              </div>
+              <input type="checkbox" class="switch" id="chkDesktopWeather" />
+            </div>
+            <div class="hud-opts">
+              <label class="ctrl-item">
+                <span>Opacidade (<b id="lblWeatherOp">78%</b>)</span>
+                <input type="range" id="rngWeatherOp" min="0.15" max="1" step="0.05" value="0.78" />
+              </label>
+              <label class="ctrl-item">
+                <span>Largura (<b id="lblWeatherWidth">305px</b>)</span>
+                <input type="range" id="rngWeatherWidth" min="250" max="520" step="5" value="305" />
+              </label>
+              <label class="ctrl-item">
+                <span>Escala (<b id="lblWeatherScale">1.00x</b>)</span>
+                <input type="range" id="rngWeatherScale" min="0.75" max="1.5" step="0.05" value="1.0" />
+              </label>
+              <div class="ctrl-item" style="justify-content:flex-end">
+                <button id="btnWeatherMatchHud" class="btn btn-sm btn-ghost">↔ Igualar Largura ao HUD (305px)</button>
+              </div>
+            </div>
+            <div class="vc-switches">
+              <label class="toggle-inline">
+                <input type="checkbox" id="chkWeatherLocked" />
+                <span>Travar posição e tamanho na tela</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="card setting-card">
+            <div class="setting-head">
+              <div>
+                <strong>Widget / HUD de Monitoramento na Área de Trabalho (Arrastável)</strong>
+                <p>Exibe CPU/GPU (temperatura + consumo energético em Watts), RAM, Fans e Armazenamento (Discos/SSD). Arraste diretamente na tela para posicionar.</p>
+              </div>
+              <input type="checkbox" class="switch" id="chkHud" />
+            </div>
+            <div class="hud-opts">
+              <label class="ctrl-item">
+                <span>Posição</span>
+                <select id="selHudPos" class="select-sm">
+                  <option value="top-right">Superior Direito</option>
+                  <option value="top-left">Superior Esquerdo</option>
+                  <option value="bottom-right">Inferior Direito</option>
+                  <option value="bottom-left">Inferior Esquerdo</option>
+                  <option value="custom">Posição Livre (Arrastada)</option>
+                </select>
+              </label>
+              <label class="ctrl-item">
+                <span>Opacidade (<b id="lblHudOp">84%</b>)</span>
+                <input type="range" id="rngHudOp" min="0.15" max="1" step="0.05" value="0.84" />
+              </label>
+            </div>
+            <div class="vc-switches">
+              <label class="toggle-inline"><input type="checkbox" id="chkHudStorage" checked /><span>Mostrar Armazenamento (Discos / SSD)</span></label>
+              <label class="toggle-inline"><input type="checkbox" id="chkHudLocked" /><span>Travar posição na tela</span></label>
+            </div>
+          </div>
+
+          <div class="card setting-card">
+            <div class="setting-head">
+              <div>
+                <strong>Spotlight Completo (Alt + Espaço)</strong>
+                <p>Busca apps, arquivos locais, configurações, Web, contas (<code>12*7+3</code>) e conversões (<code>10 km em milhas</code>, <code>50 usd</code>, <code>30 c em f</code>). <b>Enter</b> abre; <b>Ctrl+Enter</b> mostra na pasta.</p>
+              </div>
+              <input type="checkbox" class="switch" id="chkSpotlight" checked />
+            </div>
+          </div>
+
+          <div class="card setting-card">
+            <div class="setting-head">
+              <div>
+                <strong>Central de Controle Rápida (Alt + A)</strong>
+                <p>Wi-Fi, Bluetooth, Modo Escuro, Avião, Foco, Emojis, Desempenho Máximo, Captura, Projetar, Suspender, Bloquear, Volume + Saída de Áudio, Brilho e Música Tocando Agora com capa.</p>
+              </div>
+              <input type="checkbox" class="switch" id="chkControlCenterHotkey" checked />
+            </div>
+          </div>
+
+          <div class="card setting-card">
+            <div class="setting-head">
+              <div>
+                <strong>Iniciar com o Windows (na Bandeja)</strong>
+                <p>Abre o Visual Lume minimizado na bandeja do sistema ao ligar o PC.</p>
+              </div>
+              <input type="checkbox" class="switch" id="chkStartup" />
+            </div>
+          </div>
+
+          <div class="card setting-card">
+            <div class="setting-head">
+              <div>
+                <strong>Minimizar para a Bandeja ao Fechar</strong>
+                <p>Mantém o papel de parede .mp4, o relógio desktop, o monitoramento e as luzes RGB rodando suavemente.</p>
+              </div>
+              <input type="checkbox" class="switch" id="chkTray" checked />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SECURITY, PRIVACY & VERSION CHANGELOG [SPOILER] -->
+      <section id="tab-security" class="tab-panel">
+        <header class="page-header">
+          <div>
+            <h1>Segurança, Atualizações &amp; Histórico de Versões</h1>
+            <p>Acompanhe atualizações automáticas com aviso na tela, o repositório oficial no GitHub e todas as blindagens de privacidade do Visual Lume.</p>
+          </div>
+          <div class="header-actions">
+            <button id="btnSecOpenGitHub" class="btn btn-ghost">🐙 Abrir no GitHub</button>
+            <button id="btnSecCheckNow" class="btn btn-primary">↻ Verificar Atualizações</button>
+          </div>
+        </header>
+
+        <!-- CHANGELOG EM PRIMEIRO PLANO COM [SPOILER] EXPANSÍVEL -->
+        <div class="card changelog-card">
+          <div class="card-title-row">
+            <strong>📋 Histórico de Versões &amp; Mudanças (Changelog)</strong>
+            <span class="badge badge-lume">Versão Atual: v1.5.0</span>
+          </div>
+
+          <div class="version-entry">
+            <div class="version-front">
+              <span class="badge badge-lume">v1.5.0</span>
+              <strong>Rebrand Oficial Visual Lume, Novo Logo VL, Atalho GitHub &amp; Atualizações Automáticas com Aviso na Tela</strong>
+              <span class="muted">19/12/2026</span>
+            </div>
+            <details class="spoiler-box">
+              <summary class="spoiler-summary">
+                <span class="spoiler-tag">[SPOILER]</span>
+                <span>Clique para expandir e ler todas as mudanças da versão v1.5.0</span>
+              </summary>
+              <div class="spoiler-body">
+                <ul>
+                  <li><b>[NOVA IDENTIDADE — VISUAL LUME]:</b> Renomeado oficialmente para <b>Visual Lume</b> (<i>Lume Ecosystem</i>), com novo logo geométrico <b>V + L + ✦</b> em SVG, PNG 256px e ícone <code>.ico</code> multi-resolução.</li>
+                  <li><b>[ATALHOS PARA GITHUB &amp; ATUALIZAÇÕES]:</b> Novos atalhos diretos na barra lateral, menu da bandeja do sistema e Spotlight (<code>github</code> / <code>atualizações</code>) para abrir a página oficial em <code>github.com/Pegazuswarri0R/visual-lume</code> e checar novas versões em 1 clique.</li>
+                  <li><b>[ATUALIZAÇÃO AUTOMÁTICA COM AVISO NA TELA]:</b> Verifica automaticamente novas releases no GitHub ao iniciar e a cada 6 horas, exibindo banner interativo no topo de qualquer aba + notificação na bandeja (quando minimizado), barra de progresso e verificação <b>SHA-256</b> — sempre com confirmação do usuário e preservando 100% das configurações.</li>
+                  <li><b>[CORREÇÃO CRÍTICA DE INICIALIZAÇÃO]:</b> Corrigida a exceção <code>NullReferenceException</code> durante o carregamento dos sliders de <i>Central de Controle</i> e <i>Menu Iniciar</i> + adicionado log automático de falhas em <code>%LOCALAPPDATA%\VisuaLumeStation\crash.log</code>.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+
+          <div class="version-entry">
+            <div class="version-front">
+              <span class="badge badge-cyan">v1.4.0</span>
+              <strong>Spotlight Completo, Cantos Ativos, Central de Controle, Menu Iniciar Tela Cheia &amp; Atualização Segura no App</strong>
+              <span class="muted">19/12/2026</span>
+            </div>
+            <details class="spoiler-box">
+              <summary class="spoiler-summary">
+                <span class="spoiler-tag">[SPOILER]</span>
+                <span>Clique para expandir e ler todas as mudanças da versão v1.4.0</span>
+              </summary>
+              <div class="spoiler-body">
+                <ul>
+                  <li><b>[SPOTLIGHT COMPLETO (Alt + Espaço)]:</b> Busca unificada por aplicativos, arquivos locais, configurações do Windows e Web, calculadora (<code>12*7+3</code>) e conversões de unidades e moedas (<code>10 km em milhas</code>, <code>50 usd</code>, <code>30 c em f</code>). <b>Enter</b> abre/copia; <b>Ctrl+Enter</b> revela o arquivo na pasta.</li>
+                  <li><b>[CANTOS ATIVOS (HOT CORNERS)]:</b> Encoste o mouse em qualquer um dos 4 cantos da tela para acionar Visão de Janelas, Área de Trabalho, Notificações, Central de Controle, Menu Iniciar ou Spotlight (pausa automaticamente em jogos).</li>
+                  <li><b>[CENTRAL DE CONTROLE (Alt + A / Barra / Dock / Bandeja)]:</b> Wi-Fi, Bluetooth, Modo Escuro, Modo Avião, Não Perturbe, Emojis, Desempenho Máximo, Captura de Tela, Projetar, Suspender, Bloquear, barras grandes de Volume (com escolha de saída de som) e Brilho (WMI + DDC/CI), Música Tocando Agora com capa do álbum e controles, além de rodapé com Bateria, Notificações, Painel e Configurações.</li>
+                  <li><b>[MENU INICIAR EM TELA CHEIA (Alt + S)]:</b> 5 estilos prontos (<i>Vidro claro, Desfocado, Escuro elegante, Nítido, Bem escuro</i>) + barras ao vivo de <b>Desfoque</b>, <b>Escurecer</b>, <b>Véu (névoa)</b>, <b>Cor</b> e <b>Tamanho dos ícones</b> (no painel e clicando com botão direito no fundo do Menu).</li>
+                  <li><b>[ATUALIZAÇÃO SEGURA DENTRO DO APP]:</b> Verifica novas versões sob demanda, exibe as novidades e o hash <b>SHA-256</b>, exige confirmação explícita do usuário (sem execução silenciosa oculta) e preserva 100% das configurações, temas e perfis.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+
+          <div class="version-entry">
+            <div class="version-front">
+              <span class="badge badge-cyan">v1.3.0</span>
+              <strong>Barra com Efeito Vidro/Cristal, Animações Estilo Mac (Lupa &amp; Pulo) e Controle Total Granular</strong>
+              <span class="muted">19/12/2026</span>
+            </div>
+            <details class="spoiler-box">
+              <summary class="spoiler-summary">
+                <span class="spoiler-tag">[SPOILER]</span>
+                <span>Clique para expandir e ler todas as mudanças da versão v1.3.0</span>
+              </summary>
+              <div class="spoiler-body">
+                <ul>
+                  <li><b>[BARRA / DOCK VIDRO CRISTAL ESTILO MAC]:</b> Novo Dock flutuante em estilo <i>Vidro Cristal Claro</i>, <i>Acrílico Obsidiana</i>, <i>Vidro Colorido</i> ou <i>Sólido</i> com reflexo especular de cristal e brilho animado opcional.</li>
+                  <li><b>[ANIMAÇÕES ESTILO MAC EM 60 FPS]:</b> Onda de magnificação (Lupa Mac com zoom ajustável de <code>1.10x–2.00x</code>, alcance nos vizinhos e elevação vertical), animação de pulo ao clicar (<i>Mac Bounce</i>), detecção ao vivo de apps abertos com ícones reais e ponto indicador, além de modo Auto-Hide.</li>
+                  <li><b>[BARRA ORIGINAL DO WINDOWS 11 EM VIDRO CRISTAL]:</b> Opção independente para deixar a própria barra de tarefas nativa do Windows 11 em vidro cristal / acrílico / transparente usando <code>SetWindowCompositionAttribute</code> — <b>zero injeção de DLL no explorer.exe</b> e 100% reversível em 1 clique.</li>
+                  <li><b>[CONTROLE TOTAL DO USUÁRIO]:</b> Cada efeito, animação e módulo (Lupa Mac, Pulo, Reflexo Cristal, Apps Abertos, Atalhos, Auto-Hide, Barra Superior Cristal, Barra Nativa Cristal) possui chave própria de ligar/desligar + botão rápido <i>Desativar Animações (Modo Ultra Leve)</i>.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+
+          <div class="version-entry">
+            <div class="version-front">
+              <span class="badge badge-cyan">v1.2.1</span>
+              <strong>Clima com Largura Igual ao HUD + Redimensionamento Manual + Opacidade Real &amp; Busca .MP4 Corrigida</strong>
+              <span class="muted">19/12/2026</span>
+            </div>
+            <details class="spoiler-box">
+              <summary class="spoiler-summary">
+                <span class="spoiler-tag">[SPOILER]</span>
+                <span>Clique para expandir e ler todas as mudanças da versão v1.2.1</span>
+              </summary>
+              <div class="spoiler-body">
+                <ul>
+                  <li><b>[CORREÇÃO — BUSCA DE WALLPAPERS EM MOVIMENTO (.MP4)]:</b> Corrigido o motor Mixkit para verificar resultados reais em cada etapa com cadeia inteligente de fallback (<code>/slug/</code> → <code>/discover/slug/</code> → mapeamento temático para jogos/anime → busca universal <code>?q=</code>) + descompressão automática HTTP. Agora qualquer termo encontra vídeos <code>.MP4</code> HD reais com títulos descritivos e prévia imediata ao abrir a busca.</li>
+                  <li><b>[CLIMA DESKTOP — TAMANHO, OPACIDADE &amp; REDIMENSIONAMENTO MANUAL]:</b> Alinhada a largura padrão do Clima Desktop para <code>305px</code> (idêntica ao HUD de Monitoramento), corrigida a sobreposição de nomes longos de cidade com a temperatura (ex: <i>Vitória da Conquista</i>), adicionada alça manual de redimensionamento (<code>◢</code>) no canto inferior direito + controles de <b>Opacidade (15%–100%)</b>, <b>Largura (250–520px)</b> e <b>Escala</b> em tempo real.</li>
+                  <li><b>[POLIMENTO HUD]:</b> Corrigido rótulo duplicado <code>GPU GPU Fan</code> nos sensores de ventoinha e unificada a faixa de transparência (15%–100%) entre HUD e Clima.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+
+          <div class="version-entry">
+            <div class="version-front">
+              <span class="badge badge-cyan">v1.2.0</span>
+              <strong>Clima Desktop Arrastável, Armazenamento &amp; Watts no HUD, Relógio Arrastável, Novo Logo V+LS e Busca Online 4K/.MP4</strong>
+              <span class="muted">19/12/2026</span>
+            </div>
+            <details class="spoiler-box">
+              <summary class="spoiler-summary">
+                <span class="spoiler-tag">[SPOILER]</span>
+                <span>Clique para expandir e ler todas as mudanças da versão v1.2.0</span>
+              </summary>
+              <div class="spoiler-body">
+                <ul>
+                  <li><b>[NOVO LOGO V + LS VAZADO]:</b> Novo emblema com o <b>V</b> gigante em degradê neon Lume Station (<code>#8CFF1A</code> → <code>#00D4FF</code>) e o monograma <b>LS</b> vazado moderno no centro, atualizado no app, bandeja, executável e instalador.</li>
+                  <li><b>[MOTOR DE BUSCA DE WALLPAPERS ESTÁTICOS 4K &amp; .MP4]:</b> Integrado buscador sob demanda na aba Papéis de Parede conectado à API pública do <b>Wallhaven (4K/Ultrawide)</b> e vídeos gratuitos em movimento do <b>Mixkit (.MP4 HD)</b>, com tags rápidas, tradução PT-BR → EN, prévia ao vivo e download/aplicação em 1 clique direto na sua pasta local.</li>
+                  <li><b>[CLIMA DESKTOP INDEPENDENTE &amp; ARRASTÁVEL]:</b> Criado widget separado de clima na tela desktop exibindo até 3 locais monitorados, arrastável livremente com salvamento automático de posição e opção de travar.</li>
+                  <li><b>[HUD COM ARMAZENAMENTO &amp; CONSUMO ENERGÉTICO]:</b> Monitoramento em tela atualizado com <b>Consumo Energético em Watts (W)</b> de CPU e GPU lado a lado com temperatura/uso, além da seção de <b>Armazenamento (Discos/SSD/NVMe)</b> com barras de uso e temperatura.</li>
+                  <li><b>[RELÓGIO &amp; WIDGETS DIRETAMENTE ARRASTÁVEIS]:</b> O Relógio Desktop (Dia, Data e Hora), o Clima Desktop e o HUD de Monitoramento agora podem ser arrastados diretamente com o mouse para qualquer ponto da tela (com botão opcional para travar).</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+
+          <div class="version-entry">
+            <div class="version-front">
+              <span class="badge badge-cyan">v1.1.0</span>
+              <strong>Atualização Lume Identity, Preview Corrigido, Relógio Desktop, Clima &amp; Modo Jogo</strong>
+              <span class="muted">19/12/2026</span>
+            </div>
+            <details class="spoiler-box">
+              <summary class="spoiler-summary">
+                <span class="spoiler-tag">[SPOILER]</span>
+                <span>Clique para expandir e ler todas as mudanças da versão v1.1.0</span>
+              </summary>
+              <div class="spoiler-body">
+                <ul>
+                  <li><b>[CORREÇÃO — PREVIEW DE PAPÉIS DE PAREDE]:</b> Substituído o mapeamento virtual do WebView2 por um servidor loopback local dedicado (<code>127.0.0.1</code> sem exigir Administrador) com suporte completo a HTTP <code>206 Partial Content</code> e extração nativa de miniaturas do Windows Shell (<code>IShellItemImageFactory</code>). Agora miniaturas de <code>.mp4</code>, <code>.mkv</code>, <code>.jpg</code>, <code>.png</code> e <code>.webp</code> carregam instantaneamente em qualquer disco (como <code>D:\Wallpapers</code>) mesmo sem abrir como Administrador.</li>
+                  <li><b>[IDENTIDADE VISUAL LUME STATION]:</b> Aplicada a paleta obsidiana + verde neon (<code>#8CFF1A</code> / <code>#22C900</code>) e novo logo/ícone oficial (<code>.svg</code> e <code>.ico</code>) baseado no monograma angular do Lume Station na barra lateral, janela, bandeja e instalador.</li>
+                  <li><b>[RELÓGIO DESKTOP — DIA, DATA E HORA]:</b> Criado widget dedicado na área de trabalho no estilo <i>Mond / Anurati</i> (ex: <code>S Á B A D O / 19 DEZEMBRO, 2026. / - 09:50 -</code>), com fontes embutidas (<code>Anurati</code>, <code>Quicksand</code>, <code>Aquatico</code>), seletor de todas as fontes do Windows, importação de novas fontes <code>.ttf/.otf</code>, cor, escala, espaçamento e modo de arrastar livre no Desktop.</li>
+                  <li><b>[MONITORAMENTO DO TEMPO — ATÉ 3 LOCAIS]:</b> Adicionado monitoramento climático opcional (opt-in via Open-Meteo, sem chave e sem rastreamento) para até 3 cidades escolhidas pelo usuário, exibindo temperatura, sensação térmica, mín/máx, umidade e vento.</li>
+                  <li><b>[MODO JOGO AUTOMÁTICO &amp; INSTALADOR]:</b> Implementado detector leve de jogos (sem hooks / 100% compatível com anti-cheat) para hibernar e pausar automaticamente vídeos <code>.mp4</code>, sensores, RGB e overlays ao executar qualquer jogo (ou encerrar o app), com opção clara de escolha já na tela do instalador Inno Setup.</li>
+                  <li><b>[HISTÓRICO EM SPOILER]:</b> Adicionado painel em primeiro plano na aba Segurança &amp; Privacidade com spoilers expansíveis por versão.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+
+          <div class="version-entry">
+            <div class="version-front">
+              <span class="badge badge-cyan">v1.0.0</span>
+              <strong>Lançamento Inicial — Reconstrução Limpa &amp; Auditoria do Enhancer WinOS 0.6.6</strong>
+              <span class="muted">19/12/2026</span>
+            </div>
+            <details class="spoiler-box">
+              <summary class="spoiler-summary">
+                <span class="spoiler-tag">[SPOILER]</span>
+                <span>Clique para expandir e ler todas as mudanças da versão v1.0.0</span>
+              </summary>
+              <div class="spoiler-body">
+                <ul>
+                  <li><b>[SEGURANÇA]:</b> Removida 100% da telemetria/fingerprint (<code>MachineGuid</code> + nome de usuário enviados para <code>xerifetech.com</code>), servidor local de anúncios (<code>bauval.org</code>), auto-atualizador silencioso não assinado via WMI, injeção de DLL no <code>explorer.exe</code> e scripts <code>powershell.exe -ExecutionPolicy Bypass</code>.</li>
+                  <li><b>[PAPÉIS DE PAREDE]:</b> Eliminados todos os 25 papéis de parede embutidos (~38 MB). Adicionada seleção de pasta do usuário + motor nativo <code>WorkerW</code> para papéis de parede animados em <code>.mp4</code>.</li>
+                  <li><b>[MONITORAMENTO DO PC]:</b> Motor multi-camada (LibreHardwareMonitorLib + MSI Afterburner Shared Memory + NVIDIA NVML + Windows Native) exibindo temperaturas de CPU/GPU, carga, clocks, VRAM, potência, discos e rotação de Fans (RPM/%).</li>
+                  <li><b>[ESTÚDIO RGB]:</b> 14 sequências modernas, controle individual por zona (Fans, Memórias RAM, Placa-Mãe, GPU, Fitas), perfis salvos e ponte nativa para OpenRGB SDK (porta 6742) e Gigabyte ITE USB HID.</li>
+                  <li><b>[SHELL DESKTOP]:</b> Barra Superior, Dock Flutuante de Vidro, HUD de Monitoramento e Spotlight Offline (<code>Alt + Espaço</code>) com restauração em 1 clique.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <!-- ATUALIZAÇÃO SEGURA DENTRO DO APP -->
+        <div class="card clock-studio-card">
+          <div class="card-title-row">
+            <div>
+              <strong>🔄 Atualização Automática &amp; Segura Dentro do App</strong>
+              <span class="badge badge-lume">Atual: v1.5.0</span>
+            </div>
+            <div class="header-actions">
+              <button id="btnOpenGitHubCard" class="btn btn-sm btn-ghost">🐙 Página no GitHub</button>
+              <button id="btnCheckUpdates" class="btn btn-sm btn-primary">↻ Verificar Atualizações</button>
+            </div>
+          </div>
+          <p class="muted">Suas configurações, pastas de wallpapers, relógio, HUD e perfis RGB ficam 100% preservados. Novas versões são avisadas automaticamente na tela e só são instaladas após sua confirmação com verificação SHA-256.</p>
+          <div class="bridge-row">
+            <label class="ctrl-item compact">
+              <span>Repositório GitHub</span>
+              <input type="text" id="inpUpdateRepo" class="input-sm" value="Pegazuswarri0R/visual-lume" />
+            </label>
+            <label class="toggle-inline">
+              <input type="checkbox" id="chkUpdateAutoNotify" checked />
+              <span>Verificar automaticamente e avisar na tela quando houver nova versão</span>
+            </label>
+          </div>
+          <div id="updateStatusBox" class="hint-box">Clique em <b>Verificar Atualizações</b> para checar se há uma versão nova disponível no GitHub.</div>
+          <div id="updateReleaseBox" class="hidden">
+            <div class="card-title-row">
+              <strong id="updateReleaseTitle">Nova versão</strong>
+              <div class="header-actions">
+                <button id="btnOpenReleasePage" class="btn btn-sm btn-ghost">↗ Ver no GitHub</button>
+                <button id="btnDownloadUpdate" class="btn btn-sm btn-primary">⬇ Baixar e Atualizar (Preservar Configs)</button>
+              </div>
+            </div>
+            <div class="progress-bar hidden" id="updateProgressWrap"><div id="updateProgressBar" class="progress-fill lume"></div></div>
+            <p id="updateReleaseNotes" class="muted" style="white-space:pre-wrap;margin-top:8px;"></p>
+          </div>
+        </div>
+
+        <div class="card credit-banner">
+          <div class="credit-banner-row">
+            <span class="badge badge-cyan">CRÉDITOS &amp; AUDITORIA</span>
+            <strong>Baseado no trabalho desenvolvido por <a href="#" id="lnkXerifeCredit" class="credit-link">http://xerifetech.com/</a> — e foram removidos / corrigidos os seguintes itens:</strong>
+          </div>
+        </div>
+
+        <div class="audit-grid">
+          <div class="card audit-card ok">
+            <span class="badge badge-lume">REMOVIDO</span>
+            <h3>Telemetria e Impressão Digital (xerifetech.com)</h3>
+            <p>No app original (<code>main.js:692-714</code>), o hash do <code>MachineGuid</code> e o nome de usuário do Windows eram enviados automaticamente para um servidor externo no fluxo do Pix. Eliminado 100%.</p>
+          </div>
+
+          <div class="card audit-card ok">
+            <span class="badge badge-lume">REMOVIDO</span>
+            <h3>Rede de Anúncios Externa (bauval.org)</h3>
+            <p>O servidor HTTP local e o iframe de anúncios (<code>main.js:718-736</code>) com permissões amplas de script foram completamente removidos.</p>
+          </div>
+
+          <div class="card audit-card ok">
+            <span class="badge badge-lume">REMOVIDO</span>
+            <h3>Auto-Atualizador Silencioso sem Assinatura</h3>
+            <p>O download e execução silenciosa via WMI de executáveis não assinados (<code>main.js:740-815</code>) foi removido para eliminar risco de ataque de cadeia de suprimentos.</p>
+          </div>
+
+          <div class="card audit-card ok">
+            <span class="badge badge-lume">CORRIGIDO</span>
+            <h3>Injeção no explorer.exe &amp; PowerShell Bypass</h3>
+            <p>Substituímos a injeção de DLL não assinada na barra do Windows e os scripts <code>powershell.exe -ExecutionPolicy Bypass</code> por código nativo C#/.NET 10, sem falhas de injeção de comando.</p>
+          </div>
+
+          <div class="card audit-card ok">
+            <span class="badge badge-cyan">OPT-IN TRANSPARENTE</span>
+            <h3>Clima Somente Sob Escolha do Usuário</h3>
+            <p>Nenhuma conexão externa ocorre por padrão. O monitoramento climático consulta <code>open-meteo.com</code> (sem conta/sem tracking) exclusivamente quando você ativa a opção e adiciona suas cidades.</p>
+          </div>
+
+          <div class="card audit-card ok">
+            <span class="badge badge-lume">BLINDADO</span>
+            <h3>CSP Estrita &amp; Zero XSS</h3>
+            <p>Sem scripts inline, sem <code>innerHTML</code> com dados externos, navegação bloqueada fora da origem local e todos os dados salvos apenas em <code>%LOCALAPPDATA%\VisuaLumeStation</code>.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>

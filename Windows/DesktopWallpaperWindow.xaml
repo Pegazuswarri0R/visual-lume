@@ -1,0 +1,15 @@
+<Window x:Class="VisuaLumeStation.Windows.DesktopWallpaperWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="VisuaLumeStation Wallpaper Engine"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Background="#05070B"
+        AllowsTransparency="False">
+    <Grid>
+        <wv2:WebView2 x:Name="PlayerWebView" DefaultBackgroundColor="#FF05070B" />
+    </Grid>
+</Window>

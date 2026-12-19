@@ -1,0 +1,260 @@
+<p align="center">
+  <img src="docs/logo.png" width="128" alt="Logo do Visual Lume">
+</p>
+
+<h1 align="center">Visual Lume</h1>
+
+<p align="center">
+  <b>Personalização avançada para Windows 11, papéis de parede animados (.MP4), monitoramento de hardware e estúdio RGB — parte do Lume Ecosystem.</b><br>
+  Dock em vidro cristal estilo macOS, barra superior, Spotlight completo, Menu Iniciar em tela cheia, Central de Controle,
+  Cantos Ativos, Relógio Desktop (Mond/Anurati), HUD de hardware + clima, controle RGB de 14 efeitos e Modo Jogo automático.
+  Tudo nativo em C#/.NET 10, sem telemetria, sem anúncios, sem injeção no <code>explorer.exe</code> e 100% reversível.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-1.5.0-8CFF1A?style=for-the-badge&labelColor=0B1016" alt="Versão 1.5.0">
+  <img src="https://img.shields.io/badge/Windows-11-2B2B2B?style=for-the-badge&logo=windows" alt="Windows 11">
+  <img src="https://img.shields.io/badge/idioma-pt--BR-00F0FF?style=for-the-badge&labelColor=0B1016" alt="Português do Brasil">
+  <img src="https://img.shields.io/badge/Lume-Ecosystem-9B5CFF?style=for-the-badge&labelColor=0B1016" alt="Lume Ecosystem">
+  <img src="https://img.shields.io/badge/pre%C3%A7o-gr%C3%A1tis-FFD34D?style=for-the-badge&labelColor=0B1016" alt="Grátis">
+</p>
+
+<p align="center">
+  <a href="../../releases/latest/download/Visual-Lume-Instalador.exe"><b>⬇ Baixar o instalador</b></a> &nbsp;·&nbsp;
+  <a href="../../releases/latest">📋 Novidades da versão</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Pegazuswarri0R/LumeStation">🚀 Conheça o LumeStation</a>
+</p>
+
+![Visual Lume — Painel de Papéis de Parede do Usuário e Vídeos .MP4](docs/painel-wallpapers.png)
+
+---
+
+## Sumário
+- [O que é](#o-que-é)
+- [Download e instalação](#download-e-instalação)
+- [Recursos](#recursos)
+  - [Papéis de parede do usuário, vídeos .MP4 e busca online](#papéis-de-parede-do-usuário-vídeos-mp4-e-busca-online)
+  - [Monitoramento de hardware & clima (até 3 locais)](#monitoramento-de-hardware--clima-até-3-locais)
+  - [Estúdio RGB — fans, memórias RAM, placa-mãe e GPU](#estúdio-rgb--fans-memórias-ram-placa-mãe-e-gpu)
+  - [Barra cristal, Dock estilo Mac e barra nativa do Windows 11](#barra-cristal-dock-estilo-mac-e-barra-nativa-do-windows-11)
+  - [Menu Iniciar em tela cheia, Central de Controle, Spotlight e Cantos Ativos](#menu-iniciar-em-tela-cheia-central-de-controle-spotlight-e-cantos-ativos)
+  - [Relógio Desktop (Mond / Anurati) e widgets arrastáveis](#relógio-desktop-mond--anurati-e-widgets-arrastáveis)
+  - [Modo Jogo automático](#modo-jogo-automático)
+  - [Atualizações automáticas com aviso na tela](#atualizações-automáticas-com-aviso-na-tela)
+- [Atalhos](#atalhos)
+- [Voltar ao Windows original](#voltar-ao-windows-original)
+- [Segurança e privacidade](#segurança-e-privacidade)
+- [Perguntas frequentes](#perguntas-frequentes)
+- [Como funciona por dentro](#como-funciona-por-dentro)
+- [Compilar a partir do código](#compilar-a-partir-do-código)
+- [Estrutura do projeto](#estrutura-do-projeto)
+- [Licença e créditos](#licença-e-créditos)
+
+---
+
+## O que é
+
+O **Visual Lume** (da família **Lume Ecosystem**) transforma o visual e a produtividade do **Windows 11** em um estúdio completo, leve e totalmente transparente — **sem injetar DLLs no `explorer.exe`**, sem anúncios e sem telemetria.
+
+Ele reúne em um único aplicativo nativo em **.NET 10 + WPF + WebView2** tudo o que você precisa para personalizar a área de trabalho, acompanhar seu PC em tempo real e controlar a iluminação do gabinete:
+
+| Módulo | O que faz |
+|---|---|
+| **Papéis de Parede & `.MP4`** | Usa sua própria pasta local de imagens e vídeos animados atrás dos ícones (`WorkerW`) + buscador sob demanda 4K e `.MP4` |
+| **Monitoramento & Clima** | CPU, GPU (temperatura, uso, clock, VRAM, Watts), RAM, Discos/NVMe, rotação de Fans (RPM/%) e clima para até 3 cidades |
+| **Estúdio RGB** | 14 efeitos modernos em 25 FPS, controle por zona (Fans, RAM, Placa-Mãe, GPU, Fitas), OpenRGB SDK e Gigabyte ITE USB HID |
+| **Dock Cristal & Barra Nativa** | Dock flutuante estilo Mac com lupa em 60 FPS e bounce + efeito vidro cristal na barra original do Windows 11 (sem injeção) |
+| **Barra no Topo & Spotlight** | Faixa superior fina com sensores e relógio; busca instantânea (`Alt + Espaço`) com calculadora, conversor e arquivos locais |
+| **Menu Iniciar & Central** | Launchpad em tela cheia (`Alt + S`) com 5 estilos + Central de Controle (`Alt + A`) com Wi-Fi, Bluetooth, áudio, brilho e mídia |
+| **Cantos Ativos & Widgets** | Hot Corners nos 4 cantos da tela + Relógio Desktop (Mond/Anurati), HUD de hardware e Clima arrastáveis livremente |
+| **Modo Jogo Automático** | Detecta jogos e hiberna (ou encerra) automaticamente vídeos, sensores, RGB e overlays para entregar 100% de FPS |
+| **Atualização na Tela** | Verifica novas releases no GitHub automaticamente, avisa na tela e atualiza com conferência SHA-256 preservando suas configs |
+
+Tudo vale **ao vivo**, sem reiniciar o PC, e pode ser desfeito com **um clique**.
+
+---
+
+## Download e instalação
+
+| Arquivo | O que é |
+|---|---|
+| [**Visual-Lume-Instalador.exe**](../../releases/latest/download/Visual-Lume-Instalador.exe) | Instalador oficial completo (Inno Setup 6). Não exige administrador e preserva suas configurações ao atualizar. |
+
+1. Baixe o instalador e execute.
+2. Caso o Windows SmartScreen exiba **"O Windows protegeu o computador"**, clique em **Mais informações → Executar assim mesmo** (projeto open-source sem certificado pago).
+3. Durante a instalação, escolha como deseja que o **Modo Jogo Automático** se comporte (Hibernar ao abrir jogos, Encerrar, ou Manter sempre ativo).
+4. Conclua a instalação e abra o **Visual Lume** — suas configurações ficam salvas em `%LOCALAPPDATA%\VisuaLumeStation\config.json`.
+
+> **Requisito:** Windows 11 x64 com [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) e Microsoft Edge WebView2 (já incluso no Windows 11).
+
+---
+
+## Recursos
+
+### Papéis de parede do usuário, vídeos .MP4 e busca online
+
+- **Zero papéis de parede embutidos:** aponte qualquer pasta do seu computador com imagens (`.jpg`, `.png`, `.webp`, `.bmp`) e vídeos animados (`.mp4`, `.webm`, `.mkv`, `.mov`).
+- **Motor nativo `WorkerW`:** reproduz vídeos `.MP4` diretamente atrás dos ícones da área de trabalho com aceleração de GPU, enquadramento (`Cover`, `Contain`, `Fill`), velocidade, volume/mudo, brilho, saturação, desfoque e pausa automática em tela cheia.
+- **Busca online sob demanda:** pesquise papéis de parede estáticos 4K (Wallhaven) e vídeos em movimento `.MP4` (Mixkit) com prévia ao passar o mouse e download/aplicação em 1 clique.
+- **Sincronia com Tela de Bloqueio e Slideshow** configuráveis, além de botão **Restaurar Original** em 1 clique.
+
+### Monitoramento de hardware & clima (até 3 locais)
+
+![Monitoramento de Hardware em Tempo Real e Clima](docs/painel-monitoramento.png)
+
+- Leitura multi-camada sem depender de apenas uma fonte: **LibreHardwareMonitorLib**, **MSI Afterburner Shared Memory** (funciona até sem Admin), **NVIDIA NVML** e contadores nativos do Windows.
+- Exibe **CPU** (temperatura, uso, clock, consumo em Watts), **GPU** (temperatura, uso, clock, VRAM, Watts, fan), **RAM**, **Placa-Mãe**, **rotação de Fans (RPM / %)**, **histórico térmico ao vivo (60s)** e **Armazenamento (NVMe/SSD)**.
+- **Monitoramento do Tempo (opcional):** adicione até **3 cidades** via Open-Meteo (sem chave e sem rastreamento), com opção de exibir o widget de clima arrastável e redimensionável direto na área de trabalho.
+
+### Estúdio RGB — fans, memórias RAM, placa-mãe e GPU
+
+![Estúdio RGB com prévia ao vivo do gabinete e 14 efeitos](docs/painel-rgb.png)
+
+- **14 sequências e combinações modernas:** Aurora Boreal, Onda Cyberpunk, Térmico Inteligente, Sincronia com Papel de Parede, Pulso de Áudio WASAPI, Synthwave, Plasma, Meteoro, Chuva Estelar, Matrix Lume, Arco-Íris, Respiração, Oceano e Sólido.
+- **Prévia ao vivo do gabinete** + controle independente por zona (**Fans, Memórias RAM, Placa-Mãe, GPU e Fitas ARGB**) e **perfis salvos**.
+- **Ponte nativa de hardware:** conecta automaticamente ao **OpenRGB SDK (`127.0.0.1:6742`)** em 25 FPS e inclui suporte direto **Gigabyte ITE USB HID**.
+
+### Barra cristal, Dock estilo Mac e barra nativa do Windows 11
+
+![Dock Cristal Estilo Mac, Barra Nativa, Menu Iniciar, Cantos Ativos e Relógio](docs/painel-desktop.png)
+
+- **Dock Cristal estilo macOS:** estilos *Vidro Cristal Claro*, *Acrílico Obsidiana*, *Vidro Colorido* e *Sólido*, com reflexo especular, brilho cristal animado, **lupa em 60 FPS** (zoom, alcance e elevação ajustáveis), **pulo ao clicar (Mac Bounce)**, apps abertos em tempo real com ponto indicador e modo *Auto-Hide*.
+- **Controle total granular:** ative ou desative cada animação separadamente, ou clique em **Desativar Animações (Modo Ultra Leve)**.
+- **Vidro Cristal na Barra Original do Windows 11:** deixa a barra de tarefas nativa em modo *Cristal (Blur)*, *Acrílico* ou *Transparente* via `SetWindowCompositionAttribute` — **zero injeção de DLL no `explorer.exe`** e 100% reversível.
+
+### Menu Iniciar em tela cheia, Central de Controle, Spotlight e Cantos Ativos
+
+- **Menu Iniciar em Tela Cheia (`Alt + S`):** estilo Launchpad com categorias automáticas, busca instantânea, ações de energia e personalização ao vivo (clique direito no fundo para escolher entre 5 estilos prontos e ajustar *Desfoque*, *Escurecer*, *Véu/Névoa*, *Cor* e *Tamanho dos ícones*).
+- **Central de Controle (`Alt + A`):** Wi-Fi, Bluetooth, Modo Escuro, Modo Avião, Foco (Não Perturbe), Emojis, Desempenho Máximo, Captura, Projetar, Suspender, Bloquear, slider de **Volume + troca de saída de som**, **Brilho (WMI + DDC/CI)** e **Música Tocando Agora** com capa do álbum (WinRT SMTC).
+- **Spotlight Completo (`Alt + Espaço`):** busca aplicativos, arquivos locais, configurações do Windows, comandos do Visual Lume (`github`, `atualizações`, `rgb`, `clima`), calculadora (`12*7+3`), conversões (`10 km em milhas`, `30 c em f`, `50 usd`) e Web. `Enter` abre/copia; `Ctrl + Enter` revela o arquivo na pasta.
+- **Cantos Ativos (Hot Corners):** encoste o mouse em qualquer um dos 4 cantos da tela para acionar Visão das Janelas, Área de Trabalho, Notificações, Central de Controle, Menu Iniciar ou Spotlight (desativa sozinho em jogos).
+
+### Relógio Desktop (Mond / Anurati) e widgets arrastáveis
+
+- **Relógio Desktop:** exibe dia da semana estilizado (`S Á B A D O`), data e hora na área de trabalho com fontes embutidas (**Anurati**, **Quicksand**, **Aquatico**), qualquer fonte instalada no Windows ou arquivos `.ttf/.otf` importados por você.
+- **Widgets diretamente arrastáveis:** Relógio Desktop, HUD de Hardware + Armazenamento e Widget de Clima podem ser arrastados livremente pela tela (com posição salva automaticamente e botão de travar).
+
+### Modo Jogo automático
+
+- Detecta jogos em execução (Steam, Epic, Xbox, Ubisoft, EA, Riot, emuladores, processos personalizados e aplicativos em tela cheia) **sem hooks invasivos** (100% seguro com anti-cheat).
+- Ao entrar no jogo, hiberna automaticamente vídeos `.MP4`, sensores, RGB, cantos ativos e overlays — retomando tudo ao sair (ou encerrando o app, conforme sua escolha).
+
+### Atualizações automáticas com aviso na tela
+
+![Segurança, Banner de Atualização Automática na Tela e Changelog](docs/painel-atualizacoes.png)
+
+- **Atalhos rápidos** na barra lateral (`🐙 Página no GitHub` e `↻ Verificar Atualizações`), no menu da bandeja do sistema e no Spotlight.
+- **Verificação automática e transparente:** ao abrir o app (e periodicamente a cada 6 horas), consulta as releases oficiais deste repositório no GitHub e exibe um **banner interativo no topo da tela** (e notificação na bandeja caso esteja minimizado) sempre que houver uma versão nova.
+- **Zero instalação oculta:** nada é baixado ou executado sem o seu clique em **Atualizar Agora**. O download exibe progresso ao vivo, verifica o hash **SHA-256** e abre o assistente preservando 100% das suas configurações.
+
+---
+
+## Atalhos
+
+| Atalho | Ação |
+|---|---|
+| `Alt + Espaço` | Abrir / fechar o **Spotlight** |
+| `Alt + A` | Abrir / fechar a **Central de Controle** |
+| `Alt + S` | Abrir / fechar o **Menu Iniciar em Tela Cheia** |
+| `Ctrl + Enter` (no Spotlight) | Abrir o local do arquivo ou aplicativo no Explorador |
+| `Botão direito` (no fundo do Menu Iniciar) | Abrir painel ao vivo de Aparência (estilos, desfoque, véu e cor) |
+| `Esc` | Fechar Spotlight, Central de Controle ou Menu Iniciar |
+
+---
+
+## Voltar ao Windows original
+
+Dentro da aba **Relógio, Dock & Modo Jogo**, clique em **↺ Restaurar Tudo** para:
+- Restaurar o papel de parede original do Windows;
+- Desativar Barra Superior, Dock Cristal, transparência da barra nativa, HUD, Clima Desktop, Relógio Desktop e inicialização automática.
+
+Você também pode restaurar o papel de parede original diretamente pelo ícone do **Visual Lume** na bandeja do sistema.
+
+---
+
+## Segurança e privacidade
+
+O Visual Lume foi construído do zero em C#/.NET 10 com foco em **privacidade e auditoria aberta**:
+- **Zero telemetria e zero fingerprint:** nenhum identificador de máquina (`MachineGuid`) ou nome de usuário é coletado ou enviado.
+- **Zero anúncios:** nenhum servidor de anúncios ou iframe externo.
+- **Zero injeção no `explorer.exe` e zero `PowerShell -ExecutionPolicy Bypass`:** todos os controles de sistema (áudio, brilho, rádios, mídia, barra cristal) usam APIs nativas do Windows em C#.
+- **Conexões de rede apenas transparentes e sob controle:** consulta de clima (somente quando ativada), busca online de wallpapers (somente quando você pesquisa) e verificação de releases no GitHub (configurável e com confirmação explícita + SHA-256).
+- **CSP estrita no WebView2** e log local de diagnósticos em `%LOCALAPPDATA%\VisuaLumeStation\crash.log`.
+
+---
+
+## Perguntas frequentes
+
+**O Visual Lume deixa o PC ou os jogos pesados?**
+Não. O app é nativo em .NET 10 / WPF e o **Modo Jogo Automático** pausa vídeos `.MP4`, sensores, RGB e overlays assim que um jogo entra em execução, devolvendo 100% de CPU e GPU.
+
+**Atualizar o Visual Lume apaga minhas configurações ou perfis RGB?**
+Não. Suas pastas de wallpapers, posições dos widgets, estilo do Dock/Menu Iniciar e perfis RGB ficam salvos em `%LOCALAPPDATA%\VisuaLumeStation\config.json` e são preservados integralmente entre versões.
+
+**Preciso abrir como Administrador?**
+Não para usar o app normalmente (papéis de parede `.MP4`, Dock, Menu Iniciar, Central de Controle, Spotlight, Clima, GPU/RAM e OpenRGB funcionam sem Admin). Somente a leitura de alguns sensores Super I/O de ventoinhas da placa-mãe pode solicitar modo Administrador — há um botão opcional na aba *Monitoramento*.
+
+**Como controlar todos os LEDs físicos no Estúdio RGB?**
+Abra o [OpenRGB](https://openrgb.org/) e ative `SDK Server → Start Server` (porta `6742`). O Visual Lume detecta e envia as sequências automaticamente em 25 FPS (além de oferecer ponte nativa Gigabyte ITE USB HID).
+
+---
+
+## Como funciona por dentro
+
+```text
+Visual Lume (.NET 10 + WPF + WebView2)
+   ├─ MainWindow (WebView2 + Assets/ui)   ← Painel principal (Wallpapers, Monitor, RGB, Desktop, Segurança)
+   ├─ LocalMediaServer (127.0.0.1)        ← Streaming local HTTP 206 + miniaturas Shell para .MP4 e imagens
+   ├─ DesktopWallpaperWindow (WorkerW)    ← Motor de papel de parede animado atrás dos ícones
+   ├─ HardwareMonitorService              ← LibreHardwareMonitor + MSI Afterburner + NVIDIA NVML + Windows
+   ├─ RgbEffectEngine                     ← 14 efeitos em 25 FPS → OpenRGB SDK (6742) + Gigabyte USB HID
+   ├─ SystemControlService (C# Nativo)    ← Core Audio (NAudio), WMI/DDC-CI brilho, WinRT Wi-Fi/BT/SMTC
+   ├─ Shell Windows (Zero DLL Injection)  ← TopBar, Crystal Dock, NativeTaskbarGlass, StartMenu,
+   │                                         ControlCenter, Spotlight, HotCorners, Clock, HUD e Clima
+   ├─ GameDetectorService                 ← Hibernação automática durante jogos (zero hooks)
+   └─ UpdateService (GitHub Releases)     ← Checagem automática + aviso na tela + verificação SHA-256
+```
+
+---
+
+## Compilar a partir do código
+
+Requisitos: **.NET 10 SDK** e **Inno Setup 6** (opcional, para gerar o instalador).
+
+```powershell
+# 1. Compilar em modo Release
+dotnet build VisuaLumeStation.csproj -c Release
+
+# 2. Publicar pasta distribuível
+dotnet publish VisuaLumeStation.csproj -c Release -r win-x64 --self-contained false -o publish-v1.5.0
+
+# 3. Gerar instalador (dist\Visual-Lume-1.5.0-Instalador.exe)
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" installer\VisuaLumeStation.iss
+```
+
+---
+
+## Estrutura do projeto
+
+| Pasta / arquivo | O que contém |
+|---|---|
+| `App.xaml.cs` | Ciclo de vida, instância única, bandeja do sistema, orquestração das janelas e log de falhas |
+| `Assets/ui/` | Interface do painel (`index.html`, `styles.css`, `app.js`, `logo.svg`) |
+| `Assets/brand/` | Ícones oficiais do **Visual Lume** (`visualume-256.png`, `visualume.ico`) |
+| `Assets/fonts/` | Fontes embutidas do Relógio Desktop (`Anurati.otf`, `Quicksand.otf`, `Aquatico.otf`) |
+| `Models/` | Modelos de configuração (`AppConfig.cs`), hardware (`HardwareSnapshot.cs`), RGB e wallpapers |
+| `Native/Win32Interop.cs` | Interop Win32 seguro (`WorkerW`, `SetWindowCompositionAttribute`, Mica, hotkeys, fullscreen) |
+| `Services/` | Motores de Wallpaper, Media Server, Hardware, RGB, OpenRGB, Clima, Modo Jogo, Hot Corners, Controle do Sistema e Updater |
+| `Windows/` | Janelas WPF: `MainWindow`, `DockWindow`, `TopBarWindow`, `StartMenuWindow`, `ControlCenterWindow`, `SpotlightWindow`, `DesktopClockWindow`, `DesktopHudWindow`, `DesktopWeatherWindow`, `DesktopWallpaperWindow` |
+| `installer/VisuaLumeStation.iss` | Script do instalador Inno Setup 6 |
+| `docs/` | Logo e capturas de tela da documentação |
+
+---
+
+## Licença e créditos
+
+Distribuído sob a licença **MIT** — veja [LICENSE](LICENSE). Gratuito e de código aberto. Não possui afiliação com Microsoft ou Apple.
+
+- Parte do [**Lume Ecosystem**](https://github.com/Pegazuswarri0R/LumeStation) por **Pegazuswarri0R**.
+- Inspirado conceitualmente na proposta de personalização visual do [Enhancer WinOS](https://github.com/XerifeTech-code/enhancer-winos) ([Xerife Tech](http://xerifetech.com/)), reconstruído do zero em C#/.NET 10 com foco em privacidade, desempenho, papéis de parede `.MP4`, monitoramento de hardware e controle RGB.
+- Bibliotecas utilizadas: [Microsoft WebView2](https://developer.microsoft.com/microsoft-edge/webview2/), [LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor), [NAudio](https://github.com/naudio/NAudio), [HidSharp](https://www.zer7.com/software/hidsharp) e [Inno Setup](https://jrsoftware.org/isinfo.php).

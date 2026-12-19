@@ -1,0 +1,16 @@
+# Build & Publish outputs
+bin/
+obj/
+publish/
+publish-*/
+dist/
+*.user
+*.suo
+*.cache
+
+# IDE & OS
+.vs/
+.vscode/
+Thumbs.db
+Desktop.ini
+*.log

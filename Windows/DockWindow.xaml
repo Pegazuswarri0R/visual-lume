@@ -1,0 +1,49 @@
+<Window x:Class="VisuaLumeStation.Windows.DockWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Visual Lume Crystal Dock"
+        Height="130" SizeToContent="Width"
+        WindowStyle="None" ResizeMode="NoResize"
+        AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False">
+    <Grid VerticalAlignment="Bottom" Margin="26,0,26,8">
+        <!-- Outer Crystal Refraction Pill -->
+        <Border x:Name="DockPill" Padding="14,10,14,10" CornerRadius="24"
+                BorderThickness="1.2" VerticalAlignment="Bottom">
+            <Border.Effect>
+                <DropShadowEffect Color="#000000" BlurRadius="28" ShadowDepth="8" Opacity="0.58" />
+            </Border.Effect>
+            <Grid>
+                <!-- Specular Top Crystal Highlight (macOS Liquid Glass reflection) -->
+                <Border x:Name="CrystalSpecular" IsHitTestVisible="False"
+                        CornerRadius="22" Margin="-13,-9,-13,-9" Opacity="0.7">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#44FFFFFF" Offset="0.0" />
+                            <GradientStop Color="#12FFFFFF" Offset="0.32" />
+                            <GradientStop Color="#00FFFFFF" Offset="0.55" />
+                            <GradientStop Color="#14FFFFFF" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+
+                <!-- Optional Animated Crystal Shimmer Sweep -->
+                <Border x:Name="CrystalShimmerBar" IsHitTestVisible="False"
+                        CornerRadius="22" Margin="-13,-9,-13,-9" Opacity="0.32" Visibility="Visible">
+                    <Border.Background>
+                        <LinearGradientBrush x:Name="ShimmerBrush" StartPoint="0,0" EndPoint="1,0.3">
+                            <GradientStop Color="#00FFFFFF" Offset="0.0" />
+                            <GradientStop Color="#00FFFFFF" Offset="0.35" />
+                            <GradientStop Color="#55FFFFFF" Offset="0.50" />
+                            <GradientStop Color="#00FFFFFF" Offset="0.65" />
+                            <GradientStop Color="#00FFFFFF" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+
+                <!-- Dynamic Dock Items Container -->
+                <StackPanel x:Name="ItemsHost" Orientation="Horizontal" VerticalAlignment="Bottom" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

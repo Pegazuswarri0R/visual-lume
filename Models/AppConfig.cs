@@ -1,0 +1,169 @@
+using System.Text.Json.Serialization;
+
+namespace VisuaLumeStation.Models;
+
+public sealed class WeatherLocationConfig
+{
+    public string Id { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string Region { get; set; } = string.Empty;
+    public string Country { get; set; } = string.Empty;
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
+}
+
+public sealed class DesktopClockConfig
+{
+    public bool Enabled { get; set; } = false;
+    public bool ShowDay { get; set; } = true;
+    public bool ShowDate { get; set; } = true;
+    public bool ShowTime { get; set; } = true;
+    public bool ShowSeconds { get; set; } = false;
+    public string DayFont { get; set; } = "Anurati (Mond)";
+    public string DateFont { get; set; } = "Quicksand (Mond)";
+    public string CustomFontPath { get; set; } = string.Empty;
+    public double Scale { get; set; } = 1.25;
+    public int LetterSpacing { get; set; } = 2; // Spaces inserted between weekday characters (Mond style)
+    public string TextColor { get; set; } = "#FFFFFF";
+    public double Opacity { get; set; } = 0.95;
+    public bool Locked { get; set; } = false;
+    public string PositionPreset { get; set; } = "center"; // center | top-center | top-left | top-right | bottom-center | custom
+    public double CustomX { get; set; } = -1;
+    public double CustomY { get; set; } = -1;
+}
+
+public sealed class DockConfig
+{
+    public bool Enabled { get; set; } = false;
+    public string GlassStyle { get; set; } = "crystal"; // crystal | dark_acrylic | tinted | solid
+    public string GlassTintHex { get; set; } = "#8CFF1A";
+    public double GlassOpacity { get; set; } = 0.38; // 0.10 to 0.95
+    public bool CrystalShimmerEnabled { get; set; } = true;
+    public bool MacMagnificationEnabled { get; set; } = true;
+    public double MagnificationScale { get; set; } = 1.55; // 1.1 to 2.0
+    public double MagnificationRange { get; set; } = 135;  // 60 to 220 px
+    public double MagnificationLift { get; set; } = 14;    // 0 to 26 px
+    public bool MacBounceEnabled { get; set; } = true;
+    public int IconSize { get; set; } = 46; // 34 to 64 px
+    public bool ShowRunningApps { get; set; } = true;
+    public bool ShowPinnedShortcuts { get; set; } = true;
+    public bool AutoHide { get; set; } = false;
+}
+
+public sealed class NativeTaskbarConfig
+{
+    public bool CrystalEnabled { get; set; } = false;
+    public string Mode { get; set; } = "crystal"; // crystal | acrylic | clear
+    public string TintHex { get; set; } = "#0A1018";
+    public double Opacity { get; set; } = 0.25;
+}
+
+public sealed class HotCornersConfig
+{
+    public bool Enabled { get; set; } = false;
+    public int DwellMs { get; set; } = 280;
+    public string TopLeft { get; set; } = "task_view";       // none | task_view | show_desktop | notifications | control_center | start_menu | spotlight
+    public string TopRight { get; set; } = "notifications";
+    public string BottomLeft { get; set; } = "show_desktop";
+    public string BottomRight { get; set; } = "control_center";
+}
+
+public sealed class StartMenuConfig
+{
+    public bool Enabled { get; set; } = true;
+    public string StylePreset { get; set; } = "escuro_elegante"; // vidro_claro | desfocado | escuro_elegante | nitido | bem_escuro
+    public double BlurRadius { get; set; } = 22;   // 0 to 45
+    public double DarkenAmount { get; set; } = 0.48; // 0.0 to 0.92
+    public double VeilAmount { get; set; } = 0.10;   // 0.0 to 0.65 (névoa)
+    public string TintColor { get; set; } = "#0A1422";
+    public int IconSize { get; set; } = 64;          // 44 to 96
+}
+
+public sealed class UpdateConfig
+{
+    public bool AutoNotify { get; set; } = true; // Checks GitHub releases automatically & notifies on screen; never installs silently.
+    public string ReleasesRepo { get; set; } = "Pegazuswarri0R/visual-lume";
+    public string LastSeenVersion { get; set; } = "1.5.0";
+}
+
+public sealed class AppConfig
+{
+    public string WallpaperFolder { get; set; } = string.Empty;
+    public bool IncludeSubfolders { get; set; } = true;
+    public string ActiveWallpaperPath { get; set; } = string.Empty;
+    public string ActiveWallpaperType { get; set; } = "none"; // none | image | video
+    public bool VideoMuted { get; set; } = true;
+    public double VideoVolume { get; set; } = 0.0;
+    public double VideoSpeed { get; set; } = 1.0;
+    public string VideoFit { get; set; } = "cover"; // cover | contain | fill
+    public bool PauseVideoOnFullscreen { get; set; } = true;
+    public double WallpaperBrightness { get; set; } = 1.0;
+    public double WallpaperSaturation { get; set; } = 1.0;
+    public double WallpaperBlur { get; set; } = 0.0;
+    public bool SyncLockScreen { get; set; } = false;
+    public bool SlideshowEnabled { get; set; } = false;
+    public int SlideshowIntervalMinutes { get; set; } = 15;
+
+    // Desktop Shell Modules (100% safe, zero explorer.exe injection)
+    public bool TopBarEnabled { get; set; } = false;
+    public bool TopBarCrystalGlass { get; set; } = true;
+    public bool DockEnabled { get; set; } = false;
+    public DockConfig Dock { get; set; } = new();
+    public NativeTaskbarConfig NativeTaskbar { get; set; } = new();
+    public HotCornersConfig HotCorners { get; set; } = new();
+    public StartMenuConfig StartMenu { get; set; } = new();
+    public UpdateConfig Updates { get; set; } = new();
+    public bool ControlCenterHotkeyEnabled { get; set; } = true;
+    public bool StartMenuHotkeyEnabled { get; set; } = true;
+    public bool DesktopHudEnabled { get; set; } = false;
+    public bool SpotlightHotkeyEnabled { get; set; } = true;
+    public bool StartWithWindows { get; set; } = false;
+    public bool MinimizeToTray { get; set; } = true;
+    public double HudOpacity { get; set; } = 0.84;
+    public string HudPosition { get; set; } = "top-right";
+    public double HudCustomX { get; set; } = -1;
+    public double HudCustomY { get; set; } = -1;
+    public bool HudLocked { get; set; } = false;
+    public bool HudShowStorage { get; set; } = true;
+
+    // Independent Draggable & Resizable Desktop Weather Widget
+    public bool DesktopWeatherEnabled { get; set; } = false;
+    public double DesktopWeatherOpacity { get; set; } = 0.78;
+    public double DesktopWeatherWidth { get; set; } = 305;
+    public double DesktopWeatherScale { get; set; } = 1.0;
+    public double DesktopWeatherX { get; set; } = -1;
+    public double DesktopWeatherY { get; set; } = -1;
+    public bool DesktopWeatherLocked { get; set; } = false;
+
+    // Desktop Clock (Mond / Anurati style — Screenshot 2)
+    public DesktopClockConfig DesktopClock { get; set; } = new();
+
+    // Weather Monitoring (Opt-in, up to 3 locations)
+    public bool WeatherEnabled { get; set; } = false;
+    public List<WeatherLocationConfig> WeatherLocations { get; set; } = new();
+
+    // Game Mode Auto-Hibernate / Auto-Stop (configurable during install & in-app)
+    public bool GameModeEnabled { get; set; } = true;
+    public string GameModeAction { get; set; } = "hibernate"; // hibernate | exit
+    public List<string> CustomGameProcesses { get; set; } = new();
+
+    // RGB Lighting Studio
+    public RgbConfig Rgb { get; set; } = new();
+
+    // Backup of original Windows wallpaper for 1-click restore
+    public string OriginalWindowsWallpaper { get; set; } = string.Empty;
+
+    [JsonIgnore]
+    public static string DefaultConfigPath =>
+        System.IO.Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "VisuaLumeStation",
+            "config.json");
+
+    [JsonIgnore]
+    public static string InstallPrefsPath =>
+        System.IO.Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "VisuaLumeStation",
+            "install-prefs.json");
+}

@@ -1,0 +1,43 @@
+<Window x:Class="VisuaLumeStation.Windows.TopBarWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Visual Lume Barra Superior"
+        Height="30"
+        WindowStyle="None" ResizeMode="NoResize"
+        AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False">
+    <Border Background="#E2070A0D" BorderBrush="#358CFF1A" BorderThickness="0,0,0,1" Padding="14,0">
+        <DockPanel VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                <Button Content="⊞ Menu" Click="StartMenuBtn_Click"
+                        Foreground="#E2E8F0" Background="#14FFFFFF" BorderThickness="0"
+                        FontSize="11" Padding="7,2" Margin="0,0,8,0" Cursor="Hand" />
+                <Button x:Name="StudioBtn" Content="✦ Visual Lume" Click="StudioBtn_Click"
+                        Foreground="#8CFF1A" Background="Transparent" BorderThickness="0"
+                        FontWeight="Bold" FontSize="12" Cursor="Hand" Padding="4,2" Margin="0,0,14,0" />
+                <TextBlock x:Name="ActiveAppText" Text="Área de Trabalho" Foreground="#E2E8F0"
+                           FontSize="12" VerticalAlignment="Center" MaxWidth="380" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                <Border Background="#18FFFFFF" CornerRadius="8" Padding="8,2" Margin="0,0,8,0">
+                    <TextBlock x:Name="CpuBadge" Text="CPU --°C" Foreground="#38BDF8" FontSize="11" FontWeight="SemiBold" />
+                </Border>
+                <Border Background="#18FFFFFF" CornerRadius="8" Padding="8,2" Margin="0,0,8,0">
+                    <TextBlock x:Name="GpuBadge" Text="GPU --°C" Foreground="#F472B6" FontSize="11" FontWeight="SemiBold" />
+                </Border>
+                <Border Background="#18FFFFFF" CornerRadius="8" Padding="8,2" Margin="0,0,10,0">
+                    <TextBlock x:Name="FanBadge" Text="FAN --" Foreground="#34D399" FontSize="11" FontWeight="SemiBold" />
+                </Border>
+                <Button Content="⌕ Spotlight" Click="SpotlightBtn_Click"
+                        Foreground="#CBD5E1" Background="#16FFFFFF" BorderThickness="0"
+                        FontSize="11" Padding="8,2" Margin="0,0,6,0" Cursor="Hand" />
+                <Button Content="🎛 Central" Click="ControlCenterBtn_Click"
+                        Foreground="#8CFF1A" Background="#18FFFFFF" BorderThickness="0"
+                        FontSize="11" Padding="8,2" Margin="0,0,10,0" Cursor="Hand" />
+                <TextBlock x:Name="ClockText" Text="09:30" Foreground="#F8FAFC" FontSize="12"
+                           FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
+        </DockPanel>
+    </Border>
+</Window>

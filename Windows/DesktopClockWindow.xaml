@@ -1,0 +1,41 @@
+<Window x:Class="VisuaLumeStation.Windows.DesktopClockWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="VisuaLumeStation Relógio Desktop"
+        SizeToContent="WidthAndHeight"
+        WindowStyle="None" ResizeMode="NoResize"
+        AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ShowActivated="False"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown">
+    <Border x:Name="DragFrame" Padding="24,14" CornerRadius="16" Background="Transparent" BorderThickness="0">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock x:Name="DragHint" Text="✦ ARRASTE PARA POSICIONAR • TRAVE NO STUDIO AO TERMINAR"
+                       Visibility="Collapsed" FontSize="10" FontWeight="Bold" Foreground="#8CFF1A"
+                       HorizontalAlignment="Center" Margin="0,0,0,8" />
+
+            <TextBlock x:Name="DayText" Text="S  Á  B  A  D  O"
+                       Foreground="#FFFFFF" FontSize="54" FontWeight="Normal"
+                       HorizontalAlignment="Center" TextAlignment="Center">
+                <TextBlock.Effect>
+                    <DropShadowEffect Color="#000000" BlurRadius="14" ShadowDepth="2" Opacity="0.65" />
+                </TextBlock.Effect>
+            </TextBlock>
+
+            <TextBlock x:Name="DateText" Text="19 DEZEMBRO, 2026."
+                       Foreground="#FFFFFF" FontSize="20" FontWeight="SemiBold"
+                       HorizontalAlignment="Center" TextAlignment="Center" Margin="0,6,0,0">
+                <TextBlock.Effect>
+                    <DropShadowEffect Color="#000000" BlurRadius="10" ShadowDepth="2" Opacity="0.65" />
+                </TextBlock.Effect>
+            </TextBlock>
+
+            <TextBlock x:Name="TimeText" Text="- 09:50 -"
+                       Foreground="#FFFFFF" FontSize="20" FontWeight="SemiBold"
+                       HorizontalAlignment="Center" TextAlignment="Center" Margin="0,8,0,0">
+                <TextBlock.Effect>
+                    <DropShadowEffect Color="#000000" BlurRadius="10" ShadowDepth="2" Opacity="0.65" />
+                </TextBlock.Effect>
+            </TextBlock>
+        </StackPanel>
+    </Border>
+</Window>
