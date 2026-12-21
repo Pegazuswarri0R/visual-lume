@@ -30,6 +30,7 @@ public partial class App : System.Windows.Application
     private MainWindow? _mainWindow;
     private DesktopHudWindow? _hudWindow;
     private DesktopWeatherWindow? _weatherWindow;
+    private DesktopGamesWindow? _gamesWindow;
     private DesktopClockWindow? _clockWindow;
     private TopBarWindow? _topBarWindow;
     private DockWindow? _dockWindow;
@@ -49,9 +50,12 @@ public partial class App : System.Windows.Application
         };
         AppDomain.CurrentDomain.UnhandledException += (_, exArgs) =>
         {
+            _dockWindow?.RestoreWindowsTaskbarIfHidden();
             if (exArgs.ExceptionObject is Exception ex)
                 LogCrash("AppDomainUnhandledException", ex);
         };
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => _dockWindow?.RestoreWindowsTaskbarIfHidden();
+        SessionEnding += (_, _) => _dockWindow?.RestoreWindowsTaskbarIfHidden();
 
         _singleInstanceMutex = new Mutex(true, @"Local\VisuaLumeStation_SingleInstance", out bool createdNew);
         if (!createdNew)
@@ -85,9 +89,7 @@ public partial class App : System.Windows.Application
     {
         try
         {
-            var dir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "VisuaLumeStation");
+            var dir = Models.AppConfig.AppDataDirectory;
             Directory.CreateDirectory(dir);
             File.AppendAllText(
                 Path.Combine(dir, "crash.log"),
@@ -131,8 +133,9 @@ public partial class App : System.Windows.Application
 
         _mainWindow = new MainWindow(
             _configService, _wallpaperService, _wallpaperSearch, _hardwareMonitor, _rgbEngine,
-            _weatherService, _gameDetector, _updateService, _shellService);
+            _weatherService, _gameDetector, _updateService, _shellService, _nativeTaskbarGlass);
         _mainWindow.Icon = LoadBrandWindowIcon();
+        _nativeTaskbarGlass.StatusChanged += st => _mainWindow?.NotifyTaskbarStatus(st);
         _mainWindow.ShellConfigChanged += SyncShellWindows;
         _mainWindow.ClockConfigChanged += SyncClockWindow;
         _mainWindow.ClockDragModeChanged += unlocked => _clockWindow?.SetDragMode(unlocked);
@@ -220,9 +223,10 @@ public partial class App : System.Windows.Application
         _hotCorners?.SetHibernated(hibernate);
 
         if (_topBarWindow != null) _topBarWindow.Visibility = hibernate ? Visibility.Hidden : Visibility.Visible;
-        if (_dockWindow != null) _dockWindow.Visibility = hibernate ? Visibility.Hidden : Visibility.Visible;
+        _dockWindow?.SetHibernated(hibernate);
         if (_hudWindow != null) _hudWindow.Visibility = hibernate ? Visibility.Hidden : Visibility.Visible;
         if (_weatherWindow != null) _weatherWindow.Visibility = hibernate ? Visibility.Hidden : Visibility.Visible;
+        if (_gamesWindow != null) _gamesWindow.Visibility = hibernate ? Visibility.Hidden : Visibility.Visible;
         if (_clockWindow != null) _clockWindow.Visibility = hibernate ? Visibility.Hidden : Visibility.Visible;
 
         if (_trayIcon != null)
@@ -270,10 +274,17 @@ public partial class App : System.Windows.Application
                 _dockWindow.OpenSpotlightRequested += () => _spotlightWindow?.OpenFresh();
                 _dockWindow.OpenControlCenterRequested += () => _controlCenterWindow?.ToggleOpen();
                 _dockWindow.OpenStartMenuRequested += () => _startMenuWindow?.ToggleOpen();
+                _dockWindow.RestoreWindowsTaskbarRequested += () =>
+                {
+                    _configService.Update(c => c.Dock.DisplayMode = "floating");
+                    SyncShellWindows();
+                    _mainWindow?.RefreshStateFromExternal();
+                };
+                _dockWindow.ApplyConfig(cfg.Dock);
                 _dockWindow.Show();
             }
             _dockWindow.ApplyConfig(cfg.Dock);
-            if (_hibernated) _dockWindow.Visibility = Visibility.Hidden;
+            _dockWindow.SetHibernated(_hibernated);
         }
         else if (_dockWindow != null)
         {
@@ -338,6 +349,93 @@ public partial class App : System.Windows.Application
         {
             _weatherWindow.Close();
             _weatherWindow = null;
+        }
+
+        // Independent Draggable & Resizable Desktop Games Shelf (Drag & Drop Shortcuts)
+        if (cfg.DesktopGames.Enabled)
+        {
+            if (_gamesWindow == null)
+            {
+                _gamesWindow = new DesktopGamesWindow();
+                _gamesWindow.PositionDragged += (x, y) =>
+                {
+                    _configService.Update(c =>
+                    {
+                        c.DesktopGames.CustomX = Math.Round(x);
+                        c.DesktopGames.CustomY = Math.Round(y);
+                    });
+                };
+                _gamesWindow.WidthResized += w =>
+                {
+                    _configService.Update(c => c.DesktopGames.Width = Math.Round(w));
+                    _mainWindow?.RefreshStateFromExternal();
+                };
+                _gamesWindow.ShortcutsDropped += dropped =>
+                {
+                    _configService.Update(c =>
+                    {
+                        foreach (var item in dropped)
+                        {
+                            bool exists = c.DesktopGames.Items.Any(x =>
+                                !string.IsNullOrWhiteSpace(item.OriginalPath) &&
+                                x.OriginalPath.Equals(item.OriginalPath, StringComparison.OrdinalIgnoreCase));
+                            if (exists)
+                                GameShortcutService.CleanupVaultCopy(item);
+                            else
+                                c.DesktopGames.Items.Add(item);
+                        }
+                    });
+                    _gamesWindow?.ApplyConfig(_configService.Config.DesktopGames);
+                    _mainWindow?.RefreshStateFromExternal();
+                };
+                _gamesWindow.ShortcutRenamed += (id, newName) =>
+                {
+                    _configService.Update(c =>
+                    {
+                        var found = c.DesktopGames.Items.FirstOrDefault(x => x.Id == id);
+                        if (found != null) found.DisplayName = newName;
+                    });
+                    _gamesWindow?.ApplyConfig(_configService.Config.DesktopGames);
+                    _mainWindow?.RefreshStateFromExternal();
+                };
+                _gamesWindow.ShortcutRemoved += id =>
+                {
+                    _configService.Update(c =>
+                    {
+                        var found = c.DesktopGames.Items.FirstOrDefault(x => x.Id == id);
+                        if (found != null)
+                        {
+                            GameShortcutService.CleanupVaultCopy(found);
+                            c.DesktopGames.Items.Remove(found);
+                        }
+                    });
+                    _gamesWindow?.ApplyConfig(_configService.Config.DesktopGames);
+                    _mainWindow?.RefreshStateFromExternal();
+                };
+                _gamesWindow.ShortcutMoved += (id, delta) =>
+                {
+                    _configService.Update(c =>
+                    {
+                        var list = c.DesktopGames.Items;
+                        int idx = list.FindIndex(x => x.Id == id);
+                        int target = idx + delta;
+                        if (idx >= 0 && target >= 0 && target < list.Count)
+                        {
+                            (list[idx], list[target]) = (list[target], list[idx]);
+                        }
+                    });
+                    _gamesWindow?.ApplyConfig(_configService.Config.DesktopGames);
+                    _mainWindow?.RefreshStateFromExternal();
+                };
+                _gamesWindow.Show();
+            }
+            _gamesWindow.ApplyConfig(cfg.DesktopGames);
+            if (_hibernated) _gamesWindow.Visibility = Visibility.Hidden;
+        }
+        else if (_gamesWindow != null)
+        {
+            _gamesWindow.Close();
+            _gamesWindow = null;
         }
     }
 
@@ -450,9 +548,11 @@ public partial class App : System.Windows.Application
         _trayIcon?.Dispose();
         _trayIcon = null;
         _topBarWindow?.Close();
+        _dockWindow?.RestoreWindowsTaskbarIfHidden();
         _dockWindow?.Close();
         _hudWindow?.Close();
         _weatherWindow?.Close();
+        _gamesWindow?.Close();
         _clockWindow?.Close();
         _spotlightWindow?.Close();
         _controlCenterWindow?.Close();

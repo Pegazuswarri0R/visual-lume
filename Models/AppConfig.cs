@@ -35,9 +35,12 @@ public sealed class DesktopClockConfig
 public sealed class DockConfig
 {
     public bool Enabled { get; set; } = false;
-    public string GlassStyle { get; set; } = "crystal"; // crystal | dark_acrylic | tinted | solid
+    public string DisplayMode { get; set; } = "floating"; // floating | replace_taskbar | taskbar_left | taskbar_right
+    public bool ExpandOnHover { get; set; } = true;
+    public int TaskbarOffsetPx { get; set; } = 12; // 0 to 400 px horizontal fine-tuning inside taskbar
+    public string GlassStyle { get; set; } = "crystal"; // crystal | dark_acrylic | tinted | solid | clear
     public string GlassTintHex { get; set; } = "#8CFF1A";
-    public double GlassOpacity { get; set; } = 0.38; // 0.10 to 0.95
+    public double GlassOpacity { get; set; } = 0.38; // 0.00 to 0.95
     public bool CrystalShimmerEnabled { get; set; } = true;
     public bool MacMagnificationEnabled { get; set; } = true;
     public double MagnificationScale { get; set; } = 1.55; // 1.1 to 2.0
@@ -45,6 +48,7 @@ public sealed class DockConfig
     public double MagnificationLift { get; set; } = 14;    // 0 to 26 px
     public bool MacBounceEnabled { get; set; } = true;
     public int IconSize { get; set; } = 46; // 34 to 64 px
+    public bool ShowWindowsTaskbarPins { get; set; } = true;
     public bool ShowRunningApps { get; set; } = true;
     public bool ShowPinnedShortcuts { get; set; } = true;
     public bool AutoHide { get; set; } = false;
@@ -53,9 +57,11 @@ public sealed class DockConfig
 public sealed class NativeTaskbarConfig
 {
     public bool CrystalEnabled { get; set; } = false;
-    public string Mode { get; set; } = "crystal"; // crystal | acrylic | clear
+    public string Mode { get; set; } = "clear"; // clear | crystal | acrylic | tinted
     public string TintHex { get; set; } = "#0A1018";
-    public double Opacity { get; set; } = 0.25;
+    public double Opacity { get; set; } = 0.0;
+    public bool HideTopBorder { get; set; } = true;
+    public bool OpaqueOnMaximized { get; set; } = false;
 }
 
 public sealed class HotCornersConfig
@@ -83,7 +89,32 @@ public sealed class UpdateConfig
 {
     public bool AutoNotify { get; set; } = true; // Checks GitHub releases automatically & notifies on screen; never installs silently.
     public string ReleasesRepo { get; set; } = "Pegazuswarri0R/visual-lume";
-    public string LastSeenVersion { get; set; } = "1.5.0";
+    public string LastSeenVersion { get; set; } = "1.6.0";
+}
+
+public sealed class GameShortcutItem
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N")[..10];
+    public string DisplayName { get; set; } = string.Empty;
+    public string LaunchPath { get; set; } = string.Empty;
+    public string OriginalPath { get; set; } = string.Empty;
+    public string IconPath { get; set; } = string.Empty;
+    public int IconIndex { get; set; } = 0;
+}
+
+public sealed class DesktopGamesShelfConfig
+{
+    public bool Enabled { get; set; } = false;
+    public string Title { get; set; } = "JOGOS";
+    public double Opacity { get; set; } = 0.78;
+    public double TileOpacity { get; set; } = 0.88;
+    public int IconSize { get; set; } = 36;
+    public double Width { get; set; } = 320;
+    public double CustomX { get; set; } = -1;
+    public double CustomY { get; set; } = -1;
+    public bool Locked { get; set; } = false;
+    public bool RemoveOriginalFromDesktop { get; set; } = false;
+    public List<GameShortcutItem> Items { get; set; } = new();
 }
 
 public sealed class AppConfig
@@ -135,6 +166,9 @@ public sealed class AppConfig
     public double DesktopWeatherY { get; set; } = -1;
     public bool DesktopWeatherLocked { get; set; } = false;
 
+    // Independent Draggable & Resizable Desktop Games Shelf (Drag & Drop Shortcuts)
+    public DesktopGamesShelfConfig DesktopGames { get; set; } = new();
+
     // Desktop Clock (Mond / Anurati style — Screenshot 2)
     public DesktopClockConfig DesktopClock { get; set; } = new();
 
@@ -154,16 +188,21 @@ public sealed class AppConfig
     public string OriginalWindowsWallpaper { get; set; } = string.Empty;
 
     [JsonIgnore]
-    public static string DefaultConfigPath =>
-        System.IO.Path.Combine(
+    public static bool IsPortableMode =>
+        System.IO.File.Exists(System.IO.Path.Combine(AppContext.BaseDirectory, "portable.flag"));
+
+    [JsonIgnore]
+    public static string AppDataDirectory => IsPortableMode
+        ? System.IO.Path.Combine(AppContext.BaseDirectory, "Data")
+        : System.IO.Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "VisuaLumeStation",
-            "config.json");
+            "VisuaLumeStation");
+
+    [JsonIgnore]
+    public static string DefaultConfigPath =>
+        System.IO.Path.Combine(AppDataDirectory, "config.json");
 
     [JsonIgnore]
     public static string InstallPrefsPath =>
-        System.IO.Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "VisuaLumeStation",
-            "install-prefs.json");
+        System.IO.Path.Combine(AppDataDirectory, "install-prefs.json");
 }

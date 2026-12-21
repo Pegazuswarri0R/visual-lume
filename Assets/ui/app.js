@@ -78,6 +78,7 @@
         if (msg.payload.rgbFrame) renderRgbFrame(msg.payload.rgbFrame);
         if (msg.payload.gameMode) updateGameModeBadge(msg.payload.gameMode);
         if (msg.payload.latestUpdate) renderUpdateResult(msg.payload.latestUpdate);
+        if (msg.payload.taskbarStatus) renderTaskbarStatus(msg.payload.taskbarStatus);
       } else if (msg.type === "state") {
         state.config = msg.payload.config;
         state.wallpapers = msg.payload.wallpapers || [];
@@ -120,6 +121,8 @@
         renderRgbFrame(msg.payload);
       } else if (msg.type === "gameMode") {
         updateGameModeBadge(msg.payload);
+      } else if (msg.type === "taskbarStatus") {
+        renderTaskbarStatus(msg.payload);
       } else if (msg.type === "switchTab") {
         switchTab(msg.payload.tab);
       } else if (msg.type === "toast") {
@@ -255,6 +258,11 @@
     // Crystal Dock & Mac Animations
     const dk = c.dock || {};
     $("chkDock").checked = !!(dk.enabled ?? c.dockEnabled);
+    $("selDockDisplayMode").value = dk.displayMode || "floating";
+    $("chkDockExpandHover").checked = dk.expandOnHover !== false;
+    $("rngDockTbOffset").value = dk.taskbarOffsetPx ?? 12;
+    $("lblDockTbOffset").textContent = `${dk.taskbarOffsetPx ?? 12}px`;
+    updateDockModeControlsVisibility();
     $("selDockStyle").value = dk.glassStyle || "crystal";
     $("colDockTint").value = dk.glassTintHex || "#8CFF1A";
     $("rngDockOpacity").value = dk.glassOpacity ?? 0.38;
@@ -270,23 +278,48 @@
     $("chkDockMag").checked = dk.macMagnificationEnabled !== false;
     $("chkDockBounce").checked = dk.macBounceEnabled !== false;
     $("chkDockShimmer").checked = dk.crystalShimmerEnabled !== false;
+    $("chkDockWinPins").checked = dk.showWindowsTaskbarPins !== false;
     $("chkDockRunning").checked = dk.showRunningApps !== false;
     $("chkDockPinned").checked = dk.showPinnedShortcuts !== false;
     $("chkDockAutoHide").checked = !!dk.autoHide;
 
-    // Native Windows Taskbar Crystal Glass
+    // Native Windows Taskbar 100% Transparent / Crystal Glass
     const ntb = c.nativeTaskbar || {};
     $("chkNativeTaskbarCrystal").checked = !!ntb.crystalEnabled;
-    $("selNativeTbMode").value = ntb.mode || "crystal";
+    $("selNativeTbMode").value = ntb.mode || "clear";
     $("colNativeTbTint").value = ntb.tintHex || "#0A1018";
-    $("rngNativeTbOp").value = ntb.opacity ?? 0.25;
-    $("lblNativeTbOp").textContent = `${Math.round((ntb.opacity ?? 0.25) * 100)}%`;
+    const tbOp = ntb.opacity ?? 0;
+    $("rngNativeTbOp").value = tbOp;
+    $("lblNativeTbOp").textContent = `${Math.round(tbOp * 100)}%`;
+    $("chkNativeTbHideBorder").checked = ntb.hideTopBorder !== false;
+    $("chkNativeTbOpaqueMax").checked = !!ntb.opaqueOnMaximized;
     $("chkHud").checked = !!c.desktopHudEnabled;
     $("selHudPos").value = c.hudPosition || "top-right";
     $("rngHudOp").value = c.hudOpacity ?? 0.84;
     $("lblHudOp").textContent = `${Math.round((c.hudOpacity ?? 0.84) * 100)}%`;
     $("chkHudStorage").checked = c.hudShowStorage !== false;
     $("chkHudLocked").checked = !!c.hudLocked;
+
+    // Desktop Games Shelf
+    const gs = c.desktopGames || {};
+    $("chkDesktopGames").checked = !!gs.enabled;
+    $("inpGamesTitle").value = gs.title || "JOGOS";
+    const gIcon = gs.iconSize ?? 36;
+    $("rngGamesIconSize").value = gIcon;
+    $("lblGamesIconSize").textContent = `${gIcon}px`;
+    const gTileOp = gs.tileOpacity ?? 0.88;
+    $("rngGamesTileOp").value = gTileOp;
+    $("lblGamesTileOp").textContent = `${Math.round(gTileOp * 100)}%`;
+    const gOp = gs.opacity ?? 0.78;
+    $("rngGamesOp").value = gOp;
+    $("lblGamesOp").textContent = `${Math.round(gOp * 100)}%`;
+    const gWidth = Math.round(gs.width ?? 320);
+    $("rngGamesWidth").value = gWidth;
+    $("lblGamesWidth").textContent = `${gWidth}px`;
+    $("chkGamesLocked").checked = !!gs.locked;
+    $("chkGamesMoveDesktop").checked = !!gs.removeOriginalFromDesktop;
+    $("lblGamesCount").textContent = String((gs.items || []).length);
+
     $("chkSpotlight").checked = !!c.spotlightHotkeyEnabled;
     $("chkControlCenterHotkey").checked = c.controlCenterHotkeyEnabled !== false;
     $("chkStartMenuHotkey").checked = c.startMenuHotkeyEnabled !== false;
@@ -1183,9 +1216,22 @@
   }
 
   // Crystal Dock & Mac Animations Events
+  function updateDockModeControlsVisibility() {
+    const mode = $("selDockDisplayMode").value;
+    const isTrigger = mode === "taskbar_left" || mode === "taskbar_right";
+    const wrapOffset = $("wrapDockTbOffset");
+    const wrapHover = $("wrapDockExpandHover");
+    if (wrapOffset) wrapOffset.style.display = isTrigger ? "" : "none";
+    if (wrapHover) wrapHover.style.display = isTrigger ? "" : "none";
+  }
+
   function emitDockConfig() {
+    updateDockModeControlsVisibility();
     post("dock:update", {
       enabled: $("chkDock").checked,
+      displayMode: $("selDockDisplayMode").value,
+      expandOnHover: $("chkDockExpandHover").checked,
+      taskbarOffsetPx: parseInt($("rngDockTbOffset").value, 10) || 0,
       glassStyle: $("selDockStyle").value,
       glassTintHex: $("colDockTint").value,
       glassOpacity: parseFloat($("rngDockOpacity").value),
@@ -1196,20 +1242,22 @@
       macMagnificationEnabled: $("chkDockMag").checked,
       macBounceEnabled: $("chkDockBounce").checked,
       crystalShimmerEnabled: $("chkDockShimmer").checked,
+      showWindowsTaskbarPins: $("chkDockWinPins").checked,
       showRunningApps: $("chkDockRunning").checked,
       showPinnedShortcuts: $("chkDockPinned").checked,
       autoHide: $("chkDockAutoHide").checked
     });
   }
 
-  ["chkDock", "selDockStyle", "colDockTint", "chkDockMag", "chkDockBounce",
-   "chkDockShimmer", "chkDockRunning", "chkDockPinned", "chkDockAutoHide"].forEach((id) => {
+  ["chkDock", "selDockDisplayMode", "chkDockExpandHover", "selDockStyle", "colDockTint", "chkDockMag", "chkDockBounce",
+   "chkDockShimmer", "chkDockWinPins", "chkDockRunning", "chkDockPinned", "chkDockAutoHide"].forEach((id) => {
     $(id).addEventListener("change", emitDockConfig);
     $(id).addEventListener("input", emitDockConfig);
   });
 
-  ["rngDockOpacity", "rngDockIconSize", "rngDockMagScale", "rngDockMagRange", "rngDockMagLift"].forEach((id) => {
+  ["rngDockTbOffset", "rngDockOpacity", "rngDockIconSize", "rngDockMagScale", "rngDockMagRange", "rngDockMagLift"].forEach((id) => {
     $(id).addEventListener("input", () => {
+      $("lblDockTbOffset").textContent = `${$("rngDockTbOffset").value}px`;
       $("lblDockOpacity").textContent = `${Math.round(parseFloat($("rngDockOpacity").value) * 100)}%`;
       $("lblDockIconSize").textContent = `${$("rngDockIconSize").value}px`;
       $("lblDockMagScale").textContent = `${parseFloat($("rngDockMagScale").value).toFixed(2)}x`;
@@ -1227,23 +1275,65 @@
     showToast("Todas as animações do Dock desativadas (Modo Ultra Leve).");
   });
 
-  // Native Windows 11 Taskbar Crystal Glass Events
+  // Native Windows 11 Taskbar 100% Transparent & Crystal Glass Events
+  function renderTaskbarStatus(st) {
+    const badge = $("nativeTbStatusBadge");
+    if (!badge || !st) return;
+    badge.textContent = st.statusText || "Desativado (Barra padrão do Windows)";
+    if (!st.active) {
+      badge.className = "badge badge-muted";
+    } else if (st.xamlTapConnected) {
+      badge.className = "badge badge-lume";
+    } else {
+      badge.className = "badge badge-cyan";
+    }
+  }
+
   function emitNativeTaskbarConfig() {
     post("taskbar:update", {
       crystalEnabled: $("chkNativeTaskbarCrystal").checked,
       mode: $("selNativeTbMode").value,
       tintHex: $("colNativeTbTint").value,
-      opacity: parseFloat($("rngNativeTbOp").value)
+      opacity: parseFloat($("rngNativeTbOp").value),
+      hideTopBorder: $("chkNativeTbHideBorder").checked,
+      opaqueOnMaximized: $("chkNativeTbOpaqueMax").checked
     });
   }
 
-  ["chkNativeTaskbarCrystal", "selNativeTbMode", "colNativeTbTint"].forEach((id) => {
+  $("selNativeTbMode").addEventListener("change", () => {
+    if ($("selNativeTbMode").value === "clear") {
+      $("rngNativeTbOp").value = "0";
+      $("lblNativeTbOp").textContent = "0%";
+    } else if (parseFloat($("rngNativeTbOp").value) === 0) {
+      $("rngNativeTbOp").value = "0.25";
+      $("lblNativeTbOp").textContent = "25%";
+    }
+    emitNativeTaskbarConfig();
+  });
+
+  ["chkNativeTaskbarCrystal", "colNativeTbTint", "chkNativeTbHideBorder", "chkNativeTbOpaqueMax"].forEach((id) => {
     $(id).addEventListener("change", emitNativeTaskbarConfig);
     $(id).addEventListener("input", emitNativeTaskbarConfig);
   });
   $("rngNativeTbOp").addEventListener("input", () => {
     $("lblNativeTbOp").textContent = `${Math.round(parseFloat($("rngNativeTbOp").value) * 100)}%`;
     emitNativeTaskbarConfig();
+  });
+
+  $("btnNativeTbFullClear").addEventListener("click", () => {
+    $("chkNativeTaskbarCrystal").checked = true;
+    $("selNativeTbMode").value = "clear";
+    $("rngNativeTbOp").value = "0";
+    $("lblNativeTbOp").textContent = "0%";
+    $("chkNativeTbHideBorder").checked = true;
+    emitNativeTaskbarConfig();
+    showToast("Barra de tarefas configurada como 100% transparente!");
+  });
+
+  $("btnNativeTbRestore").addEventListener("click", () => {
+    $("chkNativeTaskbarCrystal").checked = false;
+    emitNativeTaskbarConfig();
+    showToast("Barra de tarefas padrão do Windows restaurada.");
   });
 
   // Desktop Shell & Game Mode Event Listeners
@@ -1282,6 +1372,37 @@
    "chkDesktopWeather", "chkWeatherLocked", "chkSpotlight", "chkControlCenterHotkey", "chkStartMenuHotkey", "chkStartup", "chkTray",
    "chkGameMode", "selGameAction", "inpCustomGames"].forEach((id) => {
     $(id).addEventListener("change", emitShellConfig);
+  });
+
+  // Desktop Games Shelf Events
+  function emitGamesShelfConfig() {
+    post("gamesShelf:update", {
+      enabled: $("chkDesktopGames").checked,
+      title: $("inpGamesTitle").value.trim() || "JOGOS",
+      iconSize: parseInt($("rngGamesIconSize").value, 10) || 36,
+      tileOpacity: parseFloat($("rngGamesTileOp").value),
+      opacity: parseFloat($("rngGamesOp").value),
+      width: parseFloat($("rngGamesWidth").value),
+      locked: $("chkGamesLocked").checked,
+      removeOriginalFromDesktop: $("chkGamesMoveDesktop").checked
+    });
+  }
+  ["chkDesktopGames", "inpGamesTitle", "chkGamesLocked", "chkGamesMoveDesktop"].forEach((id) => {
+    $(id).addEventListener("change", emitGamesShelfConfig);
+  });
+  ["rngGamesIconSize", "rngGamesTileOp", "rngGamesOp", "rngGamesWidth"].forEach((id) => {
+    $(id).addEventListener("input", () => {
+      $("lblGamesIconSize").textContent = `${$("rngGamesIconSize").value}px`;
+      $("lblGamesTileOp").textContent = `${Math.round(parseFloat($("rngGamesTileOp").value) * 100)}%`;
+      $("lblGamesOp").textContent = `${Math.round(parseFloat($("rngGamesOp").value) * 100)}%`;
+      $("lblGamesWidth").textContent = `${Math.round(parseFloat($("rngGamesWidth").value))}px`;
+      emitGamesShelfConfig();
+    });
+  });
+  $("btnGamesClear").addEventListener("click", () => {
+    if (confirm("Remover todos os atalhos desta Divisão de Jogos? (Seus jogos no PC não serão apagados.)")) {
+      post("gamesShelf:clear");
+    }
   });
 
   // Hot Corners Events
@@ -1337,7 +1458,7 @@
     post("updates:saveConfig", {
       releasesRepo: $("inpUpdateRepo").value.trim() || "Pegazuswarri0R/visual-lume",
       autoNotify: $("chkUpdateAutoNotify").checked,
-      lastSeenVersion: "1.5.0"
+      lastSeenVersion: "1.6.0"
     });
   }
   function triggerUpdateCheck() {

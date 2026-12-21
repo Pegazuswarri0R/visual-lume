@@ -17,6 +17,7 @@ public static class Win32Interop
     public const int WS_EX_NOACTIVATE = 0x08000000;
     public const int WS_EX_TRANSPARENT = 0x00000020;
 
+    public static readonly IntPtr HWND_TOPMOST = new(-1);
     public static readonly IntPtr HWND_BOTTOM = new(1);
     public const uint SWP_NOSIZE = 0x0001;
     public const uint SWP_NOMOVE = 0x0002;
@@ -27,6 +28,7 @@ public static class Win32Interop
     public const uint MOD_ALT = 0x0001;
     public const uint VK_SPACE = 0x20;
 
+    public const int DWMWA_CLOAKED = 14;
     public const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
     public const int DWMWA_SYSTEMBACKDROP_TYPE = 38;
     public const int DWMSBT_MAINWINDOW = 2; // Mica
@@ -34,6 +36,7 @@ public static class Win32Interop
 
     public const int WCA_ACCENT_POLICY = 19;
     public const int ACCENT_DISABLED = 0;
+    public const int ACCENT_ENABLE_GRADIENT = 1;
     public const int ACCENT_ENABLE_TRANSPARENTGRADIENT = 2;
     public const int ACCENT_ENABLE_BLURBEHIND = 3;
     public const int ACCENT_ENABLE_ACRYLICBLURBEHIND = 4;
@@ -80,8 +83,41 @@ public static class Win32Interop
     [DllImport("user32.dll")]
     public static extern bool IsWindowVisible(IntPtr hWnd);
 
+    public const int SW_HIDE = 0;
+    public const int SW_SHOW = 5;
     public const int SW_RESTORE = 9;
     public const int SW_MINIMIZE = 6;
+
+    /// <summary>
+    /// Safely shows or hides the primary Windows Taskbar (Shell_TrayWnd) without restarting explorer.exe.
+    /// </summary>
+    public static bool SetPrimaryTaskbarVisible(bool visible)
+    {
+        try
+        {
+            IntPtr trayHwnd = FindWindow("Shell_TrayWnd", null);
+            if (trayHwnd == IntPtr.Zero) return false;
+            ShowWindow(trayHwnd, visible ? SW_SHOW : SW_HIDE);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static bool IsPrimaryTaskbarVisible()
+    {
+        try
+        {
+            IntPtr trayHwnd = FindWindow("Shell_TrayWnd", null);
+            return trayHwnd != IntPtr.Zero && IsWindowVisible(trayHwnd);
+        }
+        catch
+        {
+            return false;
+        }
+    }
 
     /// <summary>
     /// Applies real Windows 11 Acrylic / Crystal glass blur behind any window HWND (including Shell_TrayWnd)
@@ -202,6 +238,48 @@ public static class Win32Interop
 
     [DllImport("dwmapi.dll")]
     public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
+    [DllImport("dwmapi.dll")]
+    public static extern int DwmGetWindowAttribute(IntPtr hwnd, int attr, out int attrValue, int attrSize);
+
+    [DllImport("user32.dll")]
+    public static extern bool IsZoomed(IntPtr hWnd);
+
+    [DllImport("Windows.UI.Xaml.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    public static extern int InitializeXamlDiagnosticsEx(
+        string endPointName,
+        uint pid,
+        string? wszDllXamlDiagnostics,
+        string wszTAPDllName,
+        ref Guid tapClsid,
+        string? wszInitializationData);
+
+    public static bool HasVisibleMaximizedWindow()
+    {
+        bool found = false;
+        EnumWindows((hwnd, _) =>
+        {
+            if (!IsWindowVisible(hwnd) || IsIconic(hwnd) || !IsZoomed(hwnd))
+                return true;
+
+            int ex = GetWindowLong(hwnd, GWL_EXSTYLE);
+            if ((ex & WS_EX_TOOLWINDOW) != 0)
+                return true;
+
+            if (DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, out int cloaked, sizeof(int)) == 0 && cloaked != 0)
+                return true;
+
+            var cls = new StringBuilder(64);
+            GetClassName(hwnd, cls, cls.Capacity);
+            string className = cls.ToString();
+            if (className is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd" or "Windows.UI.Core.CoreWindow")
+                return true;
+
+            found = true;
+            return false;
+        }, IntPtr.Zero);
+        return found;
+    }
 
     [DllImport("kernel32.dll", SetLastError = true)]
     public static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX lpBuffer);

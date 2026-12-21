@@ -51,8 +51,7 @@ public partial class DesktopWallpaperWindow : Window
         if (_initialized) return;
 
         var userDataDir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "VisuaLumeStation",
+            Models.AppConfig.AppDataDirectory,
             "WebView2Wallpaper");
 
         var env = await CoreWebView2Environment.CreateAsync(null, userDataDir);

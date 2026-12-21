@@ -35,6 +35,7 @@ public partial class MainWindow : Window
     private readonly GameDetectorService _gameDetector;
     private readonly UpdateService _updateService;
     private readonly SystemShellService _shellService;
+    private readonly NativeTaskbarGlassService _nativeTaskbarGlass;
 
     private bool _webViewReady;
     private bool _forceClose;
@@ -59,7 +60,8 @@ public partial class MainWindow : Window
         WeatherService weatherService,
         GameDetectorService gameDetector,
         UpdateService updateService,
-        SystemShellService shellService)
+        SystemShellService shellService,
+        NativeTaskbarGlassService nativeTaskbarGlass)
     {
         InitializeComponent();
         _configService = configService;
@@ -71,6 +73,7 @@ public partial class MainWindow : Window
         _gameDetector = gameDetector;
         _updateService = updateService;
         _shellService = shellService;
+        _nativeTaskbarGlass = nativeTaskbarGlass;
 
         Loaded += OnLoaded;
         _hardwareMonitor.SnapshotUpdated += OnHardwareUpdated;
@@ -131,6 +134,11 @@ public partial class MainWindow : Window
         SendToUi("updateResult", result);
     }
 
+    public void NotifyTaskbarStatus(TaskbarGlassStatus status)
+    {
+        SendToUi("taskbarStatus", status);
+    }
+
     public async void CheckUpdatesAndFocus()
     {
         FocusTab("security");
@@ -154,8 +162,7 @@ public partial class MainWindow : Window
     private async Task InitWebViewAsync()
     {
         var userDataDir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "VisuaLumeStation",
+            AppConfig.AppDataDirectory,
             "WebView2Studio");
 
         var env = await CoreWebView2Environment.CreateAsync(null, userDataDir);
@@ -285,7 +292,8 @@ public partial class MainWindow : Window
             gameMode = new { hibernated = _gameDetector.IsGameRunning, gameName = _gameDetector.DetectedGameName },
             version = UpdateService.CurrentAppVersion,
             githubUrl = _updateService.GetRepositoryUrl(),
-            latestUpdate = _updateService.LatestResult
+            latestUpdate = _updateService.LatestResult,
+            taskbarStatus = _nativeTaskbarGlass.LatestStatus
         });
     }
 
@@ -729,6 +737,36 @@ public partial class MainWindow : Window
                     SendToUi("toast", new { message = dlRes.Message, ok = dlRes.Ok });
                     break;
 
+                // Desktop Games Shelf (Drag & Drop Shortcuts)
+                case "gamesShelf:update":
+                    _configService.Update(c =>
+                    {
+                        var g = c.DesktopGames;
+                        if (data.TryGetProperty("enabled", out var v)) g.Enabled = v.GetBoolean();
+                        if (data.TryGetProperty("title", out v)) g.Title = v.GetString() ?? "JOGOS";
+                        if (data.TryGetProperty("opacity", out v)) g.Opacity = v.GetDouble();
+                        if (data.TryGetProperty("tileOpacity", out v)) g.TileOpacity = v.GetDouble();
+                        if (data.TryGetProperty("iconSize", out v)) g.IconSize = v.GetInt32();
+                        if (data.TryGetProperty("width", out v)) g.Width = v.GetDouble();
+                        if (data.TryGetProperty("locked", out v)) g.Locked = v.GetBoolean();
+                        if (data.TryGetProperty("removeOriginalFromDesktop", out v)) g.RemoveOriginalFromDesktop = v.GetBoolean();
+                    });
+                    ShellConfigChanged?.Invoke();
+                    PushStateToUi();
+                    break;
+
+                case "gamesShelf:clear":
+                    _configService.Update(c =>
+                    {
+                        foreach (var item in c.DesktopGames.Items)
+                            GameShortcutService.CleanupVaultCopy(item);
+                        c.DesktopGames.Items.Clear();
+                    });
+                    ShellConfigChanged?.Invoke();
+                    PushStateToUi();
+                    SendToUi("toast", new { message = "Todos os atalhos foram removidos da Divisão de Jogos.", ok = true });
+                    break;
+
                 // Desktop Shell, Weather Widget, HUD & Game Mode
                 case "shell:update":
                     _configService.Update(c =>
@@ -794,9 +832,11 @@ public partial class MainWindow : Window
                         c.TopBarEnabled = false;
                         c.DockEnabled = false;
                         c.Dock.Enabled = false;
+                        c.Dock.DisplayMode = "floating";
                         c.NativeTaskbar.CrystalEnabled = false;
                         c.DesktopHudEnabled = false;
                         c.DesktopWeatherEnabled = false;
+                        c.DesktopGames.Enabled = false;
                         c.DesktopClock.Enabled = false;
                         c.StartWithWindows = false;
                     });

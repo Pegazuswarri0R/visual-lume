@@ -15,7 +15,7 @@
         <img src="logo.svg" class="brand-logo" alt="Logo Visual Lume" />
         <div>
           <div class="brand-title">Visual Lume</div>
-          <div class="brand-sub">Lume Ecosystem • v1.5.0</div>
+          <div class="brand-sub">Lume Ecosystem • v1.6.0</div>
         </div>
       </div>
 
@@ -501,11 +501,25 @@
 
           <div class="clock-controls-grid">
             <label class="ctrl-item">
+              <span>Modo / Integração com a Barra do Windows</span>
+              <select id="selDockDisplayMode" class="select-sm">
+                <option value="replace_taskbar">Substituir Barra do Windows (Ocultar Original + Dock Centralizado)</option>
+                <option value="floating">Flutuante (Acima da Barra do Windows)</option>
+                <option value="taskbar_left">Gatilho na Barra do Windows — Esquerda (Expansível)</option>
+                <option value="taskbar_right">Gatilho na Barra do Windows — Direita / Bandeja (Expansível)</option>
+              </select>
+            </label>
+            <label class="ctrl-item" id="wrapDockTbOffset">
+              <span>Ajuste Horizontal na Barra (<b id="lblDockTbOffset">12px</b>)</span>
+              <input type="range" id="rngDockTbOffset" min="0" max="400" step="2" value="12" />
+            </label>
+            <label class="ctrl-item">
               <span>Estilo do Vidro / Cristal</span>
               <select id="selDockStyle" class="select-sm">
                 <option value="crystal">Vidro Cristal Claro (Estilo Mac)</option>
                 <option value="dark_acrylic">Acrílico Obsidiana (Lume)</option>
                 <option value="tinted">Vidro Cristal Colorido</option>
+                <option value="clear">Totalmente Transparente (Apenas Ícones)</option>
                 <option value="solid">Sólido Fosco (Sem Vidro)</option>
               </select>
             </label>
@@ -515,7 +529,7 @@
             </label>
             <label class="ctrl-item">
               <span>Opacidade do Vidro (<b id="lblDockOpacity">38%</b>)</span>
-              <input type="range" id="rngDockOpacity" min="0.10" max="0.95" step="0.05" value="0.38" />
+              <input type="range" id="rngDockOpacity" min="0" max="0.95" step="0.05" value="0.38" />
             </label>
             <label class="ctrl-item">
               <span>Tamanho dos Ícones (<b id="lblDockIconSize">46px</b>)</span>
@@ -536,9 +550,11 @@
           </div>
 
           <div class="vc-switches">
+            <label class="toggle-inline" id="wrapDockExpandHover"><input type="checkbox" id="chkDockExpandHover" checked /><span>Expandir gatilho ao passar o mouse (clique fixa aberto)</span></label>
             <label class="toggle-inline"><input type="checkbox" id="chkDockMag" checked /><span>Animação Lupa Mac (onda nos ícones)</span></label>
             <label class="toggle-inline"><input type="checkbox" id="chkDockBounce" checked /><span>Animação de Pulo (Mac Bounce ao clicar)</span></label>
             <label class="toggle-inline"><input type="checkbox" id="chkDockShimmer" checked /><span>Brilho / Reflexo Cristal animado</span></label>
+            <label class="toggle-inline"><input type="checkbox" id="chkDockWinPins" checked /><span>Mostrar ícones fixados da Barra do Windows</span></label>
             <label class="toggle-inline"><input type="checkbox" id="chkDockRunning" checked /><span>Mostrar Apps Abertos (com ponto indicador)</span></label>
             <label class="toggle-inline"><input type="checkbox" id="chkDockPinned" checked /><span>Mostrar Atalhos Fixos (Downloads, Lixeira...)</span></label>
             <label class="toggle-inline"><input type="checkbox" id="chkDockAutoHide" /><span>Ocultar Dock automaticamente (Auto-Hide)</span></label>
@@ -546,12 +562,12 @@
           </div>
         </div>
 
-        <!-- NATIVE WINDOWS 11 TASKBAR CRYSTAL GLASS (ZERO DLL INJECTION!) -->
+        <!-- NATIVE WINDOWS 11 TASKBAR 100% TRANSPARENT & CRYSTAL GLASS -->
         <div class="card game-mode-card">
           <div class="setting-head">
             <div>
-              <strong>🪟 Efeito Vidro / Cristal na Barra Original do Windows 11 (Seguro — Sem Injeção)</strong>
-              <p>Deixa a própria barra de tarefas nativa do Windows 11 com efeito vidro/cristal translúcido sem injetar nenhuma DLL no explorer.exe (100% reversível em 1 clique).</p>
+              <strong>🪟 Barra de Tarefas do Windows 11 (100% Transparente &amp; Vidro Cristal)</strong>
+              <p>Deixa a barra de tarefas nativa do Windows 11 <b>totalmente transparente</b> (apenas ícones e relógio flutuando sobre o papel de parede), em vidro cristal ou acrílico. Usa a API oficial de Diagnóstico XAML do Windows + DWM — 100% reversível em 1 clique e pausa automaticamente em jogos.</p>
             </div>
             <input type="checkbox" class="switch" id="chkNativeTaskbarCrystal" />
           </div>
@@ -559,19 +575,30 @@
             <label class="ctrl-item">
               <span>Modo da Barra Nativa</span>
               <select id="selNativeTbMode" class="select-sm">
+                <option value="clear">Totalmente Transparente (100% Invisível)</option>
                 <option value="crystal">Vidro Cristal Fosco (Blur)</option>
                 <option value="acrylic">Acrílico Windows 11</option>
-                <option value="clear">Totalmente Transparente</option>
+                <option value="tinted">Colorido Translúcido (Sem Blur)</option>
               </select>
             </label>
             <label class="ctrl-item">
-              <span>Cor / Tom do Vidro</span>
+              <span>Cor / Tom da Barra</span>
               <input type="color" id="colNativeTbTint" value="#0A1018" />
             </label>
             <label class="ctrl-item">
-              <span>Intensidade / Opacidade (<b id="lblNativeTbOp">25%</b>)</span>
-              <input type="range" id="rngNativeTbOp" min="0.02" max="0.85" step="0.03" value="0.25" />
+              <span>Intensidade / Opacidade (<b id="lblNativeTbOp">0%</b>)</span>
+              <input type="range" id="rngNativeTbOp" min="0" max="0.85" step="0.01" value="0" />
             </label>
+          </div>
+          <div class="vc-switches">
+            <label class="toggle-inline"><input type="checkbox" id="chkNativeTbHideBorder" checked /><span>Remover linha superior de 1px da barra</span></label>
+            <label class="toggle-inline"><input type="checkbox" id="chkNativeTbOpaqueMax" /><span>Restaurar fundo ao maximizar janelas</span></label>
+            <button id="btnNativeTbFullClear" class="btn btn-sm btn-primary">✨ Deixar 100% Transparente</button>
+            <button id="btnNativeTbRestore" class="btn btn-sm btn-ghost">↺ Restaurar Barra Padrão</button>
+          </div>
+          <div class="game-status-row">
+            <span id="nativeTbStatusBadge" class="badge badge-muted">Desativado (Barra padrão do Windows)</span>
+            <span class="muted">Funciona no monitor principal e em todos os monitores secundários.</span>
           </div>
         </div>
 
@@ -790,6 +817,49 @@
           <div class="card setting-card">
             <div class="setting-head">
               <div>
+                <strong>🎮 Divisão de Jogos no Desktop (Arrastar &amp; Organizar Atalhos)</strong>
+                <p>Caixa translúcida na área de trabalho: arraste qualquer atalho de jogo (<code>.lnk</code>, <code>.url</code> da Steam/Epic ou <code>.exe</code>) para dentro e ele é ajustado automaticamente em formato reduzido e transparente, sempre com opção rápida de renomear (<code>✎</code> ou botão direito).</p>
+              </div>
+              <input type="checkbox" class="switch" id="chkDesktopGames" />
+            </div>
+            <div class="hud-opts">
+              <label class="ctrl-item">
+                <span>Título da Divisão</span>
+                <input type="text" id="inpGamesTitle" class="input-sm" value="JOGOS" maxlength="28" />
+              </label>
+              <label class="ctrl-item">
+                <span>Tamanho dos Ícones (<b id="lblGamesIconSize">36px</b>)</span>
+                <input type="range" id="rngGamesIconSize" min="24" max="56" step="2" value="36" />
+              </label>
+              <label class="ctrl-item">
+                <span>Transparência dos Atalhos (<b id="lblGamesTileOp">88%</b>)</span>
+                <input type="range" id="rngGamesTileOp" min="0.30" max="1" step="0.05" value="0.88" />
+              </label>
+              <label class="ctrl-item">
+                <span>Opacidade do Fundo (<b id="lblGamesOp">78%</b>)</span>
+                <input type="range" id="rngGamesOp" min="0.15" max="1" step="0.05" value="0.78" />
+              </label>
+              <label class="ctrl-item">
+                <span>Largura da Divisão (<b id="lblGamesWidth">320px</b>)</span>
+                <input type="range" id="rngGamesWidth" min="220" max="680" step="10" value="320" />
+              </label>
+            </div>
+            <div class="vc-switches">
+              <label class="toggle-inline">
+                <input type="checkbox" id="chkGamesLocked" />
+                <span>Travar posição e tamanho (jogos continuam clicáveis e renomeáveis)</span>
+              </label>
+              <label class="toggle-inline">
+                <input type="checkbox" id="chkGamesMoveDesktop" />
+                <span>Mover atalho original da Área de Trabalho para a Lixeira ao soltar</span>
+              </label>
+              <button id="btnGamesClear" class="btn btn-sm btn-ghost">🗑 Limpar Atalhos (<span id="lblGamesCount">0</span>)</button>
+            </div>
+          </div>
+
+          <div class="card setting-card">
+            <div class="setting-head">
+              <div>
                 <strong>Widget de Clima Independente no Desktop (Arrastável &amp; Redimensionável)</strong>
                 <p>Exibe suas cidades monitoradas (até 3 locais) na mesma largura do HUD (305px) ou redimensionado manualmente pelo canto inferior direito (◢) na tela.</p>
               </div>
@@ -909,7 +979,30 @@
         <div class="card changelog-card">
           <div class="card-title-row">
             <strong>📋 Histórico de Versões &amp; Mudanças (Changelog)</strong>
-            <span class="badge badge-lume">Versão Atual: v1.5.0</span>
+            <span class="badge badge-lume">Versão Atual: v1.6.0</span>
+          </div>
+
+          <div class="version-entry">
+            <div class="version-front">
+              <span class="badge badge-lume">v1.6.0</span>
+              <strong>Barra 100% Transparente (Win11), Dock Integrado com Ícones Reais, Divisão de Jogos &amp; Modo Portable/Full</strong>
+              <span class="muted">21/12/2026</span>
+            </div>
+            <details class="spoiler-box">
+              <summary class="spoiler-summary">
+                <span class="spoiler-tag">[SPOILER]</span>
+                <span>Clique para expandir e ler todas as mudanças da versão v1.6.0</span>
+              </summary>
+              <div class="spoiler-body">
+                <ul>
+                  <li><b>[NOVA DIVISÃO DE JOGOS NO DESKTOP]:</b> Nova caixa translúcida arrastável e redimensionável onde basta arrastar atalhos de jogos (<code>.lnk</code>, <code>.url</code> da Steam/Epic ou <code>.exe</code>) para deixá-los automaticamente reduzidos, transparentes e organizados em grade — sempre com opção rápida de renomear (<code>✎</code> no hover ou botão direito), reordenar e preservar os atalhos com segurança.</li>
+                  <li><b>[DOCK INTEGRADO À BARRA DO WINDOWS + ÍCONES FIXADOS REAIS]:</b> 4 modos de exibição para o Dock (<i>Substituir Barra do Windows</i>, <i>Flutuante</i> e <i>Gatilho expansível na esquerda/direita da barra</i>) + leitura automática dos seus ícones reais fixados da Barra do Windows (Win32 e UWP/Store) em alta definição com indicador de app em execução.</li>
+                  <li><b>[BARRA DE TAREFAS 100% TRANSPARENTE NO WINDOWS 11 (22H2–26H2)]:</b> Novo motor integrado com a API oficial de Diagnóstico XAML do Windows (<code>InitializeXamlDiagnosticsEx</code>) combinado ao DWM, removendo o fundo acrílico opaco (<code>BackgroundFill</code>) e a linha superior de 1px (<code>BackgroundStroke</code>) em todos os monitores, com restauração automática garantida.</li>
+                  <li><b>[VISUAL MAIS LIMPO NO WIDGET DE CLIMA]:</b> Removido o rótulo "ARRASTÁVEL" do cabeçalho do widget <i>Clima Ao Vivo</i> para um visual mais minimalista.</li>
+                  <li><b>[VERSÃO PORTABLE &amp; INSTALAÇÃO FULL AUTÔNOMA]:</b> Agora disponível em instalador completo (runtime .NET 10 embutido, zero pré-requisitos) e edição <b>Portable (.zip)</b> que salva todas as configurações e atalhos na própria pasta <code>Data\</code>.</li>
+                </ul>
+              </div>
+            </details>
           </div>
 
           <div class="version-entry">
@@ -1076,7 +1169,7 @@
           <div class="card-title-row">
             <div>
               <strong>🔄 Atualização Automática &amp; Segura Dentro do App</strong>
-              <span class="badge badge-lume">Atual: v1.5.0</span>
+              <span class="badge badge-lume">Atual: v1.6.0</span>
             </div>
             <div class="header-actions">
               <button id="btnOpenGitHubCard" class="btn btn-sm btn-ghost">🐙 Página no GitHub</button>

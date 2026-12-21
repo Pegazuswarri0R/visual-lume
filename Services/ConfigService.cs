@@ -83,6 +83,14 @@ public sealed class ConfigService
         }
         cfg.Rgb.SavedProfiles ??= new List<RgbSavedProfile>();
         cfg.DesktopClock ??= new DesktopClockConfig();
+        cfg.DesktopGames ??= new DesktopGamesShelfConfig();
+        cfg.DesktopGames.Items ??= new List<GameShortcutItem>();
+        if (string.IsNullOrWhiteSpace(cfg.DesktopGames.Title))
+            cfg.DesktopGames.Title = "JOGOS";
+        cfg.DesktopGames.Opacity = Math.Clamp(cfg.DesktopGames.Opacity, 0.15, 1.0);
+        cfg.DesktopGames.TileOpacity = Math.Clamp(cfg.DesktopGames.TileOpacity, 0.30, 1.0);
+        cfg.DesktopGames.IconSize = Math.Clamp(cfg.DesktopGames.IconSize, 24, 56);
+        cfg.DesktopGames.Width = Math.Clamp(cfg.DesktopGames.Width <= 0 ? 320 : cfg.DesktopGames.Width, 220, 680);
         cfg.Dock ??= new DockConfig();
         cfg.NativeTaskbar ??= new NativeTaskbarConfig();
         cfg.HotCorners ??= new HotCornersConfig();
@@ -95,6 +103,9 @@ public sealed class ConfigService
         }
         cfg.Dock.Enabled = cfg.DockEnabled || cfg.Dock.Enabled;
         cfg.DockEnabled = cfg.Dock.Enabled;
+        if (cfg.Dock.DisplayMode is not ("floating" or "replace_taskbar" or "taskbar_left" or "taskbar_right"))
+            cfg.Dock.DisplayMode = "floating";
+        cfg.Dock.TaskbarOffsetPx = Math.Clamp(cfg.Dock.TaskbarOffsetPx, 0, 400);
         cfg.WeatherLocations ??= new List<WeatherLocationConfig>();
         if (cfg.WeatherLocations.Count > 3)
             cfg.WeatherLocations = cfg.WeatherLocations.Take(3).ToList();

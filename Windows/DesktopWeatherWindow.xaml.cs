@@ -54,7 +54,6 @@ public partial class DesktopWeatherWindow : Window
         ContentScale.ScaleX = clampedScale;
         ContentScale.ScaleY = clampedScale;
 
-        DragBadge.Text = locked ? "🔒 TRAVADO" : "✥ ARRASTÁVEL";
         ResizeThumb.Visibility = locked ? Visibility.Collapsed : Visibility.Visible;
         Cursor = locked ? System.Windows.Input.Cursors.Arrow : System.Windows.Input.Cursors.SizeAll;
 

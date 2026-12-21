@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-1.5.0-8CFF1A?style=for-the-badge&labelColor=0B1016" alt="Versão 1.5.0">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-1.6.0-8CFF1A?style=for-the-badge&labelColor=0B1016" alt="Versão 1.6.0">
   <img src="https://img.shields.io/badge/Windows-11-2B2B2B?style=for-the-badge&logo=windows" alt="Windows 11">
   <img src="https://img.shields.io/badge/idioma-pt--BR-00F0FF?style=for-the-badge&labelColor=0B1016" alt="Português do Brasil">
   <img src="https://img.shields.io/badge/Lume-Ecosystem-9B5CFF?style=for-the-badge&labelColor=0B1016" alt="Lume Ecosystem">
@@ -20,7 +20,8 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest/download/Visual-Lume-Instalador.exe"><b>⬇ Baixar o instalador</b></a> &nbsp;·&nbsp;
+  <a href="../../releases/latest/download/Visual-Lume-Instalador.exe"><b>⬇ Instalação Full (.exe)</b></a> &nbsp;·&nbsp;
+  <a href="../../releases/latest/download/Visual-Lume-Portable.zip"><b>🎒 Versão Portable (.zip)</b></a> &nbsp;·&nbsp;
   <a href="../../releases/latest">📋 Novidades da versão</a> &nbsp;·&nbsp;
   <a href="https://github.com/Pegazuswarri0R/LumeStation">🚀 Conheça o LumeStation</a>
 </p>
@@ -66,7 +67,7 @@ Ele reúne em um único aplicativo nativo em **.NET 10 + WPF + WebView2** tudo o
 | **Dock Cristal & Barra Nativa** | Dock flutuante estilo Mac com lupa em 60 FPS e bounce + efeito vidro cristal na barra original do Windows 11 (sem injeção) |
 | **Barra no Topo & Spotlight** | Faixa superior fina com sensores e relógio; busca instantânea (`Alt + Espaço`) com calculadora, conversor e arquivos locais |
 | **Menu Iniciar & Central** | Launchpad em tela cheia (`Alt + S`) com 5 estilos + Central de Controle (`Alt + A`) com Wi-Fi, Bluetooth, áudio, brilho e mídia |
-| **Cantos Ativos & Widgets** | Hot Corners nos 4 cantos da tela + Relógio Desktop (Mond/Anurati), HUD de hardware e Clima arrastáveis livremente |
+| **Cantos Ativos & Widgets** | Hot Corners nos 4 cantos + Relógio Desktop (Mond/Anurati), HUD de hardware, Clima e **Divisão de Jogos** (arraste e organize atalhos) |
 | **Modo Jogo Automático** | Detecta jogos e hiberna (ou encerra) automaticamente vídeos, sensores, RGB e overlays para entregar 100% de FPS |
 | **Atualização na Tela** | Verifica novas releases no GitHub automaticamente, avisa na tela e atualiza com conferência SHA-256 preservando suas configs |
 
@@ -76,16 +77,19 @@ Tudo vale **ao vivo**, sem reiniciar o PC, e pode ser desfeito com **um clique**
 
 ## Download e instalação
 
+Escolha entre a **Instalação Full** (recomendada) ou a **Versão Portable** — ambas já incluem o runtime **.NET 10 completo** (não precisa instalar nada extra):
+
 | Arquivo | O que é |
 |---|---|
-| [**Visual-Lume-Instalador.exe**](../../releases/latest/download/Visual-Lume-Instalador.exe) | Instalador oficial completo (Inno Setup 6). Não exige administrador e preserva suas configurações ao atualizar. |
+| [**Visual-Lume-Instalador.exe**](../../releases/latest/download/Visual-Lume-Instalador.exe) | **Instalação Full** (Inno Setup 6, autônoma com .NET 10 embutido). Não exige administrador, cria atalhos e preserva suas configurações ao atualizar. |
+| [**Visual-Lume-Portable.zip**](../../releases/latest/download/Visual-Lume-Portable.zip) | **Versão Portable** (autônoma com .NET 10 embutido). Basta extrair e executar `VisuaLumeStation.exe` — todas as configurações e atalhos ficam salvos dentro da pasta `Data\`. |
 
-1. Baixe o instalador e execute.
+1. Baixe a edição desejada (**Instalação Full** ou **Portable**).
 2. Caso o Windows SmartScreen exiba **"O Windows protegeu o computador"**, clique em **Mais informações → Executar assim mesmo** (projeto open-source sem certificado pago).
-3. Durante a instalação, escolha como deseja que o **Modo Jogo Automático** se comporte (Hibernar ao abrir jogos, Encerrar, ou Manter sempre ativo).
-4. Conclua a instalação e abra o **Visual Lume** — suas configurações ficam salvas em `%LOCALAPPDATA%\VisuaLumeStation\config.json`.
+3. Na instalação Full, escolha como deseja que o **Modo Jogo Automático** se comporte (Hibernar ao abrir jogos, Encerrar, ou Manter sempre ativo).
+4. Abra o **Visual Lume** — na instalação Full suas configs ficam em `%LOCALAPPDATA%\VisuaLumeStation\config.json`; na Portable ficam na pasta `Data\config.json` ao lado do executável.
 
-> **Requisito:** Windows 11 x64 com [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) e Microsoft Edge WebView2 (já incluso no Windows 11).
+> **Requisito:** Windows 11 x64 com Microsoft Edge WebView2 (já incluso no Windows 11). Runtime .NET 10 já incluso nos pacotes Full e Portable.
 
 ---
 
@@ -118,9 +122,9 @@ Tudo vale **ao vivo**, sem reiniciar o PC, e pode ser desfeito com **um clique**
 
 ![Dock Cristal Estilo Mac, Barra Nativa, Menu Iniciar, Cantos Ativos e Relógio](docs/painel-desktop.png)
 
-- **Dock Cristal estilo macOS:** estilos *Vidro Cristal Claro*, *Acrílico Obsidiana*, *Vidro Colorido* e *Sólido*, com reflexo especular, brilho cristal animado, **lupa em 60 FPS** (zoom, alcance e elevação ajustáveis), **pulo ao clicar (Mac Bounce)**, apps abertos em tempo real com ponto indicador e modo *Auto-Hide*.
+- **Dock Cristal estilo macOS:** estilos *Vidro Cristal Claro*, *Acrílico Obsidiana*, *Vidro Colorido*, *Totalmente Transparente (Apenas Ícones)* e *Sólido*, com 4 modos de integração à barra do Windows (*Substituir Barra*, *Flutuante* e *Gatilho expansível na esquerda/direita*), leitura automática dos **ícones fixados reais da Barra do Windows** (Win32 + UWP/Store), opacidade `0%–95%`, **lupa em 60 FPS**, **pulo ao clicar (Mac Bounce)**, apps abertos com ponto indicador e *Auto-Hide*.
 - **Controle total granular:** ative ou desative cada animação separadamente, ou clique em **Desativar Animações (Modo Ultra Leve)**.
-- **Vidro Cristal na Barra Original do Windows 11:** deixa a barra de tarefas nativa em modo *Cristal (Blur)*, *Acrílico* ou *Transparente* via `SetWindowCompositionAttribute` — **zero injeção de DLL no `explorer.exe`** e 100% reversível.
+- **Barra de Tarefas do Windows 11 100% Transparente & Vidro Cristal:** deixa a barra de tarefas nativa do Windows 11 (22H2–26H2) em modo **Totalmente Transparente (0%)**, *Vidro Cristal (Blur)*, *Acrílico* ou *Colorido Translúcido* em todos os monitores — com opção para remover a linha superior de `1px`, restaurar fundo ao maximizar janelas e botão rápido de 1 clique. Combina a API oficial de Diagnóstico XAML do Windows (`InitializeXamlDiagnosticsEx`) com `SetWindowCompositionAttribute`, 100% opt-in e reversível em 1 clique (restaura automaticamente ao desativar, entrar em Modo Jogo ou encerrar o app).
 
 ### Menu Iniciar em tela cheia, Central de Controle, Spotlight e Cantos Ativos
 
@@ -132,7 +136,7 @@ Tudo vale **ao vivo**, sem reiniciar o PC, e pode ser desfeito com **um clique**
 ### Relógio Desktop (Mond / Anurati) e widgets arrastáveis
 
 - **Relógio Desktop:** exibe dia da semana estilizado (`S Á B A D O`), data e hora na área de trabalho com fontes embutidas (**Anurati**, **Quicksand**, **Aquatico**), qualquer fonte instalada no Windows ou arquivos `.ttf/.otf` importados por você.
-- **Widgets diretamente arrastáveis:** Relógio Desktop, HUD de Hardware + Armazenamento e Widget de Clima podem ser arrastados livremente pela tela (com posição salva automaticamente e botão de travar).
+- **Widgets diretamente arrastáveis:** Relógio Desktop, HUD de Hardware + Armazenamento, Widget de Clima (cabeçalho limpo) e **Divisão de Jogos** — arraste atalhos de jogos (`.lnk`, `.url` da Steam/Epic ou `.exe`) para a caixa translúcida para deixá-los automaticamente reduzidos, transparentes e organizados em grade, sempre com opção rápida de renomear (`✎` no hover ou botão direito).
 
 ### Modo Jogo automático
 
@@ -222,13 +226,11 @@ Visual Lume (.NET 10 + WPF + WebView2)
 Requisitos: **.NET 10 SDK** e **Inno Setup 6** (opcional, para gerar o instalador).
 
 ```powershell
-# 1. Compilar em modo Release
-dotnet build VisuaLumeStation.csproj -c Release
+# 1. Compilar motor XAML da barra de tarefas e publicar versão Full (self-contained)
+dotnet build TaskbarTap\VisuaLumeTaskbarTap.csproj -c Release
+dotnet publish VisuaLumeStation.csproj -c Release -r win-x64 --self-contained true -o publish-v1.6.0-full
 
-# 2. Publicar pasta distribuível
-dotnet publish VisuaLumeStation.csproj -c Release -r win-x64 --self-contained false -o publish-v1.5.0
-
-# 3. Gerar instalador (dist\Visual-Lume-1.5.0-Instalador.exe)
+# 2. Gerar instalador Full (dist\Visual-Lume-1.6.0-Instalador-Full.exe)
 & "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" installer\VisuaLumeStation.iss
 ```
 
@@ -245,6 +247,7 @@ dotnet publish VisuaLumeStation.csproj -c Release -r win-x64 --self-contained fa
 | `Models/` | Modelos de configuração (`AppConfig.cs`), hardware (`HardwareSnapshot.cs`), RGB e wallpapers |
 | `Native/Win32Interop.cs` | Interop Win32 seguro (`WorkerW`, `SetWindowCompositionAttribute`, Mica, hotkeys, fullscreen) |
 | `Services/` | Motores de Wallpaper, Media Server, Hardware, RGB, OpenRGB, Clima, Modo Jogo, Hot Corners, Controle do Sistema e Updater |
+| `TaskbarTap/` | Motor COM `VisuaLumeTaskbarHost` (XAML Diagnostics API oficial) para transparência real 100% na barra do Windows 11 (22H2–26H2) |
 | `Windows/` | Janelas WPF: `MainWindow`, `DockWindow`, `TopBarWindow`, `StartMenuWindow`, `ControlCenterWindow`, `SpotlightWindow`, `DesktopClockWindow`, `DesktopHudWindow`, `DesktopWeatherWindow`, `DesktopWallpaperWindow` |
 | `installer/VisuaLumeStation.iss` | Script do instalador Inno Setup 6 |
 | `docs/` | Logo e capturas de tela da documentação |

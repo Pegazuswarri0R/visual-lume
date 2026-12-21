@@ -1,5 +1,5 @@
 ; Visual Lume (Lume Ecosystem) - Instalador Inno Setup 6
-#define AppVer "1.5.0"
+#define AppVer "1.6.0"
 
 [Setup]
 AppId={{9E7A2C1D-4F18-4D92-B810-VISUALUMESTATION}
@@ -14,7 +14,7 @@ DefaultGroupName=Visual Lume
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\dist
-OutputBaseFilename=Visual-Lume-{#AppVer}-Instalador
+OutputBaseFilename=Visual-Lume-{#AppVer}-Instalador-Full
 SetupIconFile=..\Assets\brand\visualume.ico
 UninstallDisplayIcon={app}\Assets\brand\visualume.ico
 Compression=lzma2/ultra64
@@ -34,7 +34,7 @@ Name: "gameexit"; Description: "Modo Jogo Agressivo: encerrar completamente o Vi
 Name: "gamedisabled"; Description: "Não pausar automaticamente durante jogos (manter todas as funções sempre ativas)"; GroupDescription: "Desempenho em Jogos (escolha opcional):"; Flags: exclusive unchecked
 
 [Files]
-Source: "..\publish-v1.5.0\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\publish-v1.6.0-full\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\Visual Lume"; Filename: "{app}\VisuaLumeStation.exe"; IconFilename: "{app}\Assets\brand\visualume.ico"

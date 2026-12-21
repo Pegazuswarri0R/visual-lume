@@ -22,7 +22,6 @@
 
                     <DockPanel Margin="0,0,0,8">
                         <TextBlock Text="🌤 CLIMA AO VIVO" FontSize="10" FontWeight="Bold" Foreground="#00F0FF" VerticalAlignment="Center" />
-                        <TextBlock x:Name="DragBadge" Text="✥ ARRASTÁVEL" FontSize="9" Foreground="#8CFF1A" HorizontalAlignment="Right" VerticalAlignment="Center" />
                     </DockPanel>
 
                     <Border Height="1" Background="#1FFFFFFF" Margin="0,0,0,8" />

@@ -30,7 +30,7 @@ public sealed class UpdateCheckResult
 /// </summary>
 public sealed class UpdateService : IDisposable
 {
-    public const string CurrentAppVersion = "1.5.0";
+    public const string CurrentAppVersion = "1.6.0";
     public const string DefaultRepo = "Pegazuswarri0R/visual-lume";
 
     private readonly ConfigService _configService;
@@ -45,7 +45,7 @@ public sealed class UpdateService : IDisposable
     {
         _configService = configService;
         _http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("VisualLume-Updater/1.5");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("VisualLume-Updater/1.6");
         _http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
     }
 
@@ -201,8 +201,7 @@ public sealed class UpdateService : IDisposable
         try
         {
             string updateDir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "VisuaLumeStation",
+                Models.AppConfig.AppDataDirectory,
                 "updates");
             Directory.CreateDirectory(updateDir);
 
