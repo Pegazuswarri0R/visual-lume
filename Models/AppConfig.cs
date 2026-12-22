@@ -64,6 +64,13 @@ public sealed class NativeTaskbarConfig
     public bool OpaqueOnMaximized { get; set; } = false;
 }
 
+public sealed class ExplorerGlassConfig
+{
+    public bool Enabled { get; set; } = false;
+    public int OpacityPercent { get; set; } = 85; // 0 to 100
+    public bool EnableAcrylicBackdrop { get; set; } = true;
+}
+
 public sealed class HotCornersConfig
 {
     public bool Enabled { get; set; } = false;
@@ -89,7 +96,7 @@ public sealed class UpdateConfig
 {
     public bool AutoNotify { get; set; } = true; // Checks GitHub releases automatically & notifies on screen; never installs silently.
     public string ReleasesRepo { get; set; } = "Pegazuswarri0R/visual-lume";
-    public string LastSeenVersion { get; set; } = "1.7.0";
+    public string LastSeenVersion { get; set; } = "1.8.0";
 }
 
 public sealed class GameShortcutItem
@@ -144,6 +151,7 @@ public sealed class AppConfig
     public bool DockEnabled { get; set; } = false;
     public DockConfig Dock { get; set; } = new();
     public NativeTaskbarConfig NativeTaskbar { get; set; } = new();
+    public ExplorerGlassConfig ExplorerGlass { get; set; } = new();
     public HotCornersConfig HotCorners { get; set; } = new();
     public StartMenuConfig StartMenu { get; set; } = new();
     public UpdateConfig Updates { get; set; } = new();

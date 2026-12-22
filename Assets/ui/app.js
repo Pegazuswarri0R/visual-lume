@@ -42,18 +42,36 @@
     toastTimer = setTimeout(() => el.classList.add("hidden"), 3400);
   }
 
-  // Navigation
+  // Navigation (with legacy "desktop" alias -> "widgets")
   function switchTab(tabId) {
+    const resolved = tabId === "desktop" ? "widgets" : tabId;
     document.querySelectorAll(".nav-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.tab === tabId);
+      b.classList.toggle("active", b.dataset.tab === resolved);
     });
     document.querySelectorAll(".tab-panel").forEach((p) => {
-      p.classList.toggle("active", p.id === `tab-${tabId}`);
+      p.classList.toggle("active", p.id === `tab-${resolved}`);
+    });
+    const mainEl = document.querySelector(".content");
+    if (mainEl) mainEl.scrollTop = 0;
+  }
+
+  function switchWidgetSubtab(subId) {
+    document.querySelectorAll("#widgetsSubtabs .subtab-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.subtab === subId);
+    });
+    document.querySelectorAll("#tab-widgets .subtab-panel").forEach((p) => {
+      p.classList.toggle("active", p.id === subId);
     });
   }
 
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+  document.querySelectorAll("#widgetsSubtabs .subtab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => switchWidgetSubtab(btn.dataset.subtab));
+  });
+  document.querySelectorAll("[data-jump-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.jumpTab));
   });
 
   // Incoming messages from C# host
@@ -74,11 +92,14 @@
         renderRgbCatalog();
         renderZones();
         renderWeather(state.weather);
+        renderHomeDashboard();
+        renderDesktopPreview();
         if (msg.payload.hardware) renderHardware(msg.payload.hardware);
         if (msg.payload.rgbFrame) renderRgbFrame(msg.payload.rgbFrame);
         if (msg.payload.gameMode) updateGameModeBadge(msg.payload.gameMode);
         if (msg.payload.latestUpdate) renderUpdateResult(msg.payload.latestUpdate);
         if (msg.payload.taskbarStatus) renderTaskbarStatus(msg.payload.taskbarStatus);
+        if (msg.payload.windowsTheme) renderWindowsThemeState(msg.payload.windowsTheme);
       } else if (msg.type === "state") {
         state.config = msg.payload.config;
         state.wallpapers = msg.payload.wallpapers || [];
@@ -87,9 +108,12 @@
           populateFontSelects();
         }
         syncUiFromConfig();
+        if (msg.payload.windowsTheme) renderWindowsThemeState(msg.payload.windowsTheme);
         renderWallpapers();
         renderZones();
         renderWeather(state.weather);
+        renderHomeDashboard();
+        renderDesktopPreview();
       } else if (msg.type === "hardware") {
         renderHardware(msg.payload);
       } else if (msg.type === "weather") {
@@ -155,18 +179,27 @@
   function updateGameModeBadge(gm) {
     const side = $("sideGameBadge");
     const badge = $("gameModeStatusBadge");
+    const homePill = $("homeGameModePill");
     if (!gm) return;
     if (gm.hibernated) {
       side.textContent = `⏸ Hibernado (${gm.gameName || "Jogo"})`;
       side.classList.add("hibernated");
       badge.textContent = `Hibernado — Jogo detectado: ${gm.gameName || "Ativo"}`;
       badge.className = "badge badge-amber";
+      if (homePill) {
+        homePill.textContent = `⏸ Hibernado (${gm.gameName || "Jogo"})`;
+        homePill.className = "badge badge-amber";
+      }
     } else {
       side.textContent = "● 100% Local • Zero Telemetria";
       side.classList.remove("hibernated");
       const en = state.config?.gameModeEnabled;
       badge.textContent = en ? "Ativo — Monitorando execução de jogos" : "Desativado pelo usuário";
       badge.className = en ? "badge badge-lume" : "badge badge-muted";
+      if (homePill) {
+        homePill.textContent = en ? "● Modo Jogo: Ativo" : "○ Modo Jogo: Desativado";
+        homePill.className = en ? "badge badge-lume" : "badge badge-muted";
+      }
     }
   }
 
@@ -298,6 +331,17 @@
     $("lblNativeTbOp").textContent = `${Math.round(tbOp * 100)}%`;
     $("chkNativeTbHideBorder").checked = ntb.hideTopBorder !== false;
     $("chkNativeTbOpaqueMax").checked = !!ntb.opaqueOnMaximized;
+    syncNativeTbModePills(ntb.mode || "clear");
+
+    // Transparent File Explorer (0% - 100% opacity)
+    const exp = c.explorerGlass || {};
+    $("chkExplorerGlass").checked = !!exp.enabled;
+    const expOp = exp.opacityPercent ?? 85;
+    $("rngExplorerOp").value = expOp;
+    $("lblExplorerOp").textContent = `${expOp}%`;
+    $("chkExplorerAcrylic").checked = exp.enableAcrylicBackdrop !== false;
+    updateExplorerPreview();
+
     $("chkHud").checked = !!c.desktopHudEnabled;
     $("selHudPos").value = c.hudPosition || "top-right";
     $("rngHudOp").value = c.hudOpacity ?? 0.84;
@@ -722,6 +766,8 @@
       card.append(head, main, det);
       grid.appendChild(card);
     });
+    renderHomeDashboard();
+    renderDesktopPreview();
   }
 
   // Hardware Monitoring Rendering
@@ -827,6 +873,27 @@
     state.cpuHistory.push(hw.cpuTempC > 0 ? hw.cpuTempC : hw.cpuLoadPercent);
     state.gpuHistory.push(hw.gpuTempC > 0 ? hw.gpuTempC : hw.gpuLoadPercent);
     if (state.cpuHistory.length > 60) state.cpuHistory.shift();
+
+    // Update Home Bento Ring Gauges + Desktop Preview HUD
+    state.lastHardware = hw;
+    const circ = 238.76;
+    const cpuTemp = hw.cpuTempC > 0 ? hw.cpuTempC : 0;
+    const gpuTemp = hw.gpuTempC > 0 ? hw.gpuTempC : 0;
+    const cpuRatio = Math.min(1, Math.max(0.08, (cpuTemp > 0 ? cpuTemp : hw.cpuLoadPercent) / 100));
+    const gpuRatio = Math.min(1, Math.max(0.08, (gpuTemp > 0 ? gpuTemp : hw.gpuLoadPercent) / 100));
+    if ($("homeCpuVal")) $("homeCpuVal").textContent = cpuTemp > 0 ? `${Math.round(cpuTemp)}°C` : `${Math.round(hw.cpuLoadPercent || 0)}%`;
+    if ($("homeGpuVal")) $("homeGpuVal").textContent = gpuTemp > 0 ? `${Math.round(gpuTemp)}°C` : "--°C";
+    if ($("homeCpuRing")) $("homeCpuRing").setAttribute("stroke-dashoffset", String((circ * (1 - cpuRatio)).toFixed(1)));
+    if ($("homeGpuRing")) $("homeGpuRing").setAttribute("stroke-dashoffset", String((circ * (1 - gpuRatio)).toFixed(1)));
+    if ($("homeRamPct")) $("homeRamPct").textContent = `${Math.round(hw.ramLoadPercent || 0)}%`;
+    if ($("homeRamGb")) $("homeRamGb").textContent = `${(hw.ramUsedGb || 0).toFixed(1)} / ${(hw.ramTotalGb || 0).toFixed(1)} GB`;
+    if ($("homeRamBar")) $("homeRamBar").style.width = `${Math.min(100, hw.ramLoadPercent || 0)}%`;
+
+    if ($("dpHudCpu")) $("dpHudCpu").textContent = cpuTemp > 0 ? `${Math.round(cpuTemp)}°C` : `${Math.round(hw.cpuLoadPercent || 0)}%`;
+    if ($("dpHudGpu")) $("dpHudGpu").textContent = gpuTemp > 0 ? `${Math.round(gpuTemp)}°C` : "--°C";
+    if ($("dpHudRam")) $("dpHudRam").textContent = `${Math.round(hw.ramLoadPercent || 0)}%`;
+    if ($("dpHudCpuBar")) $("dpHudCpuBar").style.width = `${Math.min(100, hw.cpuLoadPercent || 25)}%`;
+    if ($("dpHudGpuBar")) $("dpHudGpuBar").style.width = `${Math.min(100, hw.gpuLoadPercent || 20)}%`;
     if (state.gpuHistory.length > 60) state.gpuHistory.shift();
     drawTempChart();
   }
@@ -1278,6 +1345,7 @@
   }
 
   function emitNativeTaskbarConfig() {
+    syncNativeTbModePills($("selNativeTbMode").value);
     post("taskbar:update", {
       crystalEnabled: $("chkNativeTaskbarCrystal").checked,
       mode: $("selNativeTbMode").value,
@@ -1362,6 +1430,363 @@
     $(id).addEventListener("change", emitShellConfig);
   });
 
+  // Windows System Theme & Transparent File Explorer Events
+  function syncNativeTbModePills(mode) {
+    document.querySelectorAll("#nativeTbModePills [data-tbmode]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.tbmode === mode);
+    });
+  }
+
+  document.querySelectorAll("#nativeTbModePills [data-tbmode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.dataset.tbmode;
+      $("selNativeTbMode").value = mode;
+      syncNativeTbModePills(mode);
+      if (mode === "clear") {
+        $("rngNativeTbOp").value = 0;
+        $("lblNativeTbOp").textContent = "0%";
+      } else if (parseFloat($("rngNativeTbOp").value) === 0) {
+        $("rngNativeTbOp").value = 0.28;
+        $("lblNativeTbOp").textContent = "28%";
+      }
+      $("chkNativeTaskbarCrystal").checked = true;
+      emitNativeTaskbarConfig();
+    });
+  });
+
+  function updateExplorerPreview() {
+    const win = $("explorerPreviewWin");
+    if (!win) return;
+    const enabled = $("chkExplorerGlass").checked;
+    const op = parseInt($("rngExplorerOp").value, 10);
+    const pct = Number.isNaN(op) ? 85 : Math.max(0, Math.min(100, op));
+    win.style.opacity = enabled ? String(Math.max(0.06, pct / 100)) : "1";
+    win.classList.toggle("acrylic", $("chkExplorerAcrylic").checked);
+    const stage = $("explorerPreviewStage");
+    const activeWp = findActiveWallpaperItem();
+    if (stage && activeWp?.thumbUrl) {
+      stage.style.backgroundImage = `url("${activeWp.thumbUrl}")`;
+      stage.style.backgroundSize = "cover";
+      stage.style.backgroundPosition = "center";
+    }
+  }
+
+  function renderWindowsThemeState(wt) {
+    const mode = wt?.mode || "dark";
+    state.windowsThemeMode = mode;
+    const badge = $("winThemeCurrentBadge");
+    if (badge) {
+      badge.textContent = mode === "light"
+        ? "Tema Atual: Claro"
+        : mode === "mixed_dark_shell"
+          ? "Tema Atual: Misto"
+          : "Tema Atual: Escuro";
+    }
+    document.querySelectorAll("#winThemeButtons [data-wintheme]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.wintheme === mode);
+    });
+    document.querySelectorAll("[data-home-theme]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.homeTheme === mode);
+    });
+  }
+
+  document.querySelectorAll("#winThemeButtons [data-wintheme]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      post("windowsTheme:set", { mode: btn.dataset.wintheme });
+    });
+  });
+  document.querySelectorAll("[data-home-theme]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      post("windowsTheme:set", { mode: btn.dataset.homeTheme });
+    });
+  });
+
+  function emitExplorerGlassConfig() {
+    const op = parseInt($("rngExplorerOp").value, 10);
+    const clamped = Number.isNaN(op) ? 85 : Math.max(0, Math.min(100, op));
+    $("lblExplorerOp").textContent = `${clamped}%`;
+    if ($("homeExpOpLabel")) $("homeExpOpLabel").textContent = `${clamped}%`;
+    if ($("rngHomeExplorerOp")) $("rngHomeExplorerOp").value = clamped;
+    if ($("chkHomeExplorer")) $("chkHomeExplorer").checked = $("chkExplorerGlass").checked;
+    updateExplorerPreview();
+    post("explorerGlass:update", {
+      enabled: $("chkExplorerGlass").checked,
+      opacityPercent: clamped,
+      enableAcrylicBackdrop: $("chkExplorerAcrylic").checked
+    });
+  }
+  $("chkExplorerGlass").addEventListener("change", emitExplorerGlassConfig);
+  $("chkExplorerAcrylic").addEventListener("change", emitExplorerGlassConfig);
+  $("rngExplorerOp").addEventListener("input", emitExplorerGlassConfig);
+
+  if ($("chkHomeExplorer")) {
+    $("chkHomeExplorer").addEventListener("change", () => {
+      $("chkExplorerGlass").checked = $("chkHomeExplorer").checked;
+      emitExplorerGlassConfig();
+    });
+  }
+  if ($("rngHomeExplorerOp")) {
+    $("rngHomeExplorerOp").addEventListener("input", () => {
+      $("rngExplorerOp").value = $("rngHomeExplorerOp").value;
+      if (!$("chkExplorerGlass").checked) $("chkExplorerGlass").checked = true;
+      emitExplorerGlassConfig();
+    });
+  }
+
+  // Accent color swatch dots for Folders (Image 3)
+  document.querySelectorAll("#shelfAccentSwatches [data-accent]").forEach((dot) => {
+    dot.addEventListener("click", () => {
+      $("colShelfAccent").value = dot.dataset.accent;
+      emitGamesShelfConfig();
+    });
+  });
+
+  function findActiveWallpaperItem() {
+    const activePath = state.config?.activeWallpaperPath;
+    if (!activePath || !Array.isArray(state.wallpapers)) return null;
+    return state.wallpapers.find((w) => w.fullPath && w.fullPath.toLowerCase() === activePath.toLowerCase()) || null;
+  }
+
+  // Render Home Bento Dashboard (Ideia 2)
+  function renderHomeDashboard() {
+    const c = state.config;
+    if (!c) return;
+
+    // 1. Hero Active Wallpaper
+    const activeWp = findActiveWallpaperItem();
+    const imgEl = $("homeWpThumb");
+    if (imgEl) {
+      if (activeWp?.thumbUrl) {
+        imgEl.src = activeWp.thumbUrl;
+        imgEl.classList.remove("hidden");
+      } else {
+        imgEl.classList.add("hidden");
+      }
+    }
+    if ($("homeWpTypeBadge")) {
+      if (c.activeWallpaperType === "video") {
+        $("homeWpTypeBadge").textContent = `▶ .MP4 ATIVO • ${Number(c.videoSpeed ?? 1).toFixed(2)}x`;
+        $("homeWpTypeBadge").className = "badge badge-lume";
+      } else if (c.activeWallpaperType === "image") {
+        $("homeWpTypeBadge").textContent = "🖼 IMAGEM ATIVA";
+        $("homeWpTypeBadge").className = "badge badge-cyan";
+      } else {
+        $("homeWpTypeBadge").textContent = "● Papel de Parede Padrão";
+        $("homeWpTypeBadge").className = "badge badge-muted";
+      }
+    }
+    if ($("homeWpName")) {
+      const raw = c.activeWallpaperPath ? c.activeWallpaperPath.split(/[\\/]/).pop() : "";
+      $("homeWpName").textContent = activeWp?.name || raw || "Selecione um papel de parede ou vídeo .MP4";
+    }
+    if ($("homeWpFolderBadge")) {
+      $("homeWpFolderBadge").textContent = c.wallpaperFolder ? c.wallpaperFolder : "Nenhuma pasta selecionada";
+    }
+
+    // 2. Home Weather Summary
+    const w0 = Array.isArray(state.weather) && state.weather.length > 0 ? state.weather[0] : null;
+    if (w0) {
+      if ($("homeWeatherIcon")) $("homeWeatherIcon").textContent = w0.icon || "🌤";
+      if ($("homeWeatherCity")) $("homeWeatherCity").textContent = w0.name || "Clima";
+      if ($("homeWeatherDesc")) $("homeWeatherDesc").textContent = w0.condition || "";
+      if ($("homeWeatherTemp")) $("homeWeatherTemp").textContent = w0.error ? "--°C" : `${Number(w0.tempC).toFixed(1)}°C`;
+      if ($("dpWeatherTemp")) $("dpWeatherTemp").textContent = w0.error ? "--°C" : `${Number(w0.tempC).toFixed(1)}°C`;
+      if ($("dpWeatherCity")) $("dpWeatherCity").textContent = `${w0.name || ""} • ${w0.condition || ""}`;
+    }
+
+    // 3. Home Explorer & Theme sync
+    const exp = c.explorerGlass || {};
+    const expOp = exp.opacityPercent ?? 85;
+    if ($("chkHomeExplorer")) $("chkHomeExplorer").checked = !!exp.enabled;
+    if ($("rngHomeExplorerOp")) $("rngHomeExplorerOp").value = expOp;
+    if ($("homeExpOpLabel")) $("homeExpOpLabel").textContent = `${expOp}%`;
+
+    // 4. Home Pastas no Desktop
+    const fHost = $("homeFoldersList");
+    if (fHost) {
+      fHost.replaceChildren();
+      const shelves = getShelvesList(c);
+      shelves.slice(0, 4).forEach((sh) => {
+        const row = document.createElement("div");
+        row.className = "home-folder-row";
+        const left = document.createElement("div");
+        left.className = "home-folder-left";
+        const dot = document.createElement("span");
+        dot.className = "home-folder-dot";
+        dot.style.background = sh.enabled ? (sh.accentHex || "#8CFF1A") : "rgba(148,163,184,0.35)";
+        const label = document.createElement("span");
+        label.textContent = `${sh.iconGlyph || "📁"} ${sh.title || "PASTA"}`;
+        left.append(dot, label);
+        const cnt = document.createElement("span");
+        cnt.className = "muted";
+        cnt.textContent = `${(sh.items || []).length} iten${(sh.items || []).length === 1 ? "" : "s"}`;
+        row.append(left, cnt);
+        row.addEventListener("click", () => {
+          state.selectedShelfId = sh.id;
+          switchTab("widgets");
+          switchWidgetSubtab("sub-folders");
+          renderShelvesUi(state.config);
+        });
+        fHost.appendChild(row);
+      });
+    }
+
+    // 5. Home RGB Card
+    const r = c.rgb || {};
+    if ($("homeRgbBar")) {
+      $("homeRgbBar").style.background = `linear-gradient(90deg, ${r.primaryColor || "#8CFF1A"}, ${r.secondaryColor || "#00E5FF"}, ${r.tertiaryColor || "#9B6BFF"})`;
+      $("homeRgbBar").style.opacity = r.enabled ? String(Math.max(0.25, r.brightness ?? 0.9)) : "0.22";
+    }
+    if ($("homeRgbEffectName")) {
+      const cat = (state.rgbCatalog || []).find((e) => e.id === r.globalEffectId);
+      $("homeRgbEffectName").textContent = cat?.name || r.globalEffectId || "Aurora Boreal";
+    }
+    if ($("homeRgbStateBadge")) {
+      $("homeRgbStateBadge").textContent = r.enabled ? "Ativo" : "Desligado";
+      $("homeRgbStateBadge").className = r.enabled ? "badge badge-lume" : "badge badge-muted";
+    }
+    if ($("rngHomeRgbBright")) {
+      $("rngHomeRgbBright").value = r.brightness ?? 0.9;
+      $("homeRgbBrightLbl").textContent = `${Math.round((r.brightness ?? 0.9) * 100)}%`;
+    }
+
+    // 6. Home Quick Strip + Game Mode Pill
+    if ($("homeTbState")) {
+      const tbOn = !!(c.nativeTaskbar?.crystalEnabled);
+      $("homeTbState").textContent = tbOn ? "ON" : "OFF";
+      $("homeTbState").style.color = tbOn ? "var(--lume)" : "var(--muted)";
+    }
+    if ($("homeGameModePill")) {
+      $("homeGameModePill").textContent = c.gameModeEnabled ? "● Modo Jogo: Ativo" : "○ Modo Jogo: Desativado";
+      $("homeGameModePill").className = c.gameModeEnabled ? "badge badge-lume" : "badge badge-muted";
+    }
+  }
+
+  // Live Miniature Desktop Preview in Pastas & Widgets (Ideia 3)
+  function renderDesktopPreview() {
+    const c = state.config;
+    const canvas = $("desktopPreviewCanvas");
+    if (!c || !canvas) return;
+
+    const activeWp = findActiveWallpaperItem();
+    if (activeWp?.thumbUrl) {
+      canvas.style.backgroundImage = `url("${activeWp.thumbUrl}")`;
+    }
+
+    // Miniature Folders
+    const layer = $("dpFoldersLayer");
+    if (layer) {
+      layer.replaceChildren();
+      const shelves = getShelvesList(c).filter((s) => s.enabled);
+      shelves.slice(0, 4).forEach((sh) => {
+        const box = document.createElement("div");
+        box.className = `dp-folder-box${sh.id === state.selectedShelfId ? " selected" : ""}`;
+        const op = Math.max(0.15, Math.min(1, sh.opacity ?? 0.78));
+        box.style.background = `rgba(7, 10, 14, ${(op * 0.88).toFixed(2)})`;
+        box.style.borderColor = sh.accentHex || "#8CFF1A";
+
+        const head = document.createElement("div");
+        head.className = "dp-folder-head";
+        head.style.color = sh.accentHex || "#8CFF1A";
+        head.textContent = `${sh.iconGlyph || "📁"} ${sh.title || "PASTA"}`;
+
+        const grid = document.createElement("div");
+        grid.className = "dp-folder-grid";
+        const count = Math.max(3, Math.min(6, (sh.items || []).length || 3));
+        const sampleGlyphs = ["🎮", "⚡", "📁", "🚀", "★", "🛠"];
+        for (let i = 0; i < count; i++) {
+          const tile = document.createElement("div");
+          tile.className = "dp-mini-tile";
+          tile.style.opacity = String(Math.max(0.3, Math.min(1, sh.tileOpacity ?? 0.88)));
+          tile.textContent = sampleGlyphs[i % sampleGlyphs.length];
+          grid.appendChild(tile);
+        }
+
+        box.append(head, grid);
+        box.addEventListener("click", () => {
+          state.selectedShelfId = sh.id;
+          switchWidgetSubtab("sub-folders");
+          renderShelvesUi(state.config);
+        });
+        layer.appendChild(box);
+      });
+    }
+
+    // Miniature Clock
+    const clk = c.desktopClock || {};
+    const clkBox = $("dpClockBox");
+    if (clkBox) {
+      clkBox.style.display = clk.enabled ? "" : "none";
+      clkBox.style.opacity = String(Math.max(0.2, Math.min(1, clk.opacity ?? 0.95)));
+      clkBox.style.color = clk.textColor || "#FFFFFF";
+      const now = new Date();
+      const days = ["DOMINGO", "SEGUNDA", "TERÇA", "QUARTA", "QUINTA", "SEXTA", "SÁBADO"];
+      const months = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"];
+      $("dpClockDay").style.display = clk.showDay !== false ? "" : "none";
+      $("dpClockDate").style.display = clk.showDate !== false ? "" : "none";
+      $("dpClockTime").style.display = clk.showTime !== false ? "" : "none";
+      $("dpClockDay").textContent = days[now.getDay()].split("").join(" ");
+      $("dpClockDate").textContent = `${String(now.getDate()).padStart(2, "0")} ${months[now.getMonth()]}, ${now.getFullYear()}`;
+      $("dpClockTime").textContent = `- ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")} -`;
+    }
+
+    // Miniature HUD & Weather
+    const hudBox = $("dpHudBox");
+    if (hudBox) {
+      hudBox.style.display = c.desktopHudEnabled ? "" : "none";
+      hudBox.style.opacity = String(Math.max(0.2, Math.min(1, c.hudOpacity ?? 0.84)));
+    }
+    const wBox = $("dpWeatherBox");
+    if (wBox) {
+      wBox.style.display = c.desktopWeatherEnabled ? "" : "none";
+      wBox.style.opacity = String(Math.max(0.2, Math.min(1, c.desktopWeatherOpacity ?? 0.78)));
+    }
+    const tb = $("dpTaskbar");
+    if (tb) {
+      const tbClear = c.nativeTaskbar?.crystalEnabled && c.nativeTaskbar?.mode === "clear";
+      tb.style.background = tbClear ? "transparent" : "rgba(8, 12, 18, 0.65)";
+      tb.style.borderTopColor = tbClear ? "transparent" : "rgba(255,255,255,0.08)";
+    }
+  }
+
+  // Home Quick Action Buttons
+  if ($("btnHomeSwapWp")) $("btnHomeSwapWp").addEventListener("click", () => switchTab("wallpapers"));
+  if ($("btnHomeStopWp")) $("btnHomeStopWp").addEventListener("click", () => post("wallpaper:stopVideo"));
+  if ($("homeWeatherCard")) $("homeWeatherCard").addEventListener("click", () => switchTab("monitor"));
+  if ($("btnHomeSpotlight")) $("btnHomeSpotlight").addEventListener("click", () => post("shell:openSpotlight"));
+  if ($("btnHomeControlCenter")) $("btnHomeControlCenter").addEventListener("click", () => post("controlcenter:open"));
+  if ($("btnHomeStartMenu")) $("btnHomeStartMenu").addEventListener("click", () => post("startmenu:open"));
+  if ($("btnHomeRestoreAll")) $("btnHomeRestoreAll").addEventListener("click", () => post("system:restoreAll"));
+  if ($("btnHomeNewFolder")) {
+    $("btnHomeNewFolder").addEventListener("click", () => {
+      switchTab("widgets");
+      switchWidgetSubtab("sub-folders");
+      $("btnShelfNewCustom").click();
+    });
+  }
+  if ($("btnHomeToggleTaskbar")) {
+    $("btnHomeToggleTaskbar").addEventListener("click", () => {
+      const next = !$("chkNativeTaskbarCrystal").checked;
+      $("chkNativeTaskbarCrystal").checked = next;
+      if (next) {
+        $("selNativeTbMode").value = "clear";
+        $("rngNativeTbOp").value = 0;
+        $("lblNativeTbOp").textContent = "0%";
+        syncNativeTbModePills("clear");
+      }
+      emitNativeTaskbarConfig();
+    });
+  }
+  if ($("rngHomeRgbBright")) {
+    $("rngHomeRgbBright").addEventListener("input", () => {
+      const v = parseFloat($("rngHomeRgbBright").value);
+      $("homeRgbBrightLbl").textContent = `${Math.round(v * 100)}%`;
+      $("rngRgbBright").value = v;
+      $("lblRgbBright").textContent = `${Math.round(v * 100)}%`;
+      emitRgbGlobal();
+    });
+  }
+
   // Desktop Folders / Shelves UI & Events
   function getShelvesList(cfg) {
     const list = cfg?.desktopShelves;
@@ -1423,6 +1848,10 @@
     $("chkGamesMoveDesktop").checked = !!active.removeOriginalFromDesktop;
     $("lblGamesCount").textContent = String((active.items || []).length);
     $("btnShelfDelete").style.display = list.length > 1 ? "" : "none";
+    document.querySelectorAll("#shelfAccentSwatches [data-accent]").forEach((dot) => {
+      dot.classList.toggle("active", dot.dataset.accent.toLowerCase() === (active.accentHex || "#8CFF1A").toLowerCase());
+    });
+    renderDesktopPreview();
   }
 
   function emitGamesShelfConfig() {
@@ -1537,7 +1966,7 @@
     post("updates:saveConfig", {
       releasesRepo: $("inpUpdateRepo").value.trim() || "Pegazuswarri0R/visual-lume",
       autoNotify: $("chkUpdateAutoNotify").checked,
-      lastSeenVersion: "1.7.0"
+      lastSeenVersion: "1.8.0"
     });
   }
   function triggerUpdateCheck() {
@@ -1657,6 +2086,13 @@
       e.preventDefault();
       post("shell:openCreditUrl");
     });
+  }
+
+  if ($("btnLaunchOpenRgb")) {
+    $("btnLaunchOpenRgb").addEventListener("click", () => post("rgb:launchOpenRgb"));
+  }
+  if ($("btnDownloadOpenRgb")) {
+    $("btnDownloadOpenRgb").addEventListener("click", () => post("rgb:downloadOpenRgb"));
   }
 
   post("ready");

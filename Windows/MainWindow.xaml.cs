@@ -36,6 +36,7 @@ public partial class MainWindow : Window
     private readonly UpdateService _updateService;
     private readonly SystemShellService _shellService;
     private readonly NativeTaskbarGlassService _nativeTaskbarGlass;
+    private readonly SystemControlService _systemControl;
 
     private bool _webViewReady;
     private bool _forceClose;
@@ -61,7 +62,8 @@ public partial class MainWindow : Window
         GameDetectorService gameDetector,
         UpdateService updateService,
         SystemShellService shellService,
-        NativeTaskbarGlassService nativeTaskbarGlass)
+        NativeTaskbarGlassService nativeTaskbarGlass,
+        SystemControlService systemControl)
     {
         InitializeComponent();
         _configService = configService;
@@ -74,6 +76,7 @@ public partial class MainWindow : Window
         _updateService = updateService;
         _shellService = shellService;
         _nativeTaskbarGlass = nativeTaskbarGlass;
+        _systemControl = systemControl;
 
         Loaded += OnLoaded;
         _hardwareMonitor.SnapshotUpdated += OnHardwareUpdated;
@@ -293,8 +296,15 @@ public partial class MainWindow : Window
             version = UpdateService.CurrentAppVersion,
             githubUrl = _updateService.GetRepositoryUrl(),
             latestUpdate = _updateService.LatestResult,
-            taskbarStatus = _nativeTaskbarGlass.LatestStatus
+            taskbarStatus = _nativeTaskbarGlass.LatestStatus,
+            windowsTheme = BuildWindowsThemePayload()
         });
+    }
+
+    private static object BuildWindowsThemePayload()
+    {
+        var t = SystemControlService.GetWindowsThemeInfo();
+        return new { systemDark = t.SystemDark, appsDark = t.AppsDark, mode = t.Mode };
     }
 
     private void PushStateToUi()
@@ -567,9 +577,54 @@ public partial class MainWindow : Window
                     {
                         message = connected
                             ? "Conectado ao servidor OpenRGB SDK com sucesso!"
-                            : "OpenRGB SDK não encontrado em 127.0.0.1:6742. Abra o OpenRGB > SDK Server > Start Server.",
+                            : "OpenRGB SDK não encontrado em 127.0.0.1:6742. Clique em 'Iniciar OpenRGB (Servidor Automático)'.",
                         ok = connected
                     });
+                    break;
+
+                case "rgb:launchOpenRgb":
+                {
+                    string? exe = FindOpenRgbExePath();
+                    if (string.IsNullOrWhiteSpace(exe))
+                    {
+                        SendToUi("toast", new { message = "OpenRGB não encontrado neste PC. Clique em '⬇ Baixar OpenRGB' para instalar!", ok = false });
+                        break;
+                    }
+
+                    try
+                    {
+                        int port = _configService.Config.Rgb.OpenRgbPort > 0 ? _configService.Config.Rgb.OpenRgbPort : 6742;
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                        {
+                            FileName = exe,
+                            Arguments = $"--server --server-port {port} --startminimized",
+                            WorkingDirectory = Path.GetDirectoryName(exe) ?? string.Empty,
+                            UseShellExecute = true
+                        });
+                        SendToUi("toast", new { message = $"Iniciando OpenRGB (SDK Server porta {port})... conectando automaticamente!", ok = true });
+
+                        await Task.Delay(2600);
+                        bool okConn = await _rgbEngine.ReconnectHardwareAsync();
+                        if (okConn)
+                            SendToUi("toast", new { message = "OpenRGB conectado com sucesso! LEDs sincronizados em 25 FPS.", ok = true });
+                    }
+                    catch (Exception ex)
+                    {
+                        SendToUi("toast", new { message = $"Erro ao iniciar OpenRGB: {ex.Message}", ok = false });
+                    }
+                    break;
+                }
+
+                case "rgb:downloadOpenRgb":
+                    try
+                    {
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                        {
+                            FileName = "https://openrgb.org/",
+                            UseShellExecute = true
+                        });
+                    }
+                    catch { }
                     break;
 
                 case "rgb:saveProfile":
@@ -737,6 +792,34 @@ public partial class MainWindow : Window
                     SendToUi("toast", new { message = dlRes.Message, ok = dlRes.Ok });
                     break;
 
+                // Windows System Theme (Light / Dark / Mixed)
+                case "windowsTheme:set":
+                {
+                    string mode = data.TryGetProperty("mode", out var mEl) ? (mEl.GetString() ?? "dark") : "dark";
+                    _systemControl.SetWindowsThemeMode(mode);
+                    PushStateToUi();
+                    string label = mode switch
+                    {
+                        "light" => "Tema Claro aplicado ao Windows!",
+                        "mixed_dark_shell" => "Tema Misto (Barra Escura + Apps Claros) aplicado!",
+                        _ => "Tema Escuro aplicado ao Windows!"
+                    };
+                    SendToUi("toast", new { message = label, ok = true });
+                    break;
+                }
+
+                // File Explorer Transparency (0% to 100% opacity + optional Acrylic backdrop)
+                case "explorerGlass:update":
+                    _configService.Update(c =>
+                    {
+                        if (data.TryGetProperty("enabled", out var v)) c.ExplorerGlass.Enabled = v.GetBoolean();
+                        if (data.TryGetProperty("opacityPercent", out v)) c.ExplorerGlass.OpacityPercent = Math.Clamp(v.GetInt32(), 0, 100);
+                        if (data.TryGetProperty("enableAcrylicBackdrop", out v)) c.ExplorerGlass.EnableAcrylicBackdrop = v.GetBoolean();
+                    });
+                    ShellConfigChanged?.Invoke();
+                    PushStateToUi();
+                    break;
+
                 // Desktop Folders / Shelves (Games, Work, Tools, etc.)
                 case "shelves:create":
                 {
@@ -902,6 +985,7 @@ public partial class MainWindow : Window
                         c.Dock.Enabled = false;
                         c.Dock.DisplayMode = "floating";
                         c.NativeTaskbar.CrystalEnabled = false;
+                        c.ExplorerGlass.Enabled = false;
                         c.DesktopHudEnabled = false;
                         c.DesktopWeatherEnabled = false;
                         c.DesktopGames.Enabled = false;
@@ -918,5 +1002,39 @@ public partial class MainWindow : Window
             }
         }
         catch { }
+    }
+
+    private static string? FindOpenRgbExePath()
+    {
+        var candidates = new List<string>
+        {
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "OpenRGB", "OpenRGB.exe"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "OpenRGB", "OpenRGB.exe"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "OpenRGB", "OpenRGB.exe"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenRGB", "OpenRGB.exe"),
+            @"C:\OpenRGB\OpenRGB.exe"
+        };
+
+        foreach (var c in candidates)
+        {
+            if (File.Exists(c)) return c;
+        }
+
+        // Also check Downloads/OpenRGB* for portable OpenRGB extracts
+        try
+        {
+            string dlDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+            if (Directory.Exists(dlDir))
+            {
+                foreach (var dir in Directory.EnumerateDirectories(dlDir, "*OpenRGB*"))
+                {
+                    string p = Path.Combine(dir, "OpenRGB.exe");
+                    if (File.Exists(p)) return p;
+                }
+            }
+        }
+        catch { }
+
+        return null;
     }
 }

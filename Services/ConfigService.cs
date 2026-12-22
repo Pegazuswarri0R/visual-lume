@@ -115,6 +115,8 @@ public sealed class ConfigService
         cfg.DesktopGames = cfg.DesktopShelves[0];
         cfg.Dock ??= new DockConfig();
         cfg.NativeTaskbar ??= new NativeTaskbarConfig();
+        cfg.ExplorerGlass ??= new ExplorerGlassConfig();
+        cfg.ExplorerGlass.OpacityPercent = Math.Clamp(cfg.ExplorerGlass.OpacityPercent, 0, 100);
         cfg.HotCorners ??= new HotCornersConfig();
         cfg.StartMenu ??= new StartMenuConfig();
         cfg.Updates ??= new UpdateConfig();

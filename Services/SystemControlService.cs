@@ -316,30 +316,57 @@ public sealed class SystemControlService
         catch { }
     }
 
-    // --- DARK MODE, DND, POWER PLAN, SHORTCUTS & SYSTEM ACTIONS ---
-    public static bool IsDarkModeEnabled()
+    // --- DARK MODE / WINDOWS SYSTEM THEME, DND, POWER PLAN, SHORTCUTS & SYSTEM ACTIONS ---
+    public static (bool SystemDark, bool AppsDark, string Mode) GetWindowsThemeInfo()
     {
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
-            var val = key?.GetValue("AppsUseLightTheme");
-            return val is int i && i == 0;
+            bool appsDark = key?.GetValue("AppsUseLightTheme") is not int a || a == 0;
+            bool sysDark = key?.GetValue("SystemUsesLightTheme") is not int s || s == 0;
+            string mode = (sysDark, appsDark) switch
+            {
+                (true, true) => "dark",
+                (false, false) => "light",
+                (true, false) => "mixed_dark_shell",
+                _ => "mixed_light_shell"
+            };
+            return (sysDark, appsDark, mode);
         }
-        catch { return true; }
+        catch
+        {
+            return (true, true, "dark");
+        }
+    }
+
+    public static bool IsDarkModeEnabled() => GetWindowsThemeInfo().AppsDark;
+
+    public (bool SystemDark, bool AppsDark, string Mode) SetWindowsThemeMode(string mode)
+    {
+        (int sysVal, int appsVal) = mode switch
+        {
+            "light" => (1, 1),
+            "mixed_dark_shell" => (0, 1),
+            "mixed_light_shell" => (1, 0),
+            _ => (0, 0) // dark
+        };
+
+        try
+        {
+            using var key = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            key.SetValue("SystemUsesLightTheme", sysVal, RegistryValueKind.DWord);
+            key.SetValue("AppsUseLightTheme", appsVal, RegistryValueKind.DWord);
+            SendMessageTimeout(new IntPtr(0xFFFF), 0x001A, IntPtr.Zero, "ImmersiveColorSet", 2, 1000, out _);
+        }
+        catch { }
+
+        return GetWindowsThemeInfo();
     }
 
     public bool ToggleDarkMode()
     {
         bool nextDark = !IsDarkModeEnabled();
-        try
-        {
-            int val = nextDark ? 0 : 1;
-            using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", writable: true);
-            key?.SetValue("AppsUseLightTheme", val, RegistryValueKind.DWord);
-            key?.SetValue("SystemUsesLightTheme", val, RegistryValueKind.DWord);
-            SendMessageTimeout(new IntPtr(0xFFFF), 0x001A, IntPtr.Zero, "ImmersiveColorSet", 2, 1000, out _);
-        }
-        catch { }
+        SetWindowsThemeMode(nextDark ? "dark" : "light");
         return nextDark;
     }
 

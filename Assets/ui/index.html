@@ -15,30 +15,55 @@
         <img src="logo.svg" class="brand-logo" alt="Logo Visual Lume" />
         <div>
           <div class="brand-title">Visual Lume</div>
-          <div class="brand-sub">Lume Ecosystem • v1.7.0</div>
+          <div class="brand-sub">Lume Ecosystem • v1.8.0</div>
         </div>
       </div>
 
       <nav class="nav-list">
-        <button class="nav-btn active" data-tab="wallpapers">
-          <span class="nav-icon">🖼</span>
-          <span>Papéis de Parede &amp; .MP4</span>
+        <div class="nav-group-label">Geral</div>
+        <button class="nav-btn active" data-tab="home">
+          <span class="nav-icon">🏠</span>
+          <span>Início</span>
         </button>
+
+        <div class="nav-group-label">Visual</div>
+        <button class="nav-btn" data-tab="wallpapers">
+          <span class="nav-icon">🖼</span>
+          <span>Wallpapers &amp; .MP4</span>
+        </button>
+        <button class="nav-btn" data-tab="appearance">
+          <span class="nav-icon">🪟</span>
+          <span>Aparência do Windows</span>
+        </button>
+
+        <div class="nav-group-label">Desktop</div>
+        <button class="nav-btn" data-tab="dock">
+          <span class="nav-icon">💎</span>
+          <span>Dock &amp; Navegação</span>
+        </button>
+        <button class="nav-btn" data-tab="widgets">
+          <span class="nav-icon">📂</span>
+          <span>Pastas &amp; Widgets</span>
+        </button>
+
+        <div class="nav-group-label">Hardware</div>
         <button class="nav-btn" data-tab="monitor">
           <span class="nav-icon">🌡</span>
-          <span>Monitoramento &amp; Clima</span>
+          <span>Hardware &amp; Clima</span>
         </button>
         <button class="nav-btn" data-tab="rgb">
           <span class="nav-icon">🌈</span>
-          <span>Luzes RGB &amp; Sequências</span>
+          <span>Estúdio RGB</span>
         </button>
-        <button class="nav-btn" data-tab="desktop">
-          <span class="nav-icon">✦</span>
-          <span>Relógio, Dock &amp; Modo Jogo</span>
+
+        <div class="nav-group-label">Sistema</div>
+        <button class="nav-btn" data-tab="gamemode">
+          <span class="nav-icon">🎮</span>
+          <span>Modo Jogo &amp; Sistema</span>
         </button>
         <button class="nav-btn" data-tab="security">
           <span class="nav-icon">🛡</span>
-          <span>Segurança &amp; Privacidade</span>
+          <span>Segurança &amp; Updates</span>
         </button>
       </nav>
 
@@ -85,13 +110,167 @@
           <button id="btnBannerGitHub" class="btn btn-sm btn-ghost">🐙 GitHub</button>
           <button id="btnBannerDismiss" class="btn btn-sm btn-ghost" title="Fechar aviso">✕</button>
         </div>
-        <div id="updateBannerProgressWrap" class="progress-bar hidden" style="margin-top:8px;">
+        <div id="updateBannerProgressWrap" class="progress-bar hidden mt-8">
           <div id="updateBannerProgressBar" class="progress-fill lume"></div>
         </div>
-        <div id="updateBannerStatus" class="muted hidden" style="margin-top:6px;"></div>
+        <div id="updateBannerStatus" class="muted hidden mt-6"></div>
       </div>
+      <!-- TAB 0: HOME DASHBOARD (BENTO GRID — IDEIA 2) -->
+      <section id="tab-home" class="tab-panel active">
+        <header class="page-header">
+          <div>
+            <h1>Painel Geral — Visual Lume</h1>
+            <p>Personalização avançada do Windows 11, monitoramento de hardware, RGB e pastas no desktop.</p>
+          </div>
+          <div class="home-header-pills">
+            <div class="theme-pill-group">
+              <span>Tema:</span>
+              <button class="theme-pill-btn" data-home-theme="dark">Escuro</button>
+              <button class="theme-pill-btn" data-home-theme="light">Claro</button>
+            </div>
+            <span id="homeGameModePill" class="badge badge-lume">● Modo Jogo: Ativo</span>
+          </div>
+        </header>
+
+        <div class="bento-grid">
+          <!-- Hero Card: Active Wallpaper -->
+          <div class="card bento-card bento-span-2">
+            <div class="bento-card-head">
+              <div class="bento-card-title"><span>🖼</span><span>Wallpaper Ativo</span></div>
+              <button class="bento-link" data-jump-tab="wallpapers">Abrir galeria →</button>
+            </div>
+            <div class="home-wp-stage" id="homeWpStage">
+              <img id="homeWpThumb" class="hidden" alt="Wallpaper Ativo" />
+              <div class="home-wp-overlay">
+                <div class="home-wp-top">
+                  <span id="homeWpTypeBadge" class="badge badge-lume">● Nenhum vídeo ativo</span>
+                  <span id="homeWpFolderBadge" class="badge badge-muted">Pasta local</span>
+                </div>
+                <div class="home-wp-bottom">
+                  <div id="homeWpName" class="home-wp-name">Selecione um papel de parede ou vídeo .MP4</div>
+                  <div class="home-wp-btns">
+                    <button id="btnHomeSwapWp" class="btn btn-sm btn-cyan">🔄 Trocar Wallpaper</button>
+                    <button id="btnHomeStopWp" class="btn btn-sm btn-ghost">⏹ Parar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hardware & Clima Ring Gauges -->
+          <div class="card bento-card">
+            <div class="bento-card-head">
+              <div class="bento-card-title"><span>🌡</span><span>Hardware &amp; Clima</span></div>
+              <button class="bento-link" data-jump-tab="monitor">Detalhes →</button>
+            </div>
+            <div class="home-gauges-row">
+              <div class="ring-gauge">
+                <svg viewBox="0 0 92 92">
+                  <circle class="ring-bg" cx="46" cy="46" r="38" />
+                  <circle id="homeCpuRing" class="ring-fg cyan" cx="46" cy="46" r="38" stroke-dasharray="238.76" stroke-dashoffset="160" />
+                </svg>
+                <div class="ring-center">
+                  <span class="ring-label">CPU</span>
+                  <span id="homeCpuVal" class="ring-val">--°C</span>
+                </div>
+              </div>
+              <div class="ring-gauge">
+                <svg viewBox="0 0 92 92">
+                  <circle class="ring-bg" cx="46" cy="46" r="38" />
+                  <circle id="homeGpuRing" class="ring-fg lume" cx="46" cy="46" r="38" stroke-dasharray="238.76" stroke-dashoffset="170" />
+                </svg>
+                <div class="ring-center">
+                  <span class="ring-label">GPU</span>
+                  <span id="homeGpuVal" class="ring-val">--°C</span>
+                </div>
+              </div>
+            </div>
+            <div class="home-ram-row">
+              <div class="home-ram-head">
+                <span>RAM <strong id="homeRamPct">--%</strong></span>
+                <span id="homeRamGb">-- / -- GB</span>
+              </div>
+              <div class="progress-bar"><div id="homeRamBar" class="progress-fill cyan"></div></div>
+            </div>
+            <div class="home-weather-mini" id="homeWeatherCard" title="Abrir Monitoramento & Clima">
+              <div class="home-weather-left">
+                <span id="homeWeatherIcon" class="home-weather-icon">🌤</span>
+                <div>
+                  <div id="homeWeatherCity" class="home-weather-city">Clima não configurado</div>
+                  <div id="homeWeatherDesc" class="home-weather-desc">Clique para adicionar cidades</div>
+                </div>
+              </div>
+              <strong id="homeWeatherTemp" class="clr-lume txt-15">--°C</strong>
+            </div>
+          </div>
+
+          <!-- Tema & Explorer Quick Card -->
+          <div class="card bento-card">
+            <div class="bento-card-head">
+              <div class="bento-card-title"><span>🪟</span><span>Tema &amp; Explorer</span></div>
+              <button class="bento-link" data-jump-tab="appearance">Personalizar →</button>
+            </div>
+            <div class="tag-chips">
+              <button class="tag-chip" data-home-theme="dark">🌙 Escuro</button>
+              <button class="tag-chip" data-home-theme="light">☀ Claro</button>
+              <button class="tag-chip" data-home-theme="mixed_dark_shell">🌓 Misto</button>
+            </div>
+            <div class="setting-head items-center">
+              <span class="txt-125 fw-600">Explorer Transparente: <b id="homeExpOpLabel">85%</b></span>
+              <input type="checkbox" class="switch" id="chkHomeExplorer" />
+            </div>
+            <input type="range" id="rngHomeExplorerOp" min="0" max="100" step="1" value="85" />
+            <span class="muted txt-11">Ajuste ao vivo da opacidade (0%–100%) das janelas do Explorador.</span>
+          </div>
+
+          <!-- Pastas no Desktop Quick Card -->
+          <div class="card bento-card">
+            <div class="bento-card-head">
+              <div class="bento-card-title"><span>📂</span><span>Pastas no Desktop</span></div>
+              <button class="bento-link" data-jump-tab="widgets">Gerenciar →</button>
+            </div>
+            <div id="homeFoldersList" class="home-folders-list"></div>
+            <button id="btnHomeNewFolder" class="btn btn-sm btn-ghost w-full mt-auto">➕ Nova Pasta no Desktop</button>
+          </div>
+
+          <!-- Estúdio RGB Quick Card -->
+          <div class="card bento-card">
+            <div class="bento-card-head">
+              <div class="bento-card-title"><span>🌈</span><span>Estúdio RGB</span></div>
+              <button class="bento-link" data-jump-tab="rgb">Estúdio →</button>
+            </div>
+            <div id="homeRgbBar" class="home-rgb-preview-bar"></div>
+            <div class="setting-head items-center">
+              <div>
+                <strong id="homeRgbEffectName" class="txt-125">Aurora Boreal</strong>
+                <div id="homeRgbBridgeLabel" class="muted txt-11">Sincronizado</div>
+              </div>
+              <span id="homeRgbStateBadge" class="badge badge-lume">Ativo</span>
+            </div>
+            <div class="ctrl-item">
+              <span>Brilho Rápido (<b id="homeRgbBrightLbl">90%</b>)</span>
+              <input type="range" id="rngHomeRgbBright" min="0.1" max="1" step="0.05" value="0.9" />
+            </div>
+          </div>
+
+          <!-- Bottom Quick Actions Strip -->
+          <div class="card bento-card bento-span-3">
+            <div class="home-quick-strip">
+              <div class="home-quick-btns">
+                <strong class="txt-125 clr-muted mr-4">⚡ Ações Rápidas:</strong>
+                <button id="btnHomeSpotlight" class="btn btn-sm btn-ghost">⌕ Spotlight (Alt+Espaço)</button>
+                <button id="btnHomeControlCenter" class="btn btn-sm btn-ghost">🎛 Central (Alt+A)</button>
+                <button id="btnHomeStartMenu" class="btn btn-sm btn-ghost">⊞ Menu Iniciar (Alt+S)</button>
+                <button id="btnHomeToggleTaskbar" class="btn btn-sm btn-ghost">🪟 Barra 100% Transparente: <b id="homeTbState">OFF</b></button>
+              </div>
+              <button id="btnHomeRestoreAll" class="btn btn-sm btn-danger-soft">↺ Restaurar Padrão</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- TAB 1: WALLPAPERS & MP4 -->
-      <section id="tab-wallpapers" class="tab-panel active">
+      <section id="tab-wallpapers" class="tab-panel">
         <header class="page-header">
           <div>
             <h1>Papéis de Parede do Usuário &amp; Vídeos .MP4</h1>
@@ -454,6 +633,10 @@
         <div class="card">
           <div class="card-title-row">
             <strong>Dispositivos Físicos Detectados &amp; Ponte de Hardware</strong>
+            <div class="header-actions">
+              <button id="btnLaunchOpenRgb" class="btn btn-sm btn-primary">🚀 Iniciar OpenRGB (Servidor Automático)</button>
+              <button id="btnDownloadOpenRgb" class="btn btn-sm btn-ghost">⬇ Baixar OpenRGB</button>
+            </div>
           </div>
           <div class="bridge-row">
             <label class="ctrl-item compact">
@@ -469,32 +652,188 @@
           </div>
           <div id="rgbDevicesList" class="devices-list"></div>
           <p class="hint-box">
-            💡 Para controlar 100% dos LEDs físicos (placa-mãe Gigabyte AORUS, memórias XPG/ADATA, fans ARGB e GPU RTX), inicie o <b>OpenRGB</b> com <i>SDK Server → Start Server</i> (porta 6742). O Visual Lume conecta automaticamente e envia todas as sequências em 25 FPS!
+            💡 Clique em <b>🚀 Iniciar OpenRGB (Servidor Automático)</b> acima para abrir o OpenRGB já com o servidor SDK ligado na porta <code>6742</code> — o Visual Lume conecta sozinho em 25 FPS! Caso ainda não tenha o OpenRGB instalado, clique em <b>⬇ Baixar OpenRGB</b>.
           </p>
         </div>
       </section>
 
-      <!-- TAB 4: DESKTOP CLOCK, DOCK, HUD & GAME MODE -->
-      <section id="tab-desktop" class="tab-panel">
+      <!-- TAB 4: APARÊNCIA DO WINDOWS (TEMA CLARO/ESCURO + EXPLORER TRANSPARENTE + BARRA WIN11 — IDEIA 1) -->
+      <section id="tab-appearance" class="tab-panel">
         <header class="page-header">
           <div>
-            <h1>Relógio Desktop, Dock, Barra &amp; Modo Jogo Automático</h1>
-            <p>Personalize dia/data/hora na área de trabalho com fontes exclusivas e configure a hibernação automática em jogos.</p>
+            <h1>Aparência do Windows</h1>
+            <p>Tema do sistema, transparência do Explorador de Arquivos (0% a 100%) e barra de tarefas do Windows 11 em tempo real.</p>
+          </div>
+          <div class="header-actions">
+            <span id="winThemeCurrentBadge" class="badge badge-lume">Tema Atual: Escuro</span>
+          </div>
+        </header>
+
+        <div class="appearance-top-grid">
+          <!-- Card 1: Tema do Sistema Windows -->
+          <div class="card game-mode-card">
+            <div class="setting-head">
+              <div>
+                <strong>🌓 Tema do Sistema Windows</strong>
+                <p>Alterna instantaneamente o tema do Windows 11 e aplicativos sem precisar reiniciar.</p>
+              </div>
+            </div>
+
+            <div class="theme-cards-grid" id="winThemeButtons">
+              <button class="theme-visual-card" data-wintheme="dark">
+                <span class="theme-check">✓</span>
+                <div class="mini-os-screen dark">
+                  <div class="mini-os-win dark-win">
+                    <div class="mini-os-line dark-l"></div>
+                    <div class="mini-os-line dark-l short"></div>
+                  </div>
+                  <div class="mini-os-bar dark-bar"></div>
+                </div>
+                <span>Escuro Total</span>
+              </button>
+
+              <button class="theme-visual-card" data-wintheme="light">
+                <span class="theme-check">✓</span>
+                <div class="mini-os-screen light">
+                  <div class="mini-os-win light-win">
+                    <div class="mini-os-line light-l"></div>
+                    <div class="mini-os-line light-l short"></div>
+                  </div>
+                  <div class="mini-os-bar light-bar"></div>
+                </div>
+                <span>Claro Total</span>
+              </button>
+
+              <button class="theme-visual-card" data-wintheme="mixed_dark_shell">
+                <span class="theme-check">✓</span>
+                <div class="mini-os-screen mixed">
+                  <div class="mini-os-win light-win">
+                    <div class="mini-os-line light-l"></div>
+                    <div class="mini-os-line light-l short"></div>
+                  </div>
+                  <div class="mini-os-bar dark-bar"></div>
+                </div>
+                <span>Misto (Barra Escura)</span>
+              </button>
+            </div>
+            <p class="hint-box">💡 A troca aplica o registro nativo <code>AppsUseLightTheme</code> / <code>SystemUsesLightTheme</code> e atualiza o Windows imediatamente.</p>
+          </div>
+
+          <!-- Card 2: Explorador de Arquivos Transparente (0-100%) -->
+          <div class="card game-mode-card">
+            <div class="setting-head">
+              <div>
+                <strong>📂 Explorador de Arquivos Transparente</strong>
+                <p>Deixe todas as janelas do Explorador translúcidas sem injeção no <code>explorer.exe</code>.</p>
+              </div>
+              <input type="checkbox" class="switch" id="chkExplorerGlass" />
+            </div>
+
+            <div class="ctrl-item">
+              <span>Opacidade do Explorador (<b id="lblExplorerOp">85%</b>)</span>
+              <input type="range" id="rngExplorerOp" min="0" max="100" step="1" value="85" />
+              <div class="slider-ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+            </div>
+
+            <label class="toggle-inline">
+              <input type="checkbox" class="switch" id="chkExplorerAcrylic" checked />
+              <span>Efeito Vidro Acrílico (DWM Windows 11)</span>
+            </label>
+
+            <!-- Live Miniature Translucent Explorer Preview -->
+            <div class="explorer-preview-stage" id="explorerPreviewStage">
+              <div class="explorer-mini-win acrylic" id="explorerPreviewWin">
+                <div class="exp-mini-title">
+                  <span>📁 Explorador de Arquivos</span>
+                  <span class="op-65">— □ ✕</span>
+                </div>
+                <div class="exp-mini-side">
+                  <span>★ Início</span>
+                  <span>🖥 Desktop</span>
+                  <span>⬇ Downloads</span>
+                  <span>🎮 Jogos</span>
+                </div>
+                <div class="exp-mini-body">
+                  <div class="exp-mini-folder"><span>📁</span><span>Projetos</span></div>
+                  <div class="exp-mini-folder"><span>📁</span><span>Vídeos</span></div>
+                  <div class="exp-mini-folder"><span>📁</span><span>Imagens</span></div>
+                  <div class="exp-mini-folder"><span>💿</span><span>Disco C:</span></div>
+                </div>
+              </div>
+            </div>
+            <span class="muted txt-115" id="explorerOpHint">💡 100% = normal sólido • 70%–90% = vidro translúcido legível • 0% = totalmente transparente.</span>
+          </div>
+        </div>
+
+        <!-- Card 3: Barra de Tarefas 100% Transparente (Windows 11) -->
+        <div class="card game-mode-card">
+          <div class="setting-head">
+            <div>
+              <strong>🪟 Barra de Tarefas do Windows 11 (100% Transparente &amp; Vidro Cristal)</strong>
+              <p>Deixa a barra nativa do Windows 11 <b>totalmente transparente</b> (apenas ícones e relógio flutuando sobre o papel de parede), em vidro cristal ou acrílico — 100% reversível em 1 clique.</p>
+            </div>
+            <input type="checkbox" class="switch" id="chkNativeTaskbarCrystal" />
+          </div>
+
+          <div class="mode-pills-bar" id="nativeTbModePills">
+            <button class="mode-pill-btn active" data-tbmode="clear">100% Transparente</button>
+            <button class="mode-pill-btn" data-tbmode="crystal">Vidro Cristal</button>
+            <button class="mode-pill-btn" data-tbmode="acrylic">Acrílico</button>
+            <button class="mode-pill-btn" data-tbmode="tinted">Colorido</button>
+          </div>
+
+          <div class="clock-controls-grid">
+            <label class="ctrl-item hidden">
+              <span>Modo da Barra Nativa</span>
+              <select id="selNativeTbMode" class="select-sm">
+                <option value="clear">Totalmente Transparente (100% Invisível)</option>
+                <option value="crystal">Vidro Cristal Fosco (Blur)</option>
+                <option value="acrylic">Acrílico Windows 11</option>
+                <option value="tinted">Colorido Translúcido (Sem Blur)</option>
+              </select>
+            </label>
+            <label class="ctrl-item">
+              <span>Intensidade / Opacidade (<b id="lblNativeTbOp">0%</b>)</span>
+              <input type="range" id="rngNativeTbOp" min="0" max="0.85" step="0.01" value="0" />
+            </label>
+            <label class="ctrl-item">
+              <span>Cor / Tom da Barra</span>
+              <input type="color" id="colNativeTbTint" value="#0A1018" />
+            </label>
+          </div>
+          <div class="vc-switches">
+            <label class="toggle-inline"><input type="checkbox" id="chkNativeTbHideBorder" checked /><span>Remover linha superior de 1px da barra</span></label>
+            <label class="toggle-inline"><input type="checkbox" id="chkNativeTbOpaqueMax" /><span>Restaurar fundo ao maximizar janelas</span></label>
+            <button id="btnNativeTbFullClear" class="btn btn-sm btn-primary">✨ Deixar 100% Transparente</button>
+            <button id="btnNativeTbRestore" class="btn btn-sm btn-ghost">↺ Restaurar Barra Padrão</button>
+          </div>
+          <div class="game-status-row">
+            <span id="nativeTbStatusBadge" class="badge badge-muted">Desativado (Barra padrão do Windows)</span>
+            <span class="muted">Funciona no monitor principal e em todos os monitores secundários.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: DOCK & NAVEGAÇÃO -->
+      <section id="tab-dock" class="tab-panel">
+        <header class="page-header">
+          <div>
+            <h1>Dock &amp; Navegação</h1>
+            <p>Dock flutuante estilo macOS, Barra de Status Superior, Menu Iniciar em Tela Cheia e Cantos Ativos.</p>
           </div>
           <div class="header-actions">
             <button id="btnTestSpotlight" class="btn btn-primary">⌕ Spotlight (Alt+Espaço)</button>
             <button id="btnOpenControlCenter" class="btn btn-ghost">🎛 Central (Alt+A)</button>
             <button id="btnOpenStartMenu" class="btn btn-ghost">⊞ Menu Iniciar (Alt+S)</button>
-            <button id="btnRestoreAll" class="btn btn-danger-soft">↺ Restaurar Tudo</button>
           </div>
         </header>
 
-        <!-- CRYSTAL GLASS BAR & MAC DOCK ANIMATION STUDIO (TOTAL USER CONTROL) -->
+        <!-- CRYSTAL GLASS BAR & MAC DOCK ANIMATION STUDIO -->
         <div class="card clock-studio-card">
           <div class="setting-head">
             <div>
               <strong>💎 Barra Cristal &amp; Dock Estilo Mac (Controle Total de Animações)</strong>
-              <p>Efeito vidro/cristal translúcido com reflexo especular, onda de lupa estilo macOS em 60 FPS e pulo ao abrir apps — ative ou desative cada efeito separadamente.</p>
+              <p>Efeito vidro/cristal translúcido com reflexo especular, onda de lupa estilo macOS em 60 FPS, ícones fixados da Barra do Windows e pulo ao abrir apps.</p>
             </div>
             <input type="checkbox" class="switch" id="chkDock" />
           </div>
@@ -562,47 +901,21 @@
           </div>
         </div>
 
-        <!-- NATIVE WINDOWS 11 TASKBAR 100% TRANSPARENT & CRYSTAL GLASS -->
-        <div class="card game-mode-card">
+        <!-- BARRA SUPERIOR -->
+        <div class="card setting-card">
           <div class="setting-head">
             <div>
-              <strong>🪟 Barra de Tarefas do Windows 11 (100% Transparente &amp; Vidro Cristal)</strong>
-              <p>Deixa a barra de tarefas nativa do Windows 11 <b>totalmente transparente</b> (apenas ícones e relógio flutuando sobre o papel de parede), em vidro cristal ou acrílico. Usa a API oficial de Diagnóstico XAML do Windows + DWM — 100% reversível em 1 clique e pausa automaticamente em jogos.</p>
+              <strong>🖥 Barra de Status Superior (Estilo Mac)</strong>
+              <p>Faixa fina no topo com app ativo, temperatura de CPU/GPU, RPM dos fans e relógio. Oculta automaticamente em jogos.</p>
             </div>
-            <input type="checkbox" class="switch" id="chkNativeTaskbarCrystal" />
-          </div>
-          <div class="clock-controls-grid">
-            <label class="ctrl-item">
-              <span>Modo da Barra Nativa</span>
-              <select id="selNativeTbMode" class="select-sm">
-                <option value="clear">Totalmente Transparente (100% Invisível)</option>
-                <option value="crystal">Vidro Cristal Fosco (Blur)</option>
-                <option value="acrylic">Acrílico Windows 11</option>
-                <option value="tinted">Colorido Translúcido (Sem Blur)</option>
-              </select>
-            </label>
-            <label class="ctrl-item">
-              <span>Cor / Tom da Barra</span>
-              <input type="color" id="colNativeTbTint" value="#0A1018" />
-            </label>
-            <label class="ctrl-item">
-              <span>Intensidade / Opacidade (<b id="lblNativeTbOp">0%</b>)</span>
-              <input type="range" id="rngNativeTbOp" min="0" max="0.85" step="0.01" value="0" />
-            </label>
+            <input type="checkbox" class="switch" id="chkTopBar" />
           </div>
           <div class="vc-switches">
-            <label class="toggle-inline"><input type="checkbox" id="chkNativeTbHideBorder" checked /><span>Remover linha superior de 1px da barra</span></label>
-            <label class="toggle-inline"><input type="checkbox" id="chkNativeTbOpaqueMax" /><span>Restaurar fundo ao maximizar janelas</span></label>
-            <button id="btnNativeTbFullClear" class="btn btn-sm btn-primary">✨ Deixar 100% Transparente</button>
-            <button id="btnNativeTbRestore" class="btn btn-sm btn-ghost">↺ Restaurar Barra Padrão</button>
-          </div>
-          <div class="game-status-row">
-            <span id="nativeTbStatusBadge" class="badge badge-muted">Desativado (Barra padrão do Windows)</span>
-            <span class="muted">Funciona no monitor principal e em todos os monitores secundários.</span>
+            <label class="toggle-inline"><input type="checkbox" id="chkTopBarCrystal" checked /><span>Efeito Vidro / Cristal na Barra Superior</span></label>
           </div>
         </div>
 
-        <!-- MENU INICIAR EM TELA CHEIA (5 ESTILOS + SLIDERS AO VIVO) -->
+        <!-- MENU INICIAR EM TELA CHEIA -->
         <div class="card clock-studio-card">
           <div class="setting-head">
             <div>
@@ -652,7 +965,7 @@
           <div class="setting-head">
             <div>
               <strong>📐 Cantos Ativos (Hot Corners)</strong>
-              <p>Encoste o mouse em qualquer canto da tela para abrir a visão das janelas, área de trabalho, notificações, Central de Controle, Menu Iniciar ou Spotlight (desativado automaticamente em jogos).</p>
+              <p>Encoste o mouse em qualquer canto da tela para abrir a visão das janelas, área de trabalho, notificações, Central de Controle, Menu Iniciar ou Spotlight.</p>
             </div>
             <input type="checkbox" class="switch" id="chkHotCorners" />
           </div>
@@ -711,72 +1024,328 @@
             </label>
           </div>
         </div>
+      </section>
 
-        <!-- DESKTOP CLOCK CARD (Screenshot 2 — Mond / Anurati Style) -->
-        <div class="card clock-studio-card">
-          <div class="setting-head">
-            <div>
-              <strong>🕒 Dia, Data e Hora na Tela Desktop (Estilo Mond / Anurati)</strong>
-              <p>Exibe o dia da semana estilizado (ex: S Á B A D O), data completa e horário direto na área de trabalho — com fonte original Anurati/Quicksand e escolha de qualquer fonte do sistema ou arquivo .ttf/.otf.</p>
-            </div>
-            <input type="checkbox" class="switch" id="chkDesktopClock" />
+      <!-- TAB 6: PASTAS & WIDGETS NO DESKTOP (SUB-ABAS + VISUALIZAÇÃO AO VIVO DO DESKTOP — IDEIA 3) -->
+      <section id="tab-widgets" class="tab-panel">
+        <header class="page-header">
+          <div>
+            <h1>Pastas &amp; Widgets no Desktop</h1>
+            <p>Organize atalhos em pastas translúcidas, personalize o Relógio Desktop, HUD de Hardware e Clima com prévia em tempo real.</p>
           </div>
+        </header>
 
-          <div class="clock-controls-grid">
-            <label class="ctrl-item">
-              <span>Fonte do Dia da Semana</span>
-              <select id="selClockDayFont" class="select-sm"></select>
-            </label>
-            <label class="ctrl-item">
-              <span>Fonte da Data e Hora</span>
-              <select id="selClockDateFont" class="select-sm"></select>
-            </label>
-            <label class="ctrl-item">
-              <span>Posição no Desktop</span>
-              <select id="selClockPos" class="select-sm">
-                <option value="center">Centro Superior (Clássico)</option>
-                <option value="top-center">Topo Centro</option>
-                <option value="top-left">Topo Esquerdo</option>
-                <option value="top-right">Topo Direito</option>
-                <option value="bottom-center">Inferior Centro</option>
-                <option value="custom">Posição Livre (Arrastada)</option>
-              </select>
-            </label>
-            <label class="ctrl-item">
-              <span>Tamanho / Escala (<b id="lblClockScale">1.25x</b>)</span>
-              <input type="range" id="rngClockScale" min="0.6" max="2.4" step="0.05" value="1.25" />
-            </label>
-            <label class="ctrl-item">
-              <span>Espaçamento das Letras (<b id="lblClockSpace">2</b>)</span>
-              <input type="range" id="rngClockSpace" min="0" max="4" step="1" value="2" />
-            </label>
-            <label class="ctrl-item">
-              <span>Opacidade (<b id="lblClockOpacity">95%</b>)</span>
-              <input type="range" id="rngClockOpacity" min="0.2" max="1" step="0.05" value="0.95" />
-            </label>
-            <label class="ctrl-item">
-              <span>Cor do Texto</span>
-              <input type="color" id="colClockText" value="#FFFFFF" />
-            </label>
-          </div>
-
-          <div class="vc-switches">
-            <label class="toggle-inline"><input type="checkbox" id="chkClockShowDay" checked /><span>Mostrar Dia</span></label>
-            <label class="toggle-inline"><input type="checkbox" id="chkClockShowDate" checked /><span>Mostrar Data</span></label>
-            <label class="toggle-inline"><input type="checkbox" id="chkClockShowTime" checked /><span>Mostrar Hora</span></label>
-            <label class="toggle-inline"><input type="checkbox" id="chkClockShowSec" /><span>Mostrar Segundos</span></label>
-            <button id="btnClockImportFont" class="btn btn-sm btn-ghost">🔤 Importar Nova Fonte (.TTF / .OTF)</button>
-            <button id="btnClockDragMode" class="btn btn-sm btn-primary">✥ Arraste Livre Ativo (Clique para Travar)</button>
-          </div>
-          <p class="hint-box">💡 Clique e arraste o relógio diretamente sobre a área de trabalho para posicioná-lo onde desejar. A posição é salva automaticamente!</p>
+        <div class="subtabs-bar" id="widgetsSubtabs">
+          <button class="subtab-btn active" data-subtab="sub-folders">📂 Pastas no Desktop</button>
+          <button class="subtab-btn" data-subtab="sub-clock">🕒 Relógio Desktop</button>
+          <button class="subtab-btn" data-subtab="sub-hud">📊 HUD de Hardware</button>
+          <button class="subtab-btn" data-subtab="sub-weather">🌤 Widget de Clima</button>
         </div>
+
+        <div class="widgets-split">
+          <!-- LEFT COLUMN: LIVE DESKTOP PREVIEW (IDEIA 3) -->
+          <div class="card desktop-preview-card">
+            <div class="bento-card-head">
+              <div>
+                <strong class="txt-14">🖥 Visualização da Área de Trabalho</strong>
+                <div class="muted txt-115">Pré-visualização em tempo real dos seus widgets</div>
+              </div>
+              <span class="badge badge-cyan">Ao Vivo</span>
+            </div>
+
+            <div class="desktop-preview-canvas" id="desktopPreviewCanvas">
+              <div class="dp-bg-scrim"></div>
+
+              <!-- Live Miniature Folders -->
+              <div class="dp-folders-layer" id="dpFoldersLayer"></div>
+
+              <!-- Live Miniature Clock -->
+              <div class="dp-clock-box" id="dpClockBox">
+                <div class="dp-clock-day" id="dpClockDay">S E G U N D A</div>
+                <div class="dp-clock-date" id="dpClockDate">22 DEZEMBRO, 2026</div>
+                <div class="dp-clock-time" id="dpClockTime">- 18:45 -</div>
+              </div>
+
+              <!-- Live Miniature HUD + Weather -->
+              <div class="dp-right-stack">
+                <div class="dp-hud-box" id="dpHudBox">
+                  <div class="dp-hud-row"><span>CPU</span><span id="dpHudCpu" class="clr-lume">58°C</span></div>
+                  <div class="dp-hud-bar"><div id="dpHudCpuBar" class="dp-bar-cpu"></div></div>
+                  <div class="dp-hud-row"><span>GPU</span><span id="dpHudGpu" class="clr-cyan">41°C</span></div>
+                  <div class="dp-hud-bar"><div id="dpHudGpuBar" class="dp-bar-gpu"></div></div>
+                  <div class="dp-hud-row"><span>RAM</span><span id="dpHudRam">28%</span></div>
+                </div>
+                <div class="dp-weather-box" id="dpWeatherBox">
+                  <div class="dp-weather-title">🌤 CLIMA AO VIVO</div>
+                  <div class="dp-weather-temp" id="dpWeatherTemp">28,1°C</div>
+                  <div class="dp-weather-city" id="dpWeatherCity">Araraquara • Nublado</div>
+                </div>
+              </div>
+
+              <div class="dp-taskbar" id="dpTaskbar">
+                <span class="dp-tb-dot"></span><span class="dp-tb-dot"></span><span class="dp-tb-dot"></span><span class="dp-tb-dot"></span>
+              </div>
+            </div>
+
+            <div class="game-status-row">
+              <span class="badge badge-lume">🔒 Estritamente no Desktop (nunca cobre janelas)</span>
+              <span class="muted txt-11">Arraste livremente na tela</span>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: SUB-TAB CONTROLS -->
+          <div>
+            <!-- SUB-TAB 1: PASTAS NO DESKTOP -->
+            <div id="sub-folders" class="subtab-panel active">
+              <div class="card game-mode-card">
+                <div class="setting-head">
+                  <div>
+                    <strong>📂 Gerenciador de Pastas</strong>
+                    <p>Arraste atalhos (<code>.lnk</code>, <code>.url</code>, <code>.exe</code>) para qualquer pasta no desktop — ficam reduzidos, transparentes e sempre renomeáveis.</p>
+                  </div>
+                  <button id="btnShelfNewCustom" class="btn btn-sm btn-primary">➕ Nova Pasta</button>
+                </div>
+
+                <div class="tag-chips" id="shelfTabsList"></div>
+
+                <div class="tag-chips" id="shelfPresetCreateBar">
+                  <span class="muted txt-115 self-center mr-2">Criar rápida:</span>
+                  <button class="tag-chip" data-new-title="JOGOS" data-new-icon="🎮" data-new-accent="#8CFF1A">🎮 Jogos</button>
+                  <button class="tag-chip" data-new-title="TRABALHO" data-new-icon="💼" data-new-accent="#00E5FF">💼 Trabalho</button>
+                  <button class="tag-chip" data-new-title="UTILITÁRIOS" data-new-icon="🛠" data-new-accent="#F59E0B">🛠 Utilitários</button>
+                  <button class="tag-chip" data-new-title="DESIGN &amp; EDIÇÃO" data-new-icon="🎨" data-new-accent="#FF3EA5">🎨 Design</button>
+                  <button class="tag-chip" data-new-title="APPS &amp; WEB" data-new-icon="🌐" data-new-accent="#38BDF8">🌐 Apps</button>
+                  <button class="tag-chip" data-new-title="MÚSICA &amp; MÍDIA" data-new-icon="🎵" data-new-accent="#9B6BFF">🎵 Mídia</button>
+                </div>
+
+                <div class="setting-head items-center pt-border">
+                  <strong>Exibir esta pasta no Desktop</strong>
+                  <input type="checkbox" class="switch" id="chkDesktopGames" />
+                </div>
+
+                <div class="clock-controls-grid">
+                  <label class="ctrl-item">
+                    <span>Nome da Pasta</span>
+                    <input type="text" id="inpGamesTitle" class="input-sm" value="JOGOS" maxlength="28" />
+                  </label>
+                  <label class="ctrl-item">
+                    <span>Ícone da Pasta</span>
+                    <select id="selShelfIcon" class="select-sm">
+                      <option value="🎮">🎮 Jogos</option>
+                      <option value="📁">📁 Pasta</option>
+                      <option value="💼">💼 Trabalho</option>
+                      <option value="🛠">🛠 Utilitários</option>
+                      <option value="🎨">🎨 Design &amp; Edição</option>
+                      <option value="🌐">🌐 Internet &amp; Apps</option>
+                      <option value="🎵">🎵 Música &amp; Mídia</option>
+                      <option value="💻">💻 Programação</option>
+                      <option value="⚡">⚡ Rápidos</option>
+                      <option value="📷">📷 Fotos &amp; Vídeo</option>
+                      <option value="📚">📚 Estudos</option>
+                      <option value="⭐">⭐ Favoritos</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div class="ctrl-item">
+                  <span>Cor de Destaque</span>
+                  <div class="swatch-row" id="shelfAccentSwatches">
+                    <button type="button" class="color-dot-btn dot-lume" data-accent="#8CFF1A" title="Verde Lume"></button>
+                    <button type="button" class="color-dot-btn dot-cyan" data-accent="#00E5FF" title="Ciano"></button>
+                    <button type="button" class="color-dot-btn dot-blue" data-accent="#38BDF8" title="Azul"></button>
+                    <button type="button" class="color-dot-btn dot-amber" data-accent="#F59E0B" title="Âmbar"></button>
+                    <button type="button" class="color-dot-btn dot-pink" data-accent="#FF3EA5" title="Rosa"></button>
+                    <button type="button" class="color-dot-btn dot-purple" data-accent="#9B6BFF" title="Violeta"></button>
+                    <button type="button" class="color-dot-btn dot-white" data-accent="#F8FAFC" title="Branco Cristal"></button>
+                    <input type="color" id="colShelfAccent" class="color-input-mini" value="#8CFF1A" title="Cor personalizada" />
+                  </div>
+                </div>
+
+                <div class="clock-controls-grid">
+                  <label class="ctrl-item">
+                    <span>Tamanho dos Ícones (<b id="lblGamesIconSize">36px</b>)</span>
+                    <input type="range" id="rngGamesIconSize" min="24" max="56" step="2" value="36" />
+                  </label>
+                  <label class="ctrl-item">
+                    <span>Transparência dos Atalhos (<b id="lblGamesTileOp">88%</b>)</span>
+                    <input type="range" id="rngGamesTileOp" min="0.30" max="1" step="0.05" value="0.88" />
+                  </label>
+                  <label class="ctrl-item">
+                    <span>Opacidade do Painel (<b id="lblGamesOp">78%</b>)</span>
+                    <input type="range" id="rngGamesOp" min="0.15" max="1" step="0.05" value="0.78" />
+                  </label>
+                  <label class="ctrl-item">
+                    <span>Largura da Pasta (<b id="lblGamesWidth">320px</b>)</span>
+                    <input type="range" id="rngGamesWidth" min="220" max="680" step="10" value="320" />
+                  </label>
+                </div>
+
+                <div class="vc-switches">
+                  <label class="toggle-inline">
+                    <input type="checkbox" id="chkGamesLocked" />
+                    <span>Travar posição e tamanho (atalhos continuam clicáveis e renomeáveis)</span>
+                  </label>
+                  <label class="toggle-inline">
+                    <input type="checkbox" id="chkGamesMoveDesktop" />
+                    <span>Mover atalho original da Área de Trabalho para a Lixeira ao soltar</span>
+                  </label>
+                  <button id="btnGamesClear" class="btn btn-sm btn-ghost">🗑 Limpar Atalhos (<span id="lblGamesCount">0</span>)</button>
+                  <button id="btnShelfDelete" class="btn btn-sm btn-danger-soft">✕ Excluir Esta Pasta</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- SUB-TAB 2: RELÓGIO DESKTOP -->
+            <div id="sub-clock" class="subtab-panel">
+              <div class="card clock-studio-card">
+                <div class="setting-head">
+                  <div>
+                    <strong>🕒 Dia, Data e Hora na Tela Desktop (Estilo Mond / Anurati)</strong>
+                    <p>Exibe o dia da semana estilizado, data completa e horário direto na área de trabalho com fontes embutidas ou personalizadas.</p>
+                  </div>
+                  <input type="checkbox" class="switch" id="chkDesktopClock" />
+                </div>
+
+                <div class="clock-controls-grid">
+                  <label class="ctrl-item">
+                    <span>Fonte do Dia da Semana</span>
+                    <select id="selClockDayFont" class="select-sm"></select>
+                  </label>
+                  <label class="ctrl-item">
+                    <span>Fonte da Data e Hora</span>
+                    <select id="selClockDateFont" class="select-sm"></select>
+                  </label>
+                  <label class="ctrl-item">
+                    <span>Posição no Desktop</span>
+                    <select id="selClockPos" class="select-sm">
+                      <option value="center">Centro Superior (Clássico)</option>
+                      <option value="top-center">Topo Centro</option>
+                      <option value="top-left">Topo Esquerdo</option>
+                      <option value="top-right">Topo Direito</option>
+                      <option value="bottom-center">Inferior Centro</option>
+                      <option value="custom">Posição Livre (Arrastada)</option>
+                    </select>
+                  </label>
+                  <label class="ctrl-item">
+                    <span>Tamanho / Escala (<b id="lblClockScale">1.25x</b>)</span>
+                    <input type="range" id="rngClockScale" min="0.6" max="2.4" step="0.05" value="1.25" />
+                  </label>
+                  <label class="ctrl-item">
+                    <span>Espaçamento das Letras (<b id="lblClockSpace">2</b>)</span>
+                    <input type="range" id="rngClockSpace" min="0" max="4" step="1" value="2" />
+                  </label>
+                  <label class="ctrl-item">
+                    <span>Opacidade (<b id="lblClockOpacity">95%</b>)</span>
+                    <input type="range" id="rngClockOpacity" min="0.2" max="1" step="0.05" value="0.95" />
+                  </label>
+                  <label class="ctrl-item">
+                    <span>Cor do Texto</span>
+                    <input type="color" id="colClockText" value="#FFFFFF" />
+                  </label>
+                </div>
+
+                <div class="vc-switches">
+                  <label class="toggle-inline"><input type="checkbox" id="chkClockShowDay" checked /><span>Mostrar Dia</span></label>
+                  <label class="toggle-inline"><input type="checkbox" id="chkClockShowDate" checked /><span>Mostrar Data</span></label>
+                  <label class="toggle-inline"><input type="checkbox" id="chkClockShowTime" checked /><span>Mostrar Hora</span></label>
+                  <label class="toggle-inline"><input type="checkbox" id="chkClockShowSec" /><span>Mostrar Segundos</span></label>
+                  <button id="btnClockImportFont" class="btn btn-sm btn-ghost">🔤 Importar Fonte (.TTF / .OTF)</button>
+                  <button id="btnClockDragMode" class="btn btn-sm btn-primary">✥ Arraste Livre Ativo</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- SUB-TAB 3: HUD DE HARDWARE -->
+            <div id="sub-hud" class="subtab-panel">
+              <div class="card setting-card">
+                <div class="setting-head">
+                  <div>
+                    <strong>📊 HUD de Monitoramento na Área de Trabalho</strong>
+                    <p>Exibe CPU/GPU (temperatura + consumo em Watts), RAM, Fans e Armazenamento (Discos/SSD). Arraste diretamente na tela para posicionar.</p>
+                  </div>
+                  <input type="checkbox" class="switch" id="chkHud" />
+                </div>
+                <div class="hud-opts">
+                  <label class="ctrl-item">
+                    <span>Posição</span>
+                    <select id="selHudPos" class="select-sm">
+                      <option value="top-right">Superior Direito</option>
+                      <option value="top-left">Superior Esquerdo</option>
+                      <option value="bottom-right">Inferior Direito</option>
+                      <option value="bottom-left">Inferior Esquerdo</option>
+                      <option value="custom">Posição Livre (Arrastada)</option>
+                    </select>
+                  </label>
+                  <label class="ctrl-item">
+                    <span>Opacidade (<b id="lblHudOp">84%</b>)</span>
+                    <input type="range" id="rngHudOp" min="0.15" max="1" step="0.05" value="0.84" />
+                  </label>
+                </div>
+                <div class="vc-switches">
+                  <label class="toggle-inline"><input type="checkbox" id="chkHudStorage" checked /><span>Mostrar Armazenamento (Discos / SSD)</span></label>
+                  <label class="toggle-inline"><input type="checkbox" id="chkHudLocked" /><span>Travar posição na tela</span></label>
+                </div>
+              </div>
+            </div>
+
+            <!-- SUB-TAB 4: WIDGET DE CLIMA -->
+            <div id="sub-weather" class="subtab-panel">
+              <div class="card setting-card">
+                <div class="setting-head">
+                  <div>
+                    <strong>🌤 Widget de Clima Independente no Desktop</strong>
+                    <p>Exibe suas cidades monitoradas (até 3 locais) com cabeçalho limpo, opacidade ajustável e redimensionamento manual pelo canto inferior direito (◢).</p>
+                  </div>
+                  <input type="checkbox" class="switch" id="chkDesktopWeather" />
+                </div>
+                <div class="hud-opts">
+                  <label class="ctrl-item">
+                    <span>Opacidade (<b id="lblWeatherOp">78%</b>)</span>
+                    <input type="range" id="rngWeatherOp" min="0.15" max="1" step="0.05" value="0.78" />
+                  </label>
+                  <label class="ctrl-item">
+                    <span>Largura (<b id="lblWeatherWidth">305px</b>)</span>
+                    <input type="range" id="rngWeatherWidth" min="250" max="520" step="5" value="305" />
+                  </label>
+                  <label class="ctrl-item">
+                    <span>Escala (<b id="lblWeatherScale">1.00x</b>)</span>
+                    <input type="range" id="rngWeatherScale" min="0.75" max="1.5" step="0.05" value="1.0" />
+                  </label>
+                  <div class="ctrl-item justify-end">
+                    <button id="btnWeatherMatchHud" class="btn btn-sm btn-ghost">↔ Igualar Largura ao HUD (305px)</button>
+                  </div>
+                </div>
+                <div class="vc-switches">
+                  <label class="toggle-inline">
+                    <input type="checkbox" id="chkWeatherLocked" />
+                    <span>Travar posição e tamanho na tela</span>
+                  </label>
+                  <button class="btn btn-sm btn-ghost" data-jump-tab="monitor">🌍 Gerenciar Cidades →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: MODO JOGO & SISTEMA -->
+      <section id="tab-gamemode" class="tab-panel">
+        <header class="page-header">
+          <div>
+            <h1>Modo Jogo &amp; Sistema</h1>
+            <p>Hibernação automática durante jogos para 100% de FPS, atalhos globais e comportamento do aplicativo.</p>
+          </div>
+          <div class="header-actions">
+            <button id="btnRestoreAll" class="btn btn-danger-soft">↺ Restaurar Tudo ao Padrão</button>
+          </div>
+        </header>
 
         <!-- GAME MODE AUTO-HIBERNATE CARD -->
         <div class="card game-mode-card">
           <div class="setting-head">
             <div>
               <strong>🎮 Modo Jogo Automático (Hibernar / Parar ao Executar Jogos)</strong>
-              <p>Detecta automaticamente jogos (Steam, Epic, Xbox, Ubisoft, EA, Riot, emuladores e tela cheia) e hiberna vídeo .mp4, sensores, RGB e overlays para entregar 100% de FPS ao jogo.</p>
+              <p>Detecta automaticamente jogos (Steam, Epic, Xbox, Ubisoft, EA, Riot, emuladores e tela cheia) e hiberna vídeo .mp4, sensores, RGB, transparência do Explorer e overlays para entregar 100% de FPS.</p>
             </div>
             <input type="checkbox" class="switch" id="chkGameMode" checked />
           </div>
@@ -800,176 +1369,12 @@
           </div>
         </div>
 
-        <!-- DESKTOP FOLDERS / SHELVES CARD (JOGOS, TRABALHO, PROGRAMAS...) -->
-        <div class="card game-mode-card">
-          <div class="setting-head">
-            <div>
-              <strong>📂 Pastas / Divisões no Desktop (Jogos, Trabalho, Programas...)</strong>
-              <p>Crie quantas caixas translúcidas quiser na área de trabalho — sempre fixadas somente no desktop (nunca cobrem outras telas). Arraste atalhos (<code>.lnk</code>, <code>.url</code>, <code>.exe</code> ou pastas) para organizar com ícones reduzidos, transparentes e sempre renomeáveis.</p>
-            </div>
-            <div class="header-actions">
-              <button id="btnShelfNewCustom" class="btn btn-sm btn-primary">➕ Nova Pasta</button>
-            </div>
-          </div>
-
-          <div class="tag-chips" id="shelfPresetCreateBar" style="margin-bottom:8px;">
-            <span class="muted" style="font-size:12px;align-self:center;margin-right:4px;">Criar rápida:</span>
-            <button class="tag-chip" data-new-title="JOGOS" data-new-icon="🎮" data-new-accent="#8CFF1A">🎮 Jogos</button>
-            <button class="tag-chip" data-new-title="TRABALHO" data-new-icon="💼" data-new-accent="#00F0FF">💼 Trabalho</button>
-            <button class="tag-chip" data-new-title="UTILITÁRIOS" data-new-icon="🛠" data-new-accent="#F59E0B">🛠 Utilitários</button>
-            <button class="tag-chip" data-new-title="DESIGN &amp; EDIÇÃO" data-new-icon="🎨" data-new-accent="#F472B6">🎨 Design</button>
-            <button class="tag-chip" data-new-title="APPS &amp; WEB" data-new-icon="🌐" data-new-accent="#38BDF8">🌐 Apps</button>
-            <button class="tag-chip" data-new-title="MÚSICA &amp; MÍDIA" data-new-icon="🎵" data-new-accent="#A78BFA">🎵 Mídia</button>
-          </div>
-
-          <div class="tag-chips" id="shelfTabsList" style="margin-bottom:10px;"></div>
-
-          <div class="vc-switches" style="margin-bottom:10px;">
-            <label class="toggle-inline">
-              <input type="checkbox" class="switch" id="chkDesktopGames" />
-              <span><b>Exibir esta pasta no Desktop</b></span>
-            </label>
-          </div>
-
-          <div class="clock-controls-grid">
-            <label class="ctrl-item">
-              <span>Nome da Pasta</span>
-              <input type="text" id="inpGamesTitle" class="input-sm" value="JOGOS" maxlength="28" />
-            </label>
-            <label class="ctrl-item">
-              <span>Ícone da Pasta</span>
-              <select id="selShelfIcon" class="select-sm">
-                <option value="🎮">🎮 Jogos</option>
-                <option value="📁">📁 Pasta</option>
-                <option value="💼">💼 Trabalho</option>
-                <option value="🛠">🛠 Utilitários</option>
-                <option value="🎨">🎨 Design &amp; Edição</option>
-                <option value="🌐">🌐 Internet &amp; Apps</option>
-                <option value="🎵">🎵 Música &amp; Mídia</option>
-                <option value="💻">💻 Programação</option>
-                <option value="⚡">⚡ Rápidos</option>
-                <option value="📷">📷 Fotos &amp; Vídeo</option>
-                <option value="📚">📚 Estudos</option>
-                <option value="⭐">⭐ Favoritos</option>
-              </select>
-            </label>
-            <label class="ctrl-item">
-              <span>Cor de Destaque</span>
-              <input type="color" id="colShelfAccent" value="#8CFF1A" />
-            </label>
-            <label class="ctrl-item">
-              <span>Tamanho dos Ícones (<b id="lblGamesIconSize">36px</b>)</span>
-              <input type="range" id="rngGamesIconSize" min="24" max="56" step="2" value="36" />
-            </label>
-            <label class="ctrl-item">
-              <span>Transparência dos Atalhos (<b id="lblGamesTileOp">88%</b>)</span>
-              <input type="range" id="rngGamesTileOp" min="0.30" max="1" step="0.05" value="0.88" />
-            </label>
-            <label class="ctrl-item">
-              <span>Opacidade do Fundo (<b id="lblGamesOp">78%</b>)</span>
-              <input type="range" id="rngGamesOp" min="0.15" max="1" step="0.05" value="0.78" />
-            </label>
-            <label class="ctrl-item">
-              <span>Largura da Pasta (<b id="lblGamesWidth">320px</b>)</span>
-              <input type="range" id="rngGamesWidth" min="220" max="680" step="10" value="320" />
-            </label>
-          </div>
-          <div class="vc-switches">
-            <label class="toggle-inline">
-              <input type="checkbox" id="chkGamesLocked" />
-              <span>Travar posição e tamanho (atalhos continuam clicáveis e renomeáveis)</span>
-            </label>
-            <label class="toggle-inline">
-              <input type="checkbox" id="chkGamesMoveDesktop" />
-              <span>Mover atalho original da Área de Trabalho para a Lixeira ao soltar</span>
-            </label>
-            <button id="btnGamesClear" class="btn btn-sm btn-ghost">🗑 Limpar Atalhos (<span id="lblGamesCount">0</span>)</button>
-            <button id="btnShelfDelete" class="btn btn-sm btn-ghost" style="color:#fb7185;">✕ Excluir Esta Pasta</button>
-          </div>
-        </div>
-
         <div class="settings-grid">
           <div class="card setting-card">
             <div class="setting-head">
               <div>
-                <strong>Barra de Status Superior (Estilo Mac)</strong>
-                <p>Faixa fina no topo com app ativo, temperatura de CPU/GPU, RPM dos fans e relógio. Oculta automaticamente em jogos.</p>
-              </div>
-              <input type="checkbox" class="switch" id="chkTopBar" />
-            </div>
-            <div class="vc-switches">
-              <label class="toggle-inline"><input type="checkbox" id="chkTopBarCrystal" checked /><span>Efeito Vidro / Cristal na Barra Superior</span></label>
-            </div>
-          </div>
-
-          <div class="card setting-card">
-            <div class="setting-head">
-              <div>
-                <strong>Widget de Clima Independente no Desktop (Arrastável &amp; Redimensionável)</strong>
-                <p>Exibe suas cidades monitoradas (até 3 locais) na mesma largura do HUD (305px) ou redimensionado manualmente pelo canto inferior direito (◢) na tela.</p>
-              </div>
-              <input type="checkbox" class="switch" id="chkDesktopWeather" />
-            </div>
-            <div class="hud-opts">
-              <label class="ctrl-item">
-                <span>Opacidade (<b id="lblWeatherOp">78%</b>)</span>
-                <input type="range" id="rngWeatherOp" min="0.15" max="1" step="0.05" value="0.78" />
-              </label>
-              <label class="ctrl-item">
-                <span>Largura (<b id="lblWeatherWidth">305px</b>)</span>
-                <input type="range" id="rngWeatherWidth" min="250" max="520" step="5" value="305" />
-              </label>
-              <label class="ctrl-item">
-                <span>Escala (<b id="lblWeatherScale">1.00x</b>)</span>
-                <input type="range" id="rngWeatherScale" min="0.75" max="1.5" step="0.05" value="1.0" />
-              </label>
-              <div class="ctrl-item" style="justify-content:flex-end">
-                <button id="btnWeatherMatchHud" class="btn btn-sm btn-ghost">↔ Igualar Largura ao HUD (305px)</button>
-              </div>
-            </div>
-            <div class="vc-switches">
-              <label class="toggle-inline">
-                <input type="checkbox" id="chkWeatherLocked" />
-                <span>Travar posição e tamanho na tela</span>
-              </label>
-            </div>
-          </div>
-
-          <div class="card setting-card">
-            <div class="setting-head">
-              <div>
-                <strong>Widget / HUD de Monitoramento na Área de Trabalho (Arrastável)</strong>
-                <p>Exibe CPU/GPU (temperatura + consumo energético em Watts), RAM, Fans e Armazenamento (Discos/SSD). Arraste diretamente na tela para posicionar.</p>
-              </div>
-              <input type="checkbox" class="switch" id="chkHud" />
-            </div>
-            <div class="hud-opts">
-              <label class="ctrl-item">
-                <span>Posição</span>
-                <select id="selHudPos" class="select-sm">
-                  <option value="top-right">Superior Direito</option>
-                  <option value="top-left">Superior Esquerdo</option>
-                  <option value="bottom-right">Inferior Direito</option>
-                  <option value="bottom-left">Inferior Esquerdo</option>
-                  <option value="custom">Posição Livre (Arrastada)</option>
-                </select>
-              </label>
-              <label class="ctrl-item">
-                <span>Opacidade (<b id="lblHudOp">84%</b>)</span>
-                <input type="range" id="rngHudOp" min="0.15" max="1" step="0.05" value="0.84" />
-              </label>
-            </div>
-            <div class="vc-switches">
-              <label class="toggle-inline"><input type="checkbox" id="chkHudStorage" checked /><span>Mostrar Armazenamento (Discos / SSD)</span></label>
-              <label class="toggle-inline"><input type="checkbox" id="chkHudLocked" /><span>Travar posição na tela</span></label>
-            </div>
-          </div>
-
-          <div class="card setting-card">
-            <div class="setting-head">
-              <div>
-                <strong>Spotlight Completo (Alt + Espaço)</strong>
-                <p>Busca apps, arquivos locais, configurações, Web, contas (<code>12*7+3</code>) e conversões (<code>10 km em milhas</code>, <code>50 usd</code>, <code>30 c em f</code>). <b>Enter</b> abre; <b>Ctrl+Enter</b> mostra na pasta.</p>
+                <strong>⌕ Spotlight Completo (Alt + Espaço)</strong>
+                <p>Busca apps, arquivos locais, configurações, Web, contas (<code>12*7+3</code>) e conversões (<code>10 km em milhas</code>, <code>50 usd</code>, <code>30 c em f</code>).</p>
               </div>
               <input type="checkbox" class="switch" id="chkSpotlight" checked />
             </div>
@@ -978,8 +1383,8 @@
           <div class="card setting-card">
             <div class="setting-head">
               <div>
-                <strong>Central de Controle Rápida (Alt + A)</strong>
-                <p>Wi-Fi, Bluetooth, Modo Escuro, Avião, Foco, Emojis, Desempenho Máximo, Captura, Projetar, Suspender, Bloquear, Volume + Saída de Áudio, Brilho e Música Tocando Agora com capa.</p>
+                <strong>🎛 Central de Controle Rápida (Alt + A)</strong>
+                <p>Wi-Fi, Bluetooth, Modo Escuro, Avião, Foco, Emojis, Desempenho Máximo, Captura, Volume + Saída de Áudio, Brilho e Música Tocando Agora.</p>
               </div>
               <input type="checkbox" class="switch" id="chkControlCenterHotkey" checked />
             </div>
@@ -988,7 +1393,7 @@
           <div class="card setting-card">
             <div class="setting-head">
               <div>
-                <strong>Iniciar com o Windows (na Bandeja)</strong>
+                <strong>🚀 Iniciar com o Windows (na Bandeja)</strong>
                 <p>Abre o Visual Lume minimizado na bandeja do sistema ao ligar o PC.</p>
               </div>
               <input type="checkbox" class="switch" id="chkStartup" />
@@ -998,8 +1403,8 @@
           <div class="card setting-card">
             <div class="setting-head">
               <div>
-                <strong>Minimizar para a Bandeja ao Fechar</strong>
-                <p>Mantém o papel de parede .mp4, o relógio desktop, o monitoramento e as luzes RGB rodando suavemente.</p>
+                <strong>📥 Minimizar para a Bandeja ao Fechar</strong>
+                <p>Mantém o papel de parede .mp4, pastas, relógio, monitoramento e RGB rodando suavemente em segundo plano.</p>
               </div>
               <input type="checkbox" class="switch" id="chkTray" checked />
             </div>
@@ -1024,7 +1429,29 @@
         <div class="card changelog-card">
           <div class="card-title-row">
             <strong>📋 Histórico de Versões &amp; Mudanças (Changelog)</strong>
-            <span class="badge badge-lume">Versão Atual: v1.7.0</span>
+            <span class="badge badge-lume">Versão Atual: v1.8.0</span>
+          </div>
+
+          <div class="version-entry">
+            <div class="version-front">
+              <span class="badge badge-lume">v1.8.0</span>
+              <strong>Novo Visual Bento Obsidian, 9 Seções Organizadas, Tema Claro/Escuro do Windows, Explorer Transparente (0–100%) &amp; OpenRGB 1-Clique</strong>
+              <span class="muted">22/12/2026</span>
+            </div>
+            <details class="spoiler-box" open>
+              <summary class="spoiler-summary">
+                <span class="spoiler-tag">[SPOILER]</span>
+                <span>Clique para expandir e ler todas as mudanças da versão v1.8.0</span>
+              </summary>
+              <div class="spoiler-body">
+                <ul>
+                  <li><b>[NOVO VISUAL &amp; PAINEL INICIAL (BENTO GRID)]:</b> Interface redesenhada com visual Obsidian Glass + Ciano/Lime, switches modernos em pílula, barra lateral agrupada em <b>9 seções limpas</b> (<i>Início, Wallpapers, Aparência do Windows, Dock &amp; Navegação, Pastas &amp; Widgets, Hardware &amp; Clima, Estúdio RGB, Modo Jogo &amp; Sistema e Segurança &amp; Updates</i>) e nova tela <b>Início</b> com preview do wallpaper ativo, gauges circulares de CPU/GPU, clima, Tema/Explorer rápido, Pastas e RGB.</li>
+                  <li><b>[APARÊNCIA DO WINDOWS — TEMA CLARO/ESCURO &amp; EXPLORER TRANSPARENTE]:</b> Nova seção dedicada para alternar instantaneamente o tema do Windows 11 (<b>Escuro Total</b>, <b>Claro Total</b> ou <b>Misto</b>), deixar o <b>Explorador de Arquivos transparente de 0% a 100%</b> com opção de Vidro Acrílico DWM e prévia ao vivo (zero injeção no <code>explorer.exe</code>, 100% reversível), além da Barra de Tarefas 100% Transparente em pílulas segmentadas.</li>
+                  <li><b>[PASTAS &amp; WIDGETS COM VISUALIZAÇÃO DO DESKTOP AO VIVO]:</b> Sub-abas horizontais (<i>Pastas no Desktop, Relógio, HUD e Clima</i>) lado a lado com uma prévia em miniatura da área de trabalho que reage em tempo real a cada cor, transparência e ajuste + paleta rápida de cores de destaque.</li>
+                  <li><b>[OPENRGB EM 1 CLIQUE NO ESTÚDIO RGB]:</b> Novos botões diretos <b>🚀 Iniciar OpenRGB (Servidor Automático)</b> (abre com <code>--server --startminimized</code> e conecta sozinho na porta <code>6742</code>) e <b>⬇ Baixar OpenRGB</b>.</li>
+                </ul>
+              </div>
+            </details>
           </div>
 
           <div class="version-entry">
@@ -1033,7 +1460,7 @@
               <strong>Múltiplas Pastas no Desktop (Jogos, Trabalho, Programas...) &amp; Widgets Estritamente no Desktop</strong>
               <span class="muted">21/12/2026</span>
             </div>
-            <details class="spoiler-box" open>
+            <details class="spoiler-box">
               <summary class="spoiler-summary">
                 <span class="spoiler-tag">[SPOILER]</span>
                 <span>Clique para expandir e ler todas as mudanças da versão v1.7.0</span>
@@ -1235,7 +1662,7 @@
           <div class="card-title-row">
             <div>
               <strong>🔄 Atualização Automática &amp; Segura Dentro do App</strong>
-              <span class="badge badge-lume">Atual: v1.7.0</span>
+              <span class="badge badge-lume">Atual: v1.8.0</span>
             </div>
             <div class="header-actions">
               <button id="btnOpenGitHubCard" class="btn btn-sm btn-ghost">🐙 Página no GitHub</button>
@@ -1263,7 +1690,7 @@
               </div>
             </div>
             <div class="progress-bar hidden" id="updateProgressWrap"><div id="updateProgressBar" class="progress-fill lume"></div></div>
-            <p id="updateReleaseNotes" class="muted" style="white-space:pre-wrap;margin-top:8px;"></p>
+            <p id="updateReleaseNotes" class="muted pre-wrap mt-8"></p>
           </div>
         </div>
 

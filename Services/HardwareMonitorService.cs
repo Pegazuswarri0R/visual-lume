@@ -13,10 +13,11 @@ namespace VisuaLumeStation.Services;
 
 public sealed class HardwareMonitorService : IDisposable
 {
-    private readonly Computer? _computer;
-    private readonly PerformanceCounter? _cpuCounter;
+    private Computer? _computer;
+    private PerformanceCounter? _cpuCounter;
     private readonly System.Threading.Timer _pollTimer;
     private readonly object _snapLock = new();
+    private readonly object _computerLock = new();
     private HardwareSnapshot _latest = new();
     private DateTime _lastNvidiaSmi = DateTime.MinValue;
     private NvidiaSmiData? _cachedNvidiaSmi;
@@ -38,33 +39,49 @@ public sealed class HardwareMonitorService : IDisposable
     {
         IsAdministrator = CheckIsAdministrator();
 
-        try
+        // Initialize PerformanceCounter & LibreHardwareMonitor in background so the UI opens instantly
+        // even when OpenRGB / PawnIO are simultaneously probing SMBus / Super I/O sensors.
+        _ = Task.Run(() =>
         {
-            _cpuCounter = new PerformanceCounter("Processor", "% Processor Time", "_Total");
-            _ = _cpuCounter.NextValue();
-        }
-        catch { }
-
-        try
-        {
-            _computer = new Computer
+            if (_disposed) return;
+            try
             {
-                IsCpuEnabled = true,
-                IsGpuEnabled = true,
-                IsMemoryEnabled = true,
-                IsMotherboardEnabled = true,
-                IsControllerEnabled = true,
-                IsStorageEnabled = true,
-                IsNetworkEnabled = false
-            };
-            _computer.Open();
-        }
-        catch
-        {
-            _computer = null;
-        }
+                var counter = new PerformanceCounter("Processor", "% Processor Time", "_Total");
+                _ = counter.NextValue();
+                _cpuCounter = counter;
+            }
+            catch { }
 
-        _pollTimer = new System.Threading.Timer(_ => PollSafe(), null, 250, 1000);
+            if (_disposed) return;
+            try
+            {
+                var comp = new Computer
+                {
+                    IsCpuEnabled = true,
+                    IsGpuEnabled = true,
+                    IsMemoryEnabled = true,
+                    IsMotherboardEnabled = true,
+                    IsControllerEnabled = true,
+                    IsStorageEnabled = true,
+                    IsNetworkEnabled = false
+                };
+                comp.Open();
+                lock (_computerLock)
+                {
+                    if (_disposed)
+                    {
+                        try { comp.Close(); } catch { }
+                    }
+                    else
+                    {
+                        _computer = comp;
+                    }
+                }
+            }
+            catch { }
+        });
+
+        _pollTimer = new System.Threading.Timer(_ => PollSafe(), null, 350, 1000);
     }
 
     private static bool CheckIsAdministrator()
@@ -103,12 +120,14 @@ public sealed class HardwareMonitorService : IDisposable
         var storageTemps = new List<(string Name, double Temp)>();
 
         // 1. LibreHardwareMonitorLib (Primary: CPU, GPU, Super I/O Fans, Motherboard, NVMe)
-        if (_computer != null)
+        Computer? comp;
+        lock (_computerLock) comp = _computer;
+        if (comp != null)
         {
             try
             {
                 bool gotLhmData = false;
-                foreach (var hw in _computer.Hardware)
+                foreach (var hw in comp.Hardware)
                 {
                     hw.Update();
                     foreach (var sub in hw.SubHardware) sub.Update();
@@ -470,6 +489,10 @@ public sealed class HardwareMonitorService : IDisposable
         _disposed = true;
         _pollTimer.Dispose();
         _cpuCounter?.Dispose();
-        try { _computer?.Close(); } catch { }
+        lock (_computerLock)
+        {
+            try { _computer?.Close(); } catch { }
+            _computer = null;
+        }
     }
 }

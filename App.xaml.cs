@@ -22,6 +22,7 @@ public partial class App : System.Windows.Application
     private WeatherService? _weatherService;
     private GameDetectorService? _gameDetector;
     private NativeTaskbarGlassService? _nativeTaskbarGlass;
+    private ExplorerTransparencyService? _explorerTransparency;
     private SystemControlService? _systemControl;
     private HotCornersService? _hotCorners;
     private UpdateService? _updateService;
@@ -51,11 +52,20 @@ public partial class App : System.Windows.Application
         AppDomain.CurrentDomain.UnhandledException += (_, exArgs) =>
         {
             _dockWindow?.RestoreWindowsTaskbarIfHidden();
+            _explorerTransparency?.RestoreAllTracked();
             if (exArgs.ExceptionObject is Exception ex)
                 LogCrash("AppDomainUnhandledException", ex);
         };
-        AppDomain.CurrentDomain.ProcessExit += (_, _) => _dockWindow?.RestoreWindowsTaskbarIfHidden();
-        SessionEnding += (_, _) => _dockWindow?.RestoreWindowsTaskbarIfHidden();
+        AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+        {
+            _dockWindow?.RestoreWindowsTaskbarIfHidden();
+            _explorerTransparency?.RestoreAllTracked();
+        };
+        SessionEnding += (_, _) =>
+        {
+            _dockWindow?.RestoreWindowsTaskbarIfHidden();
+            _explorerTransparency?.RestoreAllTracked();
+        };
 
         _singleInstanceMutex = new Mutex(true, @"Local\VisuaLumeStation_SingleInstance", out bool createdNew);
         if (!createdNew)
@@ -113,6 +123,7 @@ public partial class App : System.Windows.Application
         _weatherService = new WeatherService(_configService);
         _gameDetector = new GameDetectorService(_configService);
         _nativeTaskbarGlass = new NativeTaskbarGlassService(_configService);
+        _explorerTransparency = new ExplorerTransparencyService(_configService);
         _systemControl = new SystemControlService();
         _hotCorners = new HotCornersService(_configService);
         _updateService = new UpdateService(_configService);
@@ -124,7 +135,7 @@ public partial class App : System.Windows.Application
         _spotlightWindow.StudioCommandRequested += tab => _mainWindow?.FocusTab(tab);
 
         _controlCenterWindow = new ControlCenterWindow(_systemControl);
-        _controlCenterWindow.OpenStudioRequested += () => _mainWindow?.FocusTab("desktop");
+        _controlCenterWindow.OpenStudioRequested += () => _mainWindow?.FocusTab("appearance");
 
         _startMenuWindow = new StartMenuWindow(_configService, _shellService, _systemControl);
         _startMenuWindow.ConfigUpdatedFromMenu += () => _mainWindow?.RefreshStateFromExternal();
@@ -133,7 +144,7 @@ public partial class App : System.Windows.Application
 
         _mainWindow = new MainWindow(
             _configService, _wallpaperService, _wallpaperSearch, _hardwareMonitor, _rgbEngine,
-            _weatherService, _gameDetector, _updateService, _shellService, _nativeTaskbarGlass);
+            _weatherService, _gameDetector, _updateService, _shellService, _nativeTaskbarGlass, _systemControl);
         _mainWindow.Icon = LoadBrandWindowIcon();
         _nativeTaskbarGlass.StatusChanged += st => _mainWindow?.NotifyTaskbarStatus(st);
         _mainWindow.ShellConfigChanged += SyncShellWindows;
@@ -220,6 +231,7 @@ public partial class App : System.Windows.Application
         _rgbEngine?.SetHibernated(hibernate);
         _weatherService?.SetHibernated(hibernate);
         _nativeTaskbarGlass?.SetHibernated(hibernate);
+        _explorerTransparency?.SetHibernated(hibernate);
         _hotCorners?.SetHibernated(hibernate);
 
         if (_topBarWindow != null) _topBarWindow.Visibility = hibernate ? Visibility.Hidden : Visibility.Visible;
@@ -294,6 +306,7 @@ public partial class App : System.Windows.Application
         }
 
         _nativeTaskbarGlass?.ApplyNow();
+        _explorerTransparency?.ApplyNow();
 
         // Desktop Hardware + Storage HUD (draggable!)
         if (cfg.DesktopHudEnabled)
@@ -486,7 +499,7 @@ public partial class App : System.Windows.Application
                     SyncShellWindows();
                     _mainWindow?.RefreshStateFromExternal();
                 };
-                shelfWin.ConfigureShelfRequested += () => _mainWindow?.FocusTab("desktop");
+                shelfWin.ConfigureShelfRequested += () => _mainWindow?.FocusTab("widgets");
 
                 _shelfWindows[shelfId] = shelfWin;
                 shelfWin.Show();
@@ -544,7 +557,7 @@ public partial class App : System.Windows.Application
         };
 
         var menu = new System.Windows.Forms.ContextMenuStrip();
-        menu.Items.Add("Abrir Visual Lume", null, (_, _) => _mainWindow?.FocusTab("wallpapers"));
+        menu.Items.Add("Abrir Visual Lume", null, (_, _) => _mainWindow?.FocusTab("home"));
         menu.Items.Add("Central de Controle (Alt + A)", null, (_, _) => _controlCenterWindow?.ToggleOpen());
         menu.Items.Add("Menu Iniciar Tela Cheia (Alt + S)", null, (_, _) => _startMenuWindow?.ToggleOpen());
         menu.Items.Add("Spotlight (Alt + Espaço)", null, (_, _) => _spotlightWindow?.OpenFresh());
@@ -560,7 +573,7 @@ public partial class App : System.Windows.Application
         menu.Items.Add("Sair do Visual Lume", null, (_, _) => ExitCleanly());
 
         _trayIcon.ContextMenuStrip = menu;
-        _trayIcon.DoubleClick += (_, _) => _mainWindow?.FocusTab("wallpapers");
+        _trayIcon.DoubleClick += (_, _) => _mainWindow?.FocusTab("home");
         _trayIcon.BalloonTipClicked += (_, _) => _mainWindow?.FocusTab("security");
     }
 
@@ -627,6 +640,7 @@ public partial class App : System.Windows.Application
         _gameDetector?.Dispose();
         _hotCorners?.Dispose();
         _nativeTaskbarGlass?.Dispose();
+        _explorerTransparency?.Dispose();
         _updateService?.Dispose();
         _weatherService?.Dispose();
         _wallpaperSearch?.Dispose();

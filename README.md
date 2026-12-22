@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-1.7.0-8CFF1A?style=for-the-badge&labelColor=0B1016" alt="Versão 1.7.0">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-1.8.0-8CFF1A?style=for-the-badge&labelColor=0B1016" alt="Versão 1.8.0">
   <img src="https://img.shields.io/badge/Windows-11-2B2B2B?style=for-the-badge&logo=windows" alt="Windows 11">
   <img src="https://img.shields.io/badge/idioma-pt--BR-00F0FF?style=for-the-badge&labelColor=0B1016" alt="Português do Brasil">
   <img src="https://img.shields.io/badge/Lume-Ecosystem-9B5CFF?style=for-the-badge&labelColor=0B1016" alt="Lume Ecosystem">
@@ -26,7 +26,7 @@
   <a href="https://github.com/Pegazuswarri0R/LumeStation">🚀 Conheça o LumeStation</a>
 </p>
 
-![Visual Lume — Painel de Papéis de Parede do Usuário e Vídeos .MP4](docs/painel-wallpapers.png)
+![Visual Lume — Painel Geral (Início Bento Grid)](docs/painel-inicio.png)
 
 ---
 
@@ -61,14 +61,14 @@ Ele reúne em um único aplicativo nativo em **.NET 10 + WPF + WebView2** tudo o
 
 | Módulo | O que faz |
 |---|---|
+| **Painel Geral (`Início`)** | Dashboard Bento com wallpaper ativo, gauges circulares de CPU/GPU, clima, Tema/Explorer rápido, Pastas no Desktop, barra RGB e Ações Rápidas |
 | **Papéis de Parede & `.MP4`** | Usa sua própria pasta local de imagens e vídeos animados atrás dos ícones (`WorkerW`) + buscador sob demanda 4K e `.MP4` |
+| **Aparência do Windows** | **Tema Claro / Escuro / Misto** do Windows 11 em 1 clique, **Explorador de Arquivos Transparente (0% a 100%)** com Vidro Acrílico DWM e **Barra de Tarefas 100% Transparente** |
 | **Monitoramento & Clima** | CPU, GPU (temperatura, uso, clock, VRAM, Watts), RAM, Discos/NVMe, rotação de Fans (RPM/%) e clima para até 3 cidades |
-| **Estúdio RGB** | 14 efeitos modernos em 25 FPS, controle por zona (Fans, RAM, Placa-Mãe, GPU, Fitas), OpenRGB SDK e Gigabyte ITE USB HID |
-| **Dock Cristal & Barra Nativa** | Dock flutuante estilo Mac com lupa em 60 FPS e bounce + efeito vidro cristal na barra original do Windows 11 (sem injeção) |
-| **Barra no Topo & Spotlight** | Faixa superior fina com sensores e relógio; busca instantânea (`Alt + Espaço`) com calculadora, conversor e arquivos locais |
-| **Menu Iniciar & Central** | Launchpad em tela cheia (`Alt + S`) com 5 estilos + Central de Controle (`Alt + A`) com Wi-Fi, Bluetooth, áudio, brilho e mídia |
-| **Cantos Ativos & Widgets** | Hot Corners nos 4 cantos + Relógio Desktop (Mond/Anurati), HUD de hardware, Clima e **múltiplas Pastas/Divisões no Desktop** (Jogos, Trabalho, Programas...) |
-| **Modo Jogo Automático** | Detecta jogos e hiberna (ou encerra) automaticamente vídeos, sensores, RGB e overlays para entregar 100% de FPS |
+| **Estúdio RGB** | 14 efeitos modernos em 25 FPS, controle por zona, botão **1-clique para iniciar OpenRGB SDK Server** e Gigabyte ITE USB HID |
+| **Dock & Navegação** | Dock flutuante estilo Mac com lupa em 60 FPS, 4 modos de integração e ícones fixados reais + Barra Superior, Menu Iniciar Tela Cheia (`Alt+S`), Central (`Alt+A`), Spotlight (`Alt+Espaço`) e Cantos Ativos |
+| **Pastas & Widgets no Desktop** | Múltiplas **Pastas/Divisões translúcidas** (*Jogos, Trabalho, Utilitários...*), Relógio Desktop (Mond/Anurati), HUD e Clima — estritamente no Desktop e com **prévia visual ao vivo** |
+| **Modo Jogo Automático** | Detecta jogos e hiberna (ou encerra) automaticamente vídeos, sensores, RGB, transparência do Explorer e overlays para entregar 100% de FPS |
 | **Atualização na Tela** | Verifica novas releases no GitHub automaticamente, avisa na tela e atualiza com conferência SHA-256 preservando suas configs |
 
 Tudo vale **ao vivo**, sem reiniciar o PC, e pode ser desfeito com **um clique**.
@@ -97,6 +97,8 @@ Escolha entre a **Instalação Full** (recomendada) ou a **Versão Portable** �
 
 ### Papéis de parede do usuário, vídeos .MP4 e busca online
 
+![Papéis de Parede do Usuário & Vídeos .MP4](docs/painel-wallpapers.png)
+
 - **Zero papéis de parede embutidos:** aponte qualquer pasta do seu computador com imagens (`.jpg`, `.png`, `.webp`, `.bmp`) e vídeos animados (`.mp4`, `.webm`, `.mkv`, `.mov`).
 - **Motor nativo `WorkerW`:** reproduz vídeos `.MP4` diretamente atrás dos ícones da área de trabalho com aceleração de GPU, enquadramento (`Cover`, `Contain`, `Fill`), velocidade, volume/mudo, brilho, saturação, desfoque e pausa automática em tela cheia.
 - **Busca online sob demanda:** pesquise papéis de parede estáticos 4K (Wallhaven) e vídeos em movimento `.MP4` (Mixkit) com prévia ao passar o mouse e download/aplicação em 1 clique.
@@ -116,11 +118,13 @@ Escolha entre a **Instalação Full** (recomendada) ou a **Versão Portable** �
 
 - **14 sequências e combinações modernas:** Aurora Boreal, Onda Cyberpunk, Térmico Inteligente, Sincronia com Papel de Parede, Pulso de Áudio WASAPI, Synthwave, Plasma, Meteoro, Chuva Estelar, Matrix Lume, Arco-Íris, Respiração, Oceano e Sólido.
 - **Prévia ao vivo do gabinete** + controle independente por zona (**Fans, Memórias RAM, Placa-Mãe, GPU e Fitas ARGB**) e **perfis salvos**.
-- **Ponte nativa de hardware:** conecta automaticamente ao **OpenRGB SDK (`127.0.0.1:6742`)** em 25 FPS e inclui suporte direto **Gigabyte ITE USB HID**.
+- **Ponte nativa de hardware:** botão **🚀 Iniciar OpenRGB (Servidor Automático)** em 1 clique + botão **⬇ Baixar OpenRGB**, conectando automaticamente ao **OpenRGB SDK (`127.0.0.1:6742`)** em 25 FPS, além de suporte direto **Gigabyte ITE USB HID**.
 
 ### Barra cristal, Dock estilo Mac e barra nativa do Windows 11
 
-![Dock Cristal Estilo Mac, Barra Nativa, Menu Iniciar, Cantos Ativos e Relógio](docs/painel-desktop.png)
+![Aparência do Windows — Tema Claro/Escuro, Explorador Transparente (0-100%) e Barra 100% Transparente](docs/painel-aparencia.png)
+
+- **Aparência do Windows (Tema Claro / Escuro / Misto & Explorador Transparente):** alterne instantaneamente o tema do Windows 11 (*Escuro Total*, *Claro Total* ou *Misto*) e deixe todas as janelas do **Explorador de Arquivos transparentes de `0%` a `100%`** com efeito Vidro Acrílico DWM e prévia ao vivo — zero injeção no `explorer.exe` e restauração automática garantida.
 
 - **Dock Cristal estilo macOS:** estilos *Vidro Cristal Claro*, *Acrílico Obsidiana*, *Vidro Colorido*, *Totalmente Transparente (Apenas Ícones)* e *Sólido*, com 4 modos de integração à barra do Windows (*Substituir Barra*, *Flutuante* e *Gatilho expansível na esquerda/direita*), leitura automática dos **ícones fixados reais da Barra do Windows** (Win32 + UWP/Store), opacidade `0%–95%`, **lupa em 60 FPS**, **pulo ao clicar (Mac Bounce)**, apps abertos com ponto indicador e *Auto-Hide*.
 - **Controle total granular:** ative ou desative cada animação separadamente, ou clique em **Desativar Animações (Modo Ultra Leve)**.
@@ -138,7 +142,7 @@ Escolha entre a **Instalação Full** (recomendada) ou a **Versão Portable** �
 - **Relógio Desktop:** exibe dia da semana estilizado (`S Á B A D O`), data e hora na área de trabalho com fontes embutidas (**Anurati**, **Quicksand**, **Aquatico**), qualquer fonte instalada no Windows ou arquivos `.ttf/.otf` importados por você.
 - **Widgets diretamente arrastáveis (estritamente no Desktop):** Relógio Desktop, HUD de Hardware + Armazenamento, Widget de Clima (cabeçalho limpo) e **múltiplas Pastas / Divisões no Desktop** — crie quantas caixas translúcidas quiser (*Jogos*, *Trabalho*, *Utilitários*, *Design*, *Apps*, etc.) com ícone e cor personalizados, arraste atalhos (`.lnk`, `.url` da Steam/Epic, `.exe` ou pastas) para deixá-los reduzidos, transparentes e organizados em grade, sempre com opção rápida de renomear (`✎` no hover ou botão direito). Todos os widgets ficam fixados na camada do desktop e nunca cobrem outras janelas.
 
-![Pastas e Divisões no Desktop — Jogos, Trabalho, Utilitários e Controle ao Vivo](docs/painel-pastas.png)
+![Pastas & Widgets no Desktop com Visualização da Área de Trabalho ao Vivo](docs/painel-pastas.png)
 
 ### Modo Jogo automático
 
@@ -230,9 +234,9 @@ Requisitos: **.NET 10 SDK** e **Inno Setup 6** (opcional, para gerar o instalado
 ```powershell
 # 1. Compilar motor XAML da barra de tarefas e publicar versão Full (self-contained)
 dotnet build TaskbarTap\VisuaLumeTaskbarTap.csproj -c Release
-dotnet publish VisuaLumeStation.csproj -c Release -r win-x64 --self-contained true -o publish-v1.7.0-full
+dotnet publish VisuaLumeStation.csproj -c Release -r win-x64 --self-contained true -o publish-v1.8.0-full
 
-# 2. Gerar instalador Full (dist\Visual-Lume-1.7.0-Instalador-Full.exe)
+# 2. Gerar instalador Full (dist\Visual-Lume-1.8.0-Instalador-Full.exe)
 & "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" installer\VisuaLumeStation.iss
 ```
 

@@ -26,7 +26,7 @@ public sealed class GigabyteRgbBridge : IDisposable
     {
         IsGigabyteFusionInstalled = Directory.Exists(@"C:\Program Files (x86)\Gigabyte\RGBFusion") ||
                                     Directory.Exists(@"C:\Program Files\Gigabyte\RGBFusion");
-        TryOpenHidDevice();
+        _ = Task.Run(TryOpenHidDevice);
     }
 
     public bool TryOpenHidDevice()
