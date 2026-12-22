@@ -12,15 +12,19 @@ using VisuaLumeStation.Services;
 namespace VisuaLumeStation.Windows;
 
 /// <summary>
-/// Draggable, resizable Desktop Games Shelf widget.
-/// Accepts drag-and-drop game shortcuts (.lnk, .url, .exe), shrinks and renders them
-/// with clean translucent tiles in an organized grid, and always provides instant rename.
+/// Draggable, resizable Desktop Folder / Shelf widget (Games, Work, Tools, etc.).
+/// Strictly pinned to the Desktop layer (HWND_BOTTOM) so it NEVER covers open app windows.
+/// Accepts drag-and-drop shortcuts (.lnk, .url, .exe, folders), renders compact translucent tiles,
+/// and always provides instant rename for both shortcuts and the folder itself.
 /// </summary>
 public partial class DesktopGamesWindow : Window
 {
     private readonly Dictionary<string, ImageSource?> _iconCache = new(StringComparer.OrdinalIgnoreCase);
     private DesktopGamesShelfConfig _cfg = new();
+    private System.Windows.Media.Color _accentColor = System.Windows.Media.Color.FromRgb(140, 255, 26);
     private bool _locked;
+
+    public string ShelfId { get; }
 
     public event Action<double, double>? PositionDragged;
     public event Action<double>? WidthResized;
@@ -28,9 +32,14 @@ public partial class DesktopGamesWindow : Window
     public event Action<string, string>? ShortcutRenamed;
     public event Action<string>? ShortcutRemoved;
     public event Action<string, int>? ShortcutMoved;
+    public event Action<string>? ShelfRenamed;
+    public event Action? NewShelfRequested;
+    public event Action? ToggleLockRequested;
+    public event Action? ConfigureShelfRequested;
 
-    public DesktopGamesWindow()
+    public DesktopGamesWindow(string shelfId = "games")
     {
+        ShelfId = shelfId;
         InitializeComponent();
         Loaded += (_, _) => ApplyWindowStyles();
     }
@@ -42,30 +51,38 @@ public partial class DesktopGamesWindow : Window
 
         int ex = Win32Interop.GetWindowLong(hwnd, Win32Interop.GWL_EXSTYLE);
         ex |= Win32Interop.WS_EX_TOOLWINDOW | Win32Interop.WS_EX_NOACTIVATE;
-        // Never set WS_EX_TRANSPARENT here — even when position is locked,
-        // the user must be able to click games, drag-and-drop shortcuts, and rename them.
+        // Never set WS_EX_TRANSPARENT so clicks, drag-and-drop, and rename always work.
         ex &= ~Win32Interop.WS_EX_TRANSPARENT;
 
         Win32Interop.SetWindowLong(hwnd, Win32Interop.GWL_EXSTYLE, ex);
-        Win32Interop.SendToDesktopBottom(hwnd);
+        Win32Interop.AttachDesktopBottomPin(this);
     }
 
-    public void ApplyConfig(DesktopGamesShelfConfig cfg)
+    public void ApplyConfig(DesktopGamesShelfConfig cfg, int shelfIndex = 0)
     {
         _cfg = cfg;
         _locked = cfg.Locked;
+        _accentColor = ParseAccentColor(cfg.AccentHex);
 
         double panelOp = Math.Clamp(cfg.Opacity, 0.15, 1.0);
         byte bgAlpha = (byte)Math.Clamp((int)(panelOp * 225), 25, 235);
         RootBorder.Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(bgAlpha, 7, 10, 13));
         RootBorder.BorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(
-            (byte)Math.Clamp((int)(panelOp * 95), 30, 110), 140, 255, 26));
+            (byte)Math.Clamp((int)(panelOp * 95), 30, 115), _accentColor.R, _accentColor.G, _accentColor.B));
 
         Width = Math.Clamp(cfg.Width <= 0 ? 320 : cfg.Width, 220, 680);
+        IconGlyphText.Text = string.IsNullOrWhiteSpace(cfg.IconGlyph) ? "📁" : cfg.IconGlyph;
         TitleText.Text = string.IsNullOrWhiteSpace(cfg.Title) ? "JOGOS" : cfg.Title.Trim().ToUpperInvariant();
+        TitleText.Foreground = new SolidColorBrush(_accentColor);
+        CountBadge.Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(36, _accentColor.R, _accentColor.G, _accentColor.B));
+        CountText.Foreground = new SolidColorBrush(_accentColor);
+        DropBanner.Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(44, _accentColor.R, _accentColor.G, _accentColor.B));
+        DropBanner.BorderBrush = new SolidColorBrush(_accentColor);
 
         ResizeThumb.Visibility = _locked ? Visibility.Collapsed : Visibility.Visible;
         Cursor = _locked ? System.Windows.Input.Cursors.Arrow : System.Windows.Input.Cursors.SizeAll;
+
+        SetupHeaderContextMenu();
 
         if (cfg.CustomX >= 0 && cfg.CustomY >= 0)
         {
@@ -75,12 +92,55 @@ public partial class DesktopGamesWindow : Window
         else
         {
             var wa = SystemParameters.WorkArea;
-            Left = wa.Left + 24;
-            Top = wa.Top + 48;
+            int col = shelfIndex % 3;
+            int row = shelfIndex / 3;
+            Left = Math.Min(wa.Left + 24 + (col * 336), Math.Max(wa.Left + 24, wa.Right - Width - 24));
+            Top = Math.Min(wa.Top + 48 + (row * 220), Math.Max(wa.Top + 48, wa.Bottom - 200));
         }
 
         RebuildGrid();
         ApplyWindowStyles();
+    }
+
+    private void SetupHeaderContextMenu()
+    {
+        var menu = new System.Windows.Controls.ContextMenu();
+
+        var miRenameShelf = new System.Windows.Controls.MenuItem { Header = "✎ Renomear esta pasta" };
+        miRenameShelf.Click += (_, _) => PromptRenameFolder();
+        menu.Items.Add(miRenameShelf);
+
+        var miNewShelf = new System.Windows.Controls.MenuItem { Header = "➕ Criar nova pasta no desktop" };
+        miNewShelf.Click += (_, _) => NewShelfRequested?.Invoke();
+        menu.Items.Add(miNewShelf);
+
+        menu.Items.Add(new Separator());
+
+        var miLock = new System.Windows.Controls.MenuItem
+        {
+            Header = _locked ? "🔓 Destravar posição e tamanho" : "🔒 Travar posição e tamanho"
+        };
+        miLock.Click += (_, _) => ToggleLockRequested?.Invoke();
+        menu.Items.Add(miLock);
+
+        var miConfig = new System.Windows.Controls.MenuItem { Header = "⚙ Configurar pastas no Visual Lume" };
+        miConfig.Click += (_, _) => ConfigureShelfRequested?.Invoke();
+        menu.Items.Add(miConfig);
+
+        HeaderPanel.ContextMenu = menu;
+        RootBorder.ContextMenu = menu;
+    }
+
+    private static System.Windows.Media.Color ParseAccentColor(string? hex)
+    {
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(hex) &&
+                System.Windows.Media.ColorConverter.ConvertFromString(hex) is System.Windows.Media.Color c)
+                return c;
+        }
+        catch { }
+        return System.Windows.Media.Color.FromRgb(140, 255, 26);
     }
 
     private void RebuildGrid()
@@ -115,7 +175,7 @@ public partial class DesktopGamesWindow : Window
         var normalBg = System.Windows.Media.Brushes.Transparent;
         var hoverBg = new SolidColorBrush(System.Windows.Media.Color.FromArgb(30, 255, 255, 255));
         var normalBorder = System.Windows.Media.Brushes.Transparent;
-        var hoverBorder = new SolidColorBrush(System.Windows.Media.Color.FromArgb(95, 140, 255, 26));
+        var hoverBorder = new SolidColorBrush(System.Windows.Media.Color.FromArgb(105, _accentColor.R, _accentColor.G, _accentColor.B));
 
         var tile = new Border
         {
@@ -138,7 +198,6 @@ public partial class DesktopGamesWindow : Window
             HorizontalAlignment = System.Windows.HorizontalAlignment.Center
         };
 
-        // Reduced transparent icon
         UIElement iconEl;
         var iconSrc = GetCachedIcon(item);
         if (iconSrc != null)
@@ -168,10 +227,10 @@ public partial class DesktopGamesWindow : Window
                 Width = iconSize,
                 Height = iconSize,
                 CornerRadius = new CornerRadius(Math.Max(7, iconSize * 0.24)),
-                Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(75, 140, 255, 26)),
+                Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(75, _accentColor.R, _accentColor.G, _accentColor.B)),
                 Child = new TextBlock
                 {
-                    Text = item.DisplayName.Length > 0 ? item.DisplayName[..1].ToUpperInvariant() : "🎮",
+                    Text = item.DisplayName.Length > 0 ? item.DisplayName[..1].ToUpperInvariant() : "📁",
                     FontSize = Math.Max(13, iconSize * 0.44),
                     FontWeight = FontWeights.Bold,
                     Foreground = System.Windows.Media.Brushes.White,
@@ -206,14 +265,13 @@ public partial class DesktopGamesWindow : Window
 
         rootGrid.Children.Add(stack);
 
-        // Always-available quick rename button shown softly on hover
         var renameBadge = new Border
         {
             Width = 18,
             Height = 18,
             CornerRadius = new CornerRadius(6),
             Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(195, 11, 16, 24)),
-            BorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(145, 140, 255, 26)),
+            BorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(155, _accentColor.R, _accentColor.G, _accentColor.B)),
             BorderThickness = new Thickness(1),
             HorizontalAlignment = System.Windows.HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Top,
@@ -225,7 +283,7 @@ public partial class DesktopGamesWindow : Window
             {
                 Text = "✎",
                 FontSize = 10,
-                Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(140, 255, 26)),
+                Foreground = new SolidColorBrush(_accentColor),
                 HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             }
@@ -255,7 +313,6 @@ public partial class DesktopGamesWindow : Window
             renameBadge.Visibility = Visibility.Collapsed;
         };
 
-        // Double click launches game; single click prevents accidental window drag on tiles
         tile.MouseLeftButtonDown += (_, e) =>
         {
             e.Handled = true;
@@ -265,10 +322,9 @@ public partial class DesktopGamesWindow : Window
             }
         };
 
-        // Right-click context menu with Rename always front and center
         var menu = new System.Windows.Controls.ContextMenu();
 
-        var miLaunch = new System.Windows.Controls.MenuItem { Header = "▶ Jogar / Abrir" };
+        var miLaunch = new System.Windows.Controls.MenuItem { Header = "▶ Abrir" };
         miLaunch.Click += (_, _) => GameShortcutService.Launch(item);
         menu.Items.Add(miLaunch);
 
@@ -297,7 +353,7 @@ public partial class DesktopGamesWindow : Window
 
         menu.Items.Add(new Separator());
 
-        var miRemove = new System.Windows.Controls.MenuItem { Header = "✕ Remover da divisão" };
+        var miRemove = new System.Windows.Controls.MenuItem { Header = "✕ Remover desta pasta" };
         miRemove.Click += (_, _) =>
         {
             _iconCache.Remove(item.Id);
@@ -319,9 +375,29 @@ public partial class DesktopGamesWindow : Window
 
     private void PromptRenameShortcut(GameShortcutItem item)
     {
+        var updated = ShowRenameDialog("✎ RENOMEAR ATALHO", item.DisplayName);
+        if (!string.IsNullOrWhiteSpace(updated) &&
+            !string.Equals(updated, item.DisplayName, StringComparison.Ordinal))
+        {
+            ShortcutRenamed?.Invoke(item.Id, updated);
+        }
+    }
+
+    private void PromptRenameFolder()
+    {
+        var updated = ShowRenameDialog("✎ RENOMEAR PASTA", _cfg.Title);
+        if (!string.IsNullOrWhiteSpace(updated) &&
+            !string.Equals(updated, _cfg.Title, StringComparison.Ordinal))
+        {
+            ShelfRenamed?.Invoke(updated);
+        }
+    }
+
+    private string? ShowRenameDialog(string headerText, string initialValue)
+    {
         var dialog = new Window
         {
-            Title = "Renomear atalho",
+            Title = headerText,
             Width = 310,
             SizeToContent = SizeToContent.Height,
             WindowStyle = WindowStyle.None,
@@ -339,13 +415,13 @@ public partial class DesktopGamesWindow : Window
 
         var input = new System.Windows.Controls.TextBox
         {
-            Text = item.DisplayName,
+            Text = initialValue,
             FontSize = 13,
             Padding = new Thickness(9, 7, 9, 7),
             Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(18, 25, 36)),
             Foreground = System.Windows.Media.Brushes.White,
-            CaretBrush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(140, 255, 26)),
-            BorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(140, 140, 255, 26)),
+            CaretBrush = new SolidColorBrush(_accentColor),
+            BorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(145, _accentColor.R, _accentColor.G, _accentColor.B)),
             BorderThickness = new Thickness(1),
             Margin = new Thickness(0, 8, 0, 12)
         };
@@ -367,20 +443,20 @@ public partial class DesktopGamesWindow : Window
             Content = "Salvar nome",
             IsDefault = true,
             Padding = new Thickness(14, 5, 14, 5),
-            Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(140, 255, 26)),
+            Background = new SolidColorBrush(_accentColor),
             Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(10, 14, 20)),
             FontWeight = FontWeights.Bold,
             BorderThickness = new Thickness(0),
             Cursor = System.Windows.Input.Cursors.Hand
         };
 
-        string? newNameResult = null;
+        string? resultText = null;
         btnSave.Click += (_, _) =>
         {
             string val = input.Text.Trim();
             if (!string.IsNullOrWhiteSpace(val))
             {
-                newNameResult = val;
+                resultText = val;
                 dialog.DialogResult = true;
             }
             dialog.Close();
@@ -397,10 +473,10 @@ public partial class DesktopGamesWindow : Window
         var stack = new StackPanel();
         stack.Children.Add(new TextBlock
         {
-            Text = "✎ RENOMEAR ATALHO",
+            Text = headerText,
             FontSize = 10.5,
             FontWeight = FontWeights.Bold,
-            Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(140, 255, 26))
+            Foreground = new SolidColorBrush(_accentColor)
         });
         stack.Children.Add(input);
         stack.Children.Add(btnRow);
@@ -411,7 +487,7 @@ public partial class DesktopGamesWindow : Window
             Padding = new Thickness(14),
             CornerRadius = new CornerRadius(14),
             Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(242, 10, 14, 20)),
-            BorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(145, 140, 255, 26)),
+            BorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(145, _accentColor.R, _accentColor.G, _accentColor.B)),
             BorderThickness = new Thickness(1),
             Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 22, ShadowDepth = 4, Opacity = 0.7 },
             Child = stack
@@ -427,18 +503,16 @@ public partial class DesktopGamesWindow : Window
             input.SelectAll();
         };
 
-        if (dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(newNameResult) &&
-            !string.Equals(newNameResult, item.DisplayName, StringComparison.Ordinal))
-        {
-            ShortcutRenamed?.Invoke(item.Id, newNameResult);
-        }
+        var ok = dialog.ShowDialog() == true;
+        Win32Interop.SendToDesktopBottom(new WindowInteropHelper(this).Handle);
+        return ok ? resultText : null;
     }
 
     private void AddButton_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "Adicionar atalho de jogo na Divisão",
+            Title = $"Adicionar atalho em {_cfg.Title}",
             Filter = "Atalhos e Executáveis (*.lnk;*.url;*.exe)|*.lnk;*.url;*.exe|Todos os arquivos (*.*)|*.*",
             Multiselect = true,
             DereferenceLinks = false
@@ -447,6 +521,7 @@ public partial class DesktopGamesWindow : Window
         {
             ImportFiles(dlg.FileNames);
         }
+        Win32Interop.SendToDesktopBottom(new WindowInteropHelper(this).Handle);
     }
 
     private void Window_DragEnter(object sender, System.Windows.DragEventArgs e)
@@ -486,6 +561,7 @@ public partial class DesktopGamesWindow : Window
         {
             ImportFiles(files);
         }
+        Win32Interop.SendToDesktopBottom(new WindowInteropHelper(this).Handle);
     }
 
     private void ImportFiles(IEnumerable<string> paths)
@@ -505,9 +581,10 @@ public partial class DesktopGamesWindow : Window
     {
         DropBanner.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
         RootBorder.BorderBrush = active
-            ? new SolidColorBrush(System.Windows.Media.Color.FromRgb(140, 255, 26))
+            ? new SolidColorBrush(_accentColor)
             : new SolidColorBrush(System.Windows.Media.Color.FromArgb(
-                (byte)Math.Clamp((int)(Math.Clamp(_cfg.Opacity, 0.15, 1.0) * 95), 30, 110), 140, 255, 26));
+                (byte)Math.Clamp((int)(Math.Clamp(_cfg.Opacity, 0.15, 1.0) * 95), 30, 115),
+                _accentColor.R, _accentColor.G, _accentColor.B));
         RootBorder.BorderThickness = active ? new Thickness(1.6) : new Thickness(1);
     }
 
@@ -520,6 +597,7 @@ public partial class DesktopGamesWindow : Window
     private void ResizeThumb_DragCompleted(object sender, DragCompletedEventArgs e)
     {
         if (_locked) return;
+        Win32Interop.SendToDesktopBottom(new WindowInteropHelper(this).Handle);
         WidthResized?.Invoke(Math.Round(Width));
     }
 
@@ -530,6 +608,7 @@ public partial class DesktopGamesWindow : Window
         try
         {
             DragMove();
+            Win32Interop.SendToDesktopBottom(new WindowInteropHelper(this).Handle);
             PositionDragged?.Invoke(Left, Top);
         }
         catch { }

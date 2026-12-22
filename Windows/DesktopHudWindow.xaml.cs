@@ -40,7 +40,7 @@ public partial class DesktopHudWindow : Window
             ex &= ~Win32Interop.WS_EX_TRANSPARENT;
 
         Win32Interop.SetWindowLong(hwnd, Win32Interop.GWL_EXSTYLE, ex);
-        Win32Interop.SendToDesktopBottom(hwnd);
+        Win32Interop.AttachDesktopBottomPin(this);
     }
 
     public void ApplyLayout(string position, double opacity, double customX, double customY, bool locked, bool showStorage)
@@ -184,6 +184,7 @@ public partial class DesktopHudWindow : Window
         try
         {
             DragMove();
+            Win32Interop.SendToDesktopBottom(new WindowInteropHelper(this).Handle);
             PositionDragged?.Invoke(Left, Top);
         }
         catch { }

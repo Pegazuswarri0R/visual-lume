@@ -30,7 +30,7 @@ public partial class App : System.Windows.Application
     private MainWindow? _mainWindow;
     private DesktopHudWindow? _hudWindow;
     private DesktopWeatherWindow? _weatherWindow;
-    private DesktopGamesWindow? _gamesWindow;
+    private readonly Dictionary<string, DesktopGamesWindow> _shelfWindows = new(StringComparer.OrdinalIgnoreCase);
     private DesktopClockWindow? _clockWindow;
     private TopBarWindow? _topBarWindow;
     private DockWindow? _dockWindow;
@@ -226,7 +226,8 @@ public partial class App : System.Windows.Application
         _dockWindow?.SetHibernated(hibernate);
         if (_hudWindow != null) _hudWindow.Visibility = hibernate ? Visibility.Hidden : Visibility.Visible;
         if (_weatherWindow != null) _weatherWindow.Visibility = hibernate ? Visibility.Hidden : Visibility.Visible;
-        if (_gamesWindow != null) _gamesWindow.Visibility = hibernate ? Visibility.Hidden : Visibility.Visible;
+        foreach (var sw in _shelfWindows.Values)
+            sw.Visibility = hibernate ? Visibility.Hidden : Visibility.Visible;
         if (_clockWindow != null) _clockWindow.Visibility = hibernate ? Visibility.Hidden : Visibility.Visible;
 
         if (_trayIcon != null)
@@ -351,91 +352,154 @@ public partial class App : System.Windows.Application
             _weatherWindow = null;
         }
 
-        // Independent Draggable & Resizable Desktop Games Shelf (Drag & Drop Shortcuts)
-        if (cfg.DesktopGames.Enabled)
+        // Independent Draggable & Resizable Desktop Folders / Shelves (Games, Work, Tools, etc.)
+        var activeShelfIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (int idx = 0; idx < cfg.DesktopShelves.Count; idx++)
         {
-            if (_gamesWindow == null)
+            var shelf = cfg.DesktopShelves[idx];
+            if (!shelf.Enabled) continue;
+
+            activeShelfIds.Add(shelf.Id);
+            string shelfId = shelf.Id;
+
+            if (!_shelfWindows.TryGetValue(shelfId, out var shelfWin))
             {
-                _gamesWindow = new DesktopGamesWindow();
-                _gamesWindow.PositionDragged += (x, y) =>
+                shelfWin = new DesktopGamesWindow(shelfId);
+                shelfWin.PositionDragged += (x, y) =>
                 {
                     _configService.Update(c =>
                     {
-                        c.DesktopGames.CustomX = Math.Round(x);
-                        c.DesktopGames.CustomY = Math.Round(y);
+                        var sh = c.DesktopShelves.FirstOrDefault(s => s.Id == shelfId);
+                        if (sh != null) { sh.CustomX = Math.Round(x); sh.CustomY = Math.Round(y); }
                     });
                 };
-                _gamesWindow.WidthResized += w =>
-                {
-                    _configService.Update(c => c.DesktopGames.Width = Math.Round(w));
-                    _mainWindow?.RefreshStateFromExternal();
-                };
-                _gamesWindow.ShortcutsDropped += dropped =>
+                shelfWin.WidthResized += w =>
                 {
                     _configService.Update(c =>
                     {
+                        var sh = c.DesktopShelves.FirstOrDefault(s => s.Id == shelfId);
+                        if (sh != null) sh.Width = Math.Round(w);
+                    });
+                    _mainWindow?.RefreshStateFromExternal();
+                };
+                shelfWin.ShortcutsDropped += dropped =>
+                {
+                    _configService.Update(c =>
+                    {
+                        var sh = c.DesktopShelves.FirstOrDefault(s => s.Id == shelfId);
+                        if (sh == null) return;
                         foreach (var item in dropped)
                         {
-                            bool exists = c.DesktopGames.Items.Any(x =>
+                            bool exists = sh.Items.Any(x =>
                                 !string.IsNullOrWhiteSpace(item.OriginalPath) &&
                                 x.OriginalPath.Equals(item.OriginalPath, StringComparison.OrdinalIgnoreCase));
                             if (exists)
                                 GameShortcutService.CleanupVaultCopy(item);
                             else
-                                c.DesktopGames.Items.Add(item);
+                                sh.Items.Add(item);
                         }
                     });
-                    _gamesWindow?.ApplyConfig(_configService.Config.DesktopGames);
+                    SyncShellWindows();
                     _mainWindow?.RefreshStateFromExternal();
                 };
-                _gamesWindow.ShortcutRenamed += (id, newName) =>
+                shelfWin.ShortcutRenamed += (itemId, newName) =>
                 {
                     _configService.Update(c =>
                     {
-                        var found = c.DesktopGames.Items.FirstOrDefault(x => x.Id == id);
+                        var sh = c.DesktopShelves.FirstOrDefault(s => s.Id == shelfId);
+                        var found = sh?.Items.FirstOrDefault(x => x.Id == itemId);
                         if (found != null) found.DisplayName = newName;
                     });
-                    _gamesWindow?.ApplyConfig(_configService.Config.DesktopGames);
+                    SyncShellWindows();
                     _mainWindow?.RefreshStateFromExternal();
                 };
-                _gamesWindow.ShortcutRemoved += id =>
+                shelfWin.ShortcutRemoved += itemId =>
                 {
                     _configService.Update(c =>
                     {
-                        var found = c.DesktopGames.Items.FirstOrDefault(x => x.Id == id);
-                        if (found != null)
+                        var sh = c.DesktopShelves.FirstOrDefault(s => s.Id == shelfId);
+                        var found = sh?.Items.FirstOrDefault(x => x.Id == itemId);
+                        if (sh != null && found != null)
                         {
                             GameShortcutService.CleanupVaultCopy(found);
-                            c.DesktopGames.Items.Remove(found);
+                            sh.Items.Remove(found);
                         }
                     });
-                    _gamesWindow?.ApplyConfig(_configService.Config.DesktopGames);
+                    SyncShellWindows();
                     _mainWindow?.RefreshStateFromExternal();
                 };
-                _gamesWindow.ShortcutMoved += (id, delta) =>
+                shelfWin.ShortcutMoved += (itemId, delta) =>
                 {
                     _configService.Update(c =>
                     {
-                        var list = c.DesktopGames.Items;
-                        int idx = list.FindIndex(x => x.Id == id);
-                        int target = idx + delta;
-                        if (idx >= 0 && target >= 0 && target < list.Count)
+                        var sh = c.DesktopShelves.FirstOrDefault(s => s.Id == shelfId);
+                        if (sh == null) return;
+                        int i = sh.Items.FindIndex(x => x.Id == itemId);
+                        int target = i + delta;
+                        if (i >= 0 && target >= 0 && target < sh.Items.Count)
                         {
-                            (list[idx], list[target]) = (list[target], list[idx]);
+                            (sh.Items[i], sh.Items[target]) = (sh.Items[target], sh.Items[i]);
                         }
                     });
-                    _gamesWindow?.ApplyConfig(_configService.Config.DesktopGames);
+                    SyncShellWindows();
                     _mainWindow?.RefreshStateFromExternal();
                 };
-                _gamesWindow.Show();
+                shelfWin.ShelfRenamed += newTitle =>
+                {
+                    _configService.Update(c =>
+                    {
+                        var sh = c.DesktopShelves.FirstOrDefault(s => s.Id == shelfId);
+                        if (sh != null) sh.Title = newTitle;
+                    });
+                    SyncShellWindows();
+                    _mainWindow?.RefreshStateFromExternal();
+                };
+                shelfWin.ToggleLockRequested += () =>
+                {
+                    _configService.Update(c =>
+                    {
+                        var sh = c.DesktopShelves.FirstOrDefault(s => s.Id == shelfId);
+                        if (sh != null) sh.Locked = !sh.Locked;
+                    });
+                    SyncShellWindows();
+                    _mainWindow?.RefreshStateFromExternal();
+                };
+                shelfWin.NewShelfRequested += () =>
+                {
+                    _configService.Update(c =>
+                    {
+                        int n = c.DesktopShelves.Count + 1;
+                        var first = c.DesktopShelves.FirstOrDefault();
+                        c.DesktopShelves.Add(new Models.DesktopGamesShelfConfig
+                        {
+                            Id = Guid.NewGuid().ToString("N")[..8],
+                            Enabled = true,
+                            Title = $"PROGRAMAS {n}",
+                            IconGlyph = "📁",
+                            AccentHex = "#00F0FF",
+                            Opacity = first?.Opacity ?? 0.50,
+                            TileOpacity = first?.TileOpacity ?? 0.85,
+                            IconSize = first?.IconSize ?? 34,
+                            Width = first?.Width ?? 305
+                        });
+                    });
+                    SyncShellWindows();
+                    _mainWindow?.RefreshStateFromExternal();
+                };
+                shelfWin.ConfigureShelfRequested += () => _mainWindow?.FocusTab("desktop");
+
+                _shelfWindows[shelfId] = shelfWin;
+                shelfWin.Show();
             }
-            _gamesWindow.ApplyConfig(cfg.DesktopGames);
-            if (_hibernated) _gamesWindow.Visibility = Visibility.Hidden;
+
+            shelfWin.ApplyConfig(shelf, idx);
+            if (_hibernated) shelfWin.Visibility = Visibility.Hidden;
         }
-        else if (_gamesWindow != null)
+
+        foreach (var staleId in _shelfWindows.Keys.Where(k => !activeShelfIds.Contains(k)).ToList())
         {
-            _gamesWindow.Close();
-            _gamesWindow = null;
+            _shelfWindows[staleId].Close();
+            _shelfWindows.Remove(staleId);
         }
     }
 
@@ -552,7 +616,8 @@ public partial class App : System.Windows.Application
         _dockWindow?.Close();
         _hudWindow?.Close();
         _weatherWindow?.Close();
-        _gamesWindow?.Close();
+        foreach (var sw in _shelfWindows.Values.ToList()) sw.Close();
+        _shelfWindows.Clear();
         _clockWindow?.Close();
         _spotlightWindow?.Close();
         _controlCenterWindow?.Close();

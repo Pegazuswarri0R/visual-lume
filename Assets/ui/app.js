@@ -123,6 +123,11 @@
         updateGameModeBadge(msg.payload);
       } else if (msg.type === "taskbarStatus") {
         renderTaskbarStatus(msg.payload);
+      } else if (msg.type === "shelfSelected") {
+        if (msg.payload?.id) {
+          state.selectedShelfId = msg.payload.id;
+          if (state.config) renderShelvesUi(state.config);
+        }
       } else if (msg.type === "switchTab") {
         switchTab(msg.payload.tab);
       } else if (msg.type === "toast") {
@@ -300,25 +305,8 @@
     $("chkHudStorage").checked = c.hudShowStorage !== false;
     $("chkHudLocked").checked = !!c.hudLocked;
 
-    // Desktop Games Shelf
-    const gs = c.desktopGames || {};
-    $("chkDesktopGames").checked = !!gs.enabled;
-    $("inpGamesTitle").value = gs.title || "JOGOS";
-    const gIcon = gs.iconSize ?? 36;
-    $("rngGamesIconSize").value = gIcon;
-    $("lblGamesIconSize").textContent = `${gIcon}px`;
-    const gTileOp = gs.tileOpacity ?? 0.88;
-    $("rngGamesTileOp").value = gTileOp;
-    $("lblGamesTileOp").textContent = `${Math.round(gTileOp * 100)}%`;
-    const gOp = gs.opacity ?? 0.78;
-    $("rngGamesOp").value = gOp;
-    $("lblGamesOp").textContent = `${Math.round(gOp * 100)}%`;
-    const gWidth = Math.round(gs.width ?? 320);
-    $("rngGamesWidth").value = gWidth;
-    $("lblGamesWidth").textContent = `${gWidth}px`;
-    $("chkGamesLocked").checked = !!gs.locked;
-    $("chkGamesMoveDesktop").checked = !!gs.removeOriginalFromDesktop;
-    $("lblGamesCount").textContent = String((gs.items || []).length);
+    // Desktop Folders / Shelves (Games, Work, Tools, etc.)
+    renderShelvesUi(c);
 
     $("chkSpotlight").checked = !!c.spotlightHotkeyEnabled;
     $("chkControlCenterHotkey").checked = c.controlCenterHotkeyEnabled !== false;
@@ -1374,11 +1362,77 @@
     $(id).addEventListener("change", emitShellConfig);
   });
 
-  // Desktop Games Shelf Events
+  // Desktop Folders / Shelves UI & Events
+  function getShelvesList(cfg) {
+    const list = cfg?.desktopShelves;
+    if (Array.isArray(list) && list.length > 0) return list;
+    return cfg?.desktopGames ? [cfg.desktopGames] : [];
+  }
+
+  function getSelectedShelf(cfg) {
+    const list = getShelvesList(cfg);
+    if (list.length === 0) return null;
+    const found = list.find((s) => s.id === state.selectedShelfId);
+    if (found) return found;
+    state.selectedShelfId = list[0].id || "games";
+    return list[0];
+  }
+
+  function renderShelvesUi(cfg) {
+    const list = getShelvesList(cfg);
+    const tabsHost = $("shelfTabsList");
+    if (!tabsHost) return;
+    tabsHost.replaceChildren();
+
+    const active = getSelectedShelf(cfg);
+    list.forEach((sh) => {
+      const btn = document.createElement("button");
+      const isSelected = active && sh.id === active.id;
+      btn.className = `tag-chip${isSelected ? " active" : ""}`;
+      const statusDot = sh.enabled ? "● " : "○ ";
+      btn.textContent = `${statusDot}${sh.iconGlyph || "📁"} ${sh.title || "PASTA"} (${(sh.items || []).length})`;
+      if (isSelected) {
+        btn.style.borderColor = sh.accentHex || "#8CFF1A";
+        btn.style.color = "#fff";
+      }
+      btn.addEventListener("click", () => {
+        state.selectedShelfId = sh.id;
+        renderShelvesUi(state.config);
+      });
+      tabsHost.appendChild(btn);
+    });
+
+    if (!active) return;
+    $("chkDesktopGames").checked = !!active.enabled;
+    $("inpGamesTitle").value = active.title || "JOGOS";
+    $("selShelfIcon").value = active.iconGlyph || "🎮";
+    $("colShelfAccent").value = active.accentHex || "#8CFF1A";
+    const gIcon = active.iconSize ?? 36;
+    $("rngGamesIconSize").value = gIcon;
+    $("lblGamesIconSize").textContent = `${gIcon}px`;
+    const gTileOp = active.tileOpacity ?? 0.88;
+    $("rngGamesTileOp").value = gTileOp;
+    $("lblGamesTileOp").textContent = `${Math.round(gTileOp * 100)}%`;
+    const gOp = active.opacity ?? 0.78;
+    $("rngGamesOp").value = gOp;
+    $("lblGamesOp").textContent = `${Math.round(gOp * 100)}%`;
+    const gWidth = Math.round(active.width ?? 320);
+    $("rngGamesWidth").value = gWidth;
+    $("lblGamesWidth").textContent = `${gWidth}px`;
+    $("chkGamesLocked").checked = !!active.locked;
+    $("chkGamesMoveDesktop").checked = !!active.removeOriginalFromDesktop;
+    $("lblGamesCount").textContent = String((active.items || []).length);
+    $("btnShelfDelete").style.display = list.length > 1 ? "" : "none";
+  }
+
   function emitGamesShelfConfig() {
-    post("gamesShelf:update", {
+    const active = getSelectedShelf(state.config);
+    post("shelves:update", {
+      id: active?.id || "games",
       enabled: $("chkDesktopGames").checked,
-      title: $("inpGamesTitle").value.trim() || "JOGOS",
+      title: $("inpGamesTitle").value.trim() || "PASTA",
+      iconGlyph: $("selShelfIcon").value || "📁",
+      accentHex: $("colShelfAccent").value || "#8CFF1A",
       iconSize: parseInt($("rngGamesIconSize").value, 10) || 36,
       tileOpacity: parseFloat($("rngGamesTileOp").value),
       opacity: parseFloat($("rngGamesOp").value),
@@ -1387,9 +1441,10 @@
       removeOriginalFromDesktop: $("chkGamesMoveDesktop").checked
     });
   }
-  ["chkDesktopGames", "inpGamesTitle", "chkGamesLocked", "chkGamesMoveDesktop"].forEach((id) => {
+  ["chkDesktopGames", "inpGamesTitle", "selShelfIcon", "colShelfAccent", "chkGamesLocked", "chkGamesMoveDesktop"].forEach((id) => {
     $(id).addEventListener("change", emitGamesShelfConfig);
   });
+  $("colShelfAccent").addEventListener("input", emitGamesShelfConfig);
   ["rngGamesIconSize", "rngGamesTileOp", "rngGamesOp", "rngGamesWidth"].forEach((id) => {
     $(id).addEventListener("input", () => {
       $("lblGamesIconSize").textContent = `${$("rngGamesIconSize").value}px`;
@@ -1399,9 +1454,33 @@
       emitGamesShelfConfig();
     });
   });
+  $("btnShelfNewCustom").addEventListener("click", () => {
+    const name = prompt("Nome da nova pasta no Desktop (ex: Trabalho, Utilitários, Design):", "PROGRAMAS");
+    if (name === null) return;
+    const clean = name.trim();
+    if (!clean) return;
+    post("shelves:create", { title: clean, iconGlyph: "📁", accentHex: "#00F0FF" });
+  });
+  document.querySelectorAll("#shelfPresetCreateBar [data-new-title]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      post("shelves:create", {
+        title: btn.dataset.newTitle,
+        iconGlyph: btn.dataset.newIcon || "📁",
+        accentHex: btn.dataset.newAccent || "#00F0FF"
+      });
+    });
+  });
   $("btnGamesClear").addEventListener("click", () => {
-    if (confirm("Remover todos os atalhos desta Divisão de Jogos? (Seus jogos no PC não serão apagados.)")) {
-      post("gamesShelf:clear");
+    const active = getSelectedShelf(state.config);
+    if (confirm(`Remover todos os atalhos da pasta "${active?.title || "JOGOS"}"? (Seus programas/jogos no PC não serão apagados.)`)) {
+      post("shelves:clear", { id: active?.id || "games" });
+    }
+  });
+  $("btnShelfDelete").addEventListener("click", () => {
+    const active = getSelectedShelf(state.config);
+    if (!active) return;
+    if (confirm(`Excluir a pasta "${active.title}" do Desktop? (Seus programas/jogos no PC não serão apagados.)`)) {
+      post("shelves:delete", { id: active.id });
     }
   });
 
@@ -1458,7 +1537,7 @@
     post("updates:saveConfig", {
       releasesRepo: $("inpUpdateRepo").value.trim() || "Pegazuswarri0R/visual-lume",
       autoNotify: $("chkUpdateAutoNotify").checked,
-      lastSeenVersion: "1.6.0"
+      lastSeenVersion: "1.7.0"
     });
   }
   function triggerUpdateCheck() {

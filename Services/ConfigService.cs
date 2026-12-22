@@ -84,13 +84,35 @@ public sealed class ConfigService
         cfg.Rgb.SavedProfiles ??= new List<RgbSavedProfile>();
         cfg.DesktopClock ??= new DesktopClockConfig();
         cfg.DesktopGames ??= new DesktopGamesShelfConfig();
-        cfg.DesktopGames.Items ??= new List<GameShortcutItem>();
-        if (string.IsNullOrWhiteSpace(cfg.DesktopGames.Title))
-            cfg.DesktopGames.Title = "JOGOS";
-        cfg.DesktopGames.Opacity = Math.Clamp(cfg.DesktopGames.Opacity, 0.15, 1.0);
-        cfg.DesktopGames.TileOpacity = Math.Clamp(cfg.DesktopGames.TileOpacity, 0.30, 1.0);
-        cfg.DesktopGames.IconSize = Math.Clamp(cfg.DesktopGames.IconSize, 24, 56);
-        cfg.DesktopGames.Width = Math.Clamp(cfg.DesktopGames.Width <= 0 ? 320 : cfg.DesktopGames.Width, 220, 680);
+        cfg.DesktopShelves ??= new List<DesktopGamesShelfConfig>();
+        if (cfg.DesktopShelves.Count == 0)
+        {
+            if (string.IsNullOrWhiteSpace(cfg.DesktopGames.Id)) cfg.DesktopGames.Id = "games";
+            cfg.DesktopShelves.Add(cfg.DesktopGames);
+        }
+
+        var seenShelfIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < cfg.DesktopShelves.Count; i++)
+        {
+            var sh = cfg.DesktopShelves[i];
+            if (string.IsNullOrWhiteSpace(sh.Id) || !seenShelfIds.Add(sh.Id))
+            {
+                sh.Id = i == 0 && seenShelfIds.Add("games") ? "games" : Guid.NewGuid().ToString("N")[..8];
+                seenShelfIds.Add(sh.Id);
+            }
+            sh.Items ??= new List<GameShortcutItem>();
+            if (string.IsNullOrWhiteSpace(sh.Title))
+                sh.Title = i == 0 ? "JOGOS" : $"PASTA {i + 1}";
+            if (string.IsNullOrWhiteSpace(sh.IconGlyph))
+                sh.IconGlyph = i == 0 ? "🎮" : "📁";
+            if (string.IsNullOrWhiteSpace(sh.AccentHex) || !sh.AccentHex.StartsWith('#'))
+                sh.AccentHex = "#8CFF1A";
+            sh.Opacity = Math.Clamp(sh.Opacity, 0.15, 1.0);
+            sh.TileOpacity = Math.Clamp(sh.TileOpacity, 0.30, 1.0);
+            sh.IconSize = Math.Clamp(sh.IconSize, 24, 56);
+            sh.Width = Math.Clamp(sh.Width <= 0 ? 320 : sh.Width, 220, 680);
+        }
+        cfg.DesktopGames = cfg.DesktopShelves[0];
         cfg.Dock ??= new DockConfig();
         cfg.NativeTaskbar ??= new NativeTaskbarConfig();
         cfg.HotCorners ??= new HotCornersConfig();

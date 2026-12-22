@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-1.6.0-8CFF1A?style=for-the-badge&labelColor=0B1016" alt="Versão 1.6.0">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-1.7.0-8CFF1A?style=for-the-badge&labelColor=0B1016" alt="Versão 1.7.0">
   <img src="https://img.shields.io/badge/Windows-11-2B2B2B?style=for-the-badge&logo=windows" alt="Windows 11">
   <img src="https://img.shields.io/badge/idioma-pt--BR-00F0FF?style=for-the-badge&labelColor=0B1016" alt="Português do Brasil">
   <img src="https://img.shields.io/badge/Lume-Ecosystem-9B5CFF?style=for-the-badge&labelColor=0B1016" alt="Lume Ecosystem">
@@ -67,7 +67,7 @@ Ele reúne em um único aplicativo nativo em **.NET 10 + WPF + WebView2** tudo o
 | **Dock Cristal & Barra Nativa** | Dock flutuante estilo Mac com lupa em 60 FPS e bounce + efeito vidro cristal na barra original do Windows 11 (sem injeção) |
 | **Barra no Topo & Spotlight** | Faixa superior fina com sensores e relógio; busca instantânea (`Alt + Espaço`) com calculadora, conversor e arquivos locais |
 | **Menu Iniciar & Central** | Launchpad em tela cheia (`Alt + S`) com 5 estilos + Central de Controle (`Alt + A`) com Wi-Fi, Bluetooth, áudio, brilho e mídia |
-| **Cantos Ativos & Widgets** | Hot Corners nos 4 cantos + Relógio Desktop (Mond/Anurati), HUD de hardware, Clima e **Divisão de Jogos** (arraste e organize atalhos) |
+| **Cantos Ativos & Widgets** | Hot Corners nos 4 cantos + Relógio Desktop (Mond/Anurati), HUD de hardware, Clima e **múltiplas Pastas/Divisões no Desktop** (Jogos, Trabalho, Programas...) |
 | **Modo Jogo Automático** | Detecta jogos e hiberna (ou encerra) automaticamente vídeos, sensores, RGB e overlays para entregar 100% de FPS |
 | **Atualização na Tela** | Verifica novas releases no GitHub automaticamente, avisa na tela e atualiza com conferência SHA-256 preservando suas configs |
 
@@ -136,7 +136,9 @@ Escolha entre a **Instalação Full** (recomendada) ou a **Versão Portable** �
 ### Relógio Desktop (Mond / Anurati) e widgets arrastáveis
 
 - **Relógio Desktop:** exibe dia da semana estilizado (`S Á B A D O`), data e hora na área de trabalho com fontes embutidas (**Anurati**, **Quicksand**, **Aquatico**), qualquer fonte instalada no Windows ou arquivos `.ttf/.otf` importados por você.
-- **Widgets diretamente arrastáveis:** Relógio Desktop, HUD de Hardware + Armazenamento, Widget de Clima (cabeçalho limpo) e **Divisão de Jogos** — arraste atalhos de jogos (`.lnk`, `.url` da Steam/Epic ou `.exe`) para a caixa translúcida para deixá-los automaticamente reduzidos, transparentes e organizados em grade, sempre com opção rápida de renomear (`✎` no hover ou botão direito).
+- **Widgets diretamente arrastáveis (estritamente no Desktop):** Relógio Desktop, HUD de Hardware + Armazenamento, Widget de Clima (cabeçalho limpo) e **múltiplas Pastas / Divisões no Desktop** — crie quantas caixas translúcidas quiser (*Jogos*, *Trabalho*, *Utilitários*, *Design*, *Apps*, etc.) com ícone e cor personalizados, arraste atalhos (`.lnk`, `.url` da Steam/Epic, `.exe` ou pastas) para deixá-los reduzidos, transparentes e organizados em grade, sempre com opção rápida de renomear (`✎` no hover ou botão direito). Todos os widgets ficam fixados na camada do desktop e nunca cobrem outras janelas.
+
+![Pastas e Divisões no Desktop — Jogos, Trabalho, Utilitários e Controle ao Vivo](docs/painel-pastas.png)
 
 ### Modo Jogo automático
 
@@ -228,9 +230,9 @@ Requisitos: **.NET 10 SDK** e **Inno Setup 6** (opcional, para gerar o instalado
 ```powershell
 # 1. Compilar motor XAML da barra de tarefas e publicar versão Full (self-contained)
 dotnet build TaskbarTap\VisuaLumeTaskbarTap.csproj -c Release
-dotnet publish VisuaLumeStation.csproj -c Release -r win-x64 --self-contained true -o publish-v1.6.0-full
+dotnet publish VisuaLumeStation.csproj -c Release -r win-x64 --self-contained true -o publish-v1.7.0-full
 
-# 2. Gerar instalador Full (dist\Visual-Lume-1.6.0-Instalador-Full.exe)
+# 2. Gerar instalador Full (dist\Visual-Lume-1.7.0-Instalador-Full.exe)
 & "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" installer\VisuaLumeStation.iss
 ```
 

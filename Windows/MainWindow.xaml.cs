@@ -737,13 +737,53 @@ public partial class MainWindow : Window
                     SendToUi("toast", new { message = dlRes.Message, ok = dlRes.Ok });
                     break;
 
-                // Desktop Games Shelf (Drag & Drop Shortcuts)
+                // Desktop Folders / Shelves (Games, Work, Tools, etc.)
+                case "shelves:create":
+                {
+                    string title = data.TryGetProperty("title", out var tEl) ? (tEl.GetString() ?? "").Trim() : "";
+                    string glyph = data.TryGetProperty("iconGlyph", out var gEl) ? (gEl.GetString() ?? "").Trim() : "📁";
+                    string accent = data.TryGetProperty("accentHex", out var aEl) ? (aEl.GetString() ?? "").Trim() : "#00F0FF";
+                    string newId = Guid.NewGuid().ToString("N")[..8];
+
+                    _configService.Update(c =>
+                    {
+                        var baseShelf = c.DesktopShelves.FirstOrDefault();
+                        if (string.IsNullOrWhiteSpace(title))
+                            title = $"PASTA {c.DesktopShelves.Count + 1}";
+                        c.DesktopShelves.Add(new DesktopGamesShelfConfig
+                        {
+                            Id = newId,
+                            Enabled = true,
+                            Title = title,
+                            IconGlyph = string.IsNullOrWhiteSpace(glyph) ? "📁" : glyph,
+                            AccentHex = string.IsNullOrWhiteSpace(accent) ? "#00F0FF" : accent,
+                            Opacity = baseShelf?.Opacity ?? 0.50,
+                            TileOpacity = baseShelf?.TileOpacity ?? 0.85,
+                            IconSize = baseShelf?.IconSize ?? 34,
+                            Width = baseShelf?.Width ?? 305
+                        });
+                    });
+                    ShellConfigChanged?.Invoke();
+                    PushStateToUi();
+                    SendToUi("shelfSelected", new { id = newId });
+                    SendToUi("toast", new { message = $"Pasta \"{title}\" criada no Desktop!", ok = true });
+                    break;
+                }
+
+                case "shelves:update":
                 case "gamesShelf:update":
                     _configService.Update(c =>
                     {
-                        var g = c.DesktopGames;
+                        string reqId = data.TryGetProperty("id", out var idEl) ? (idEl.GetString() ?? "") : "";
+                        var g = !string.IsNullOrWhiteSpace(reqId)
+                            ? c.DesktopShelves.FirstOrDefault(s => s.Id == reqId)
+                            : c.DesktopShelves.FirstOrDefault();
+                        if (g == null) return;
+
                         if (data.TryGetProperty("enabled", out var v)) g.Enabled = v.GetBoolean();
-                        if (data.TryGetProperty("title", out v)) g.Title = v.GetString() ?? "JOGOS";
+                        if (data.TryGetProperty("title", out v)) g.Title = v.GetString() ?? g.Title;
+                        if (data.TryGetProperty("iconGlyph", out v)) g.IconGlyph = v.GetString() ?? g.IconGlyph;
+                        if (data.TryGetProperty("accentHex", out v)) g.AccentHex = v.GetString() ?? g.AccentHex;
                         if (data.TryGetProperty("opacity", out v)) g.Opacity = v.GetDouble();
                         if (data.TryGetProperty("tileOpacity", out v)) g.TileOpacity = v.GetDouble();
                         if (data.TryGetProperty("iconSize", out v)) g.IconSize = v.GetInt32();
@@ -755,17 +795,45 @@ public partial class MainWindow : Window
                     PushStateToUi();
                     break;
 
+                case "shelves:clear":
                 case "gamesShelf:clear":
                     _configService.Update(c =>
                     {
-                        foreach (var item in c.DesktopGames.Items)
+                        string reqId = data.TryGetProperty("id", out var idEl) ? (idEl.GetString() ?? "") : "";
+                        var g = !string.IsNullOrWhiteSpace(reqId)
+                            ? c.DesktopShelves.FirstOrDefault(s => s.Id == reqId)
+                            : c.DesktopShelves.FirstOrDefault();
+                        if (g == null) return;
+
+                        foreach (var item in g.Items)
                             GameShortcutService.CleanupVaultCopy(item);
-                        c.DesktopGames.Items.Clear();
+                        g.Items.Clear();
                     });
                     ShellConfigChanged?.Invoke();
                     PushStateToUi();
-                    SendToUi("toast", new { message = "Todos os atalhos foram removidos da Divisão de Jogos.", ok = true });
+                    SendToUi("toast", new { message = "Todos os atalhos foram removidos desta pasta.", ok = true });
                     break;
+
+                case "shelves:delete":
+                {
+                    string reqId = data.TryGetProperty("id", out var idEl) ? (idEl.GetString() ?? "") : "";
+                    bool deleted = false;
+                    _configService.Update(c =>
+                    {
+                        if (c.DesktopShelves.Count <= 1) return;
+                        var g = c.DesktopShelves.FirstOrDefault(s => s.Id == reqId);
+                        if (g == null) return;
+                        foreach (var item in g.Items)
+                            GameShortcutService.CleanupVaultCopy(item);
+                        c.DesktopShelves.Remove(g);
+                        deleted = true;
+                    });
+                    ShellConfigChanged?.Invoke();
+                    PushStateToUi();
+                    if (deleted)
+                        SendToUi("toast", new { message = "Pasta removida do Desktop.", ok = true });
+                    break;
+                }
 
                 // Desktop Shell, Weather Widget, HUD & Game Mode
                 case "shell:update":
@@ -837,6 +905,7 @@ public partial class MainWindow : Window
                         c.DesktopHudEnabled = false;
                         c.DesktopWeatherEnabled = false;
                         c.DesktopGames.Enabled = false;
+                        foreach (var sh in c.DesktopShelves) sh.Enabled = false;
                         c.DesktopClock.Enabled = false;
                         c.StartWithWindows = false;
                     });

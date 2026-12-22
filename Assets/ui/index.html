@@ -15,7 +15,7 @@
         <img src="logo.svg" class="brand-logo" alt="Logo Visual Lume" />
         <div>
           <div class="brand-title">Visual Lume</div>
-          <div class="brand-sub">Lume Ecosystem • v1.6.0</div>
+          <div class="brand-sub">Lume Ecosystem • v1.7.0</div>
         </div>
       </div>
 
@@ -800,6 +800,94 @@
           </div>
         </div>
 
+        <!-- DESKTOP FOLDERS / SHELVES CARD (JOGOS, TRABALHO, PROGRAMAS...) -->
+        <div class="card game-mode-card">
+          <div class="setting-head">
+            <div>
+              <strong>📂 Pastas / Divisões no Desktop (Jogos, Trabalho, Programas...)</strong>
+              <p>Crie quantas caixas translúcidas quiser na área de trabalho — sempre fixadas somente no desktop (nunca cobrem outras telas). Arraste atalhos (<code>.lnk</code>, <code>.url</code>, <code>.exe</code> ou pastas) para organizar com ícones reduzidos, transparentes e sempre renomeáveis.</p>
+            </div>
+            <div class="header-actions">
+              <button id="btnShelfNewCustom" class="btn btn-sm btn-primary">➕ Nova Pasta</button>
+            </div>
+          </div>
+
+          <div class="tag-chips" id="shelfPresetCreateBar" style="margin-bottom:8px;">
+            <span class="muted" style="font-size:12px;align-self:center;margin-right:4px;">Criar rápida:</span>
+            <button class="tag-chip" data-new-title="JOGOS" data-new-icon="🎮" data-new-accent="#8CFF1A">🎮 Jogos</button>
+            <button class="tag-chip" data-new-title="TRABALHO" data-new-icon="💼" data-new-accent="#00F0FF">💼 Trabalho</button>
+            <button class="tag-chip" data-new-title="UTILITÁRIOS" data-new-icon="🛠" data-new-accent="#F59E0B">🛠 Utilitários</button>
+            <button class="tag-chip" data-new-title="DESIGN &amp; EDIÇÃO" data-new-icon="🎨" data-new-accent="#F472B6">🎨 Design</button>
+            <button class="tag-chip" data-new-title="APPS &amp; WEB" data-new-icon="🌐" data-new-accent="#38BDF8">🌐 Apps</button>
+            <button class="tag-chip" data-new-title="MÚSICA &amp; MÍDIA" data-new-icon="🎵" data-new-accent="#A78BFA">🎵 Mídia</button>
+          </div>
+
+          <div class="tag-chips" id="shelfTabsList" style="margin-bottom:10px;"></div>
+
+          <div class="vc-switches" style="margin-bottom:10px;">
+            <label class="toggle-inline">
+              <input type="checkbox" class="switch" id="chkDesktopGames" />
+              <span><b>Exibir esta pasta no Desktop</b></span>
+            </label>
+          </div>
+
+          <div class="clock-controls-grid">
+            <label class="ctrl-item">
+              <span>Nome da Pasta</span>
+              <input type="text" id="inpGamesTitle" class="input-sm" value="JOGOS" maxlength="28" />
+            </label>
+            <label class="ctrl-item">
+              <span>Ícone da Pasta</span>
+              <select id="selShelfIcon" class="select-sm">
+                <option value="🎮">🎮 Jogos</option>
+                <option value="📁">📁 Pasta</option>
+                <option value="💼">💼 Trabalho</option>
+                <option value="🛠">🛠 Utilitários</option>
+                <option value="🎨">🎨 Design &amp; Edição</option>
+                <option value="🌐">🌐 Internet &amp; Apps</option>
+                <option value="🎵">🎵 Música &amp; Mídia</option>
+                <option value="💻">💻 Programação</option>
+                <option value="⚡">⚡ Rápidos</option>
+                <option value="📷">📷 Fotos &amp; Vídeo</option>
+                <option value="📚">📚 Estudos</option>
+                <option value="⭐">⭐ Favoritos</option>
+              </select>
+            </label>
+            <label class="ctrl-item">
+              <span>Cor de Destaque</span>
+              <input type="color" id="colShelfAccent" value="#8CFF1A" />
+            </label>
+            <label class="ctrl-item">
+              <span>Tamanho dos Ícones (<b id="lblGamesIconSize">36px</b>)</span>
+              <input type="range" id="rngGamesIconSize" min="24" max="56" step="2" value="36" />
+            </label>
+            <label class="ctrl-item">
+              <span>Transparência dos Atalhos (<b id="lblGamesTileOp">88%</b>)</span>
+              <input type="range" id="rngGamesTileOp" min="0.30" max="1" step="0.05" value="0.88" />
+            </label>
+            <label class="ctrl-item">
+              <span>Opacidade do Fundo (<b id="lblGamesOp">78%</b>)</span>
+              <input type="range" id="rngGamesOp" min="0.15" max="1" step="0.05" value="0.78" />
+            </label>
+            <label class="ctrl-item">
+              <span>Largura da Pasta (<b id="lblGamesWidth">320px</b>)</span>
+              <input type="range" id="rngGamesWidth" min="220" max="680" step="10" value="320" />
+            </label>
+          </div>
+          <div class="vc-switches">
+            <label class="toggle-inline">
+              <input type="checkbox" id="chkGamesLocked" />
+              <span>Travar posição e tamanho (atalhos continuam clicáveis e renomeáveis)</span>
+            </label>
+            <label class="toggle-inline">
+              <input type="checkbox" id="chkGamesMoveDesktop" />
+              <span>Mover atalho original da Área de Trabalho para a Lixeira ao soltar</span>
+            </label>
+            <button id="btnGamesClear" class="btn btn-sm btn-ghost">🗑 Limpar Atalhos (<span id="lblGamesCount">0</span>)</button>
+            <button id="btnShelfDelete" class="btn btn-sm btn-ghost" style="color:#fb7185;">✕ Excluir Esta Pasta</button>
+          </div>
+        </div>
+
         <div class="settings-grid">
           <div class="card setting-card">
             <div class="setting-head">
@@ -811,49 +899,6 @@
             </div>
             <div class="vc-switches">
               <label class="toggle-inline"><input type="checkbox" id="chkTopBarCrystal" checked /><span>Efeito Vidro / Cristal na Barra Superior</span></label>
-            </div>
-          </div>
-
-          <div class="card setting-card">
-            <div class="setting-head">
-              <div>
-                <strong>🎮 Divisão de Jogos no Desktop (Arrastar &amp; Organizar Atalhos)</strong>
-                <p>Caixa translúcida na área de trabalho: arraste qualquer atalho de jogo (<code>.lnk</code>, <code>.url</code> da Steam/Epic ou <code>.exe</code>) para dentro e ele é ajustado automaticamente em formato reduzido e transparente, sempre com opção rápida de renomear (<code>✎</code> ou botão direito).</p>
-              </div>
-              <input type="checkbox" class="switch" id="chkDesktopGames" />
-            </div>
-            <div class="hud-opts">
-              <label class="ctrl-item">
-                <span>Título da Divisão</span>
-                <input type="text" id="inpGamesTitle" class="input-sm" value="JOGOS" maxlength="28" />
-              </label>
-              <label class="ctrl-item">
-                <span>Tamanho dos Ícones (<b id="lblGamesIconSize">36px</b>)</span>
-                <input type="range" id="rngGamesIconSize" min="24" max="56" step="2" value="36" />
-              </label>
-              <label class="ctrl-item">
-                <span>Transparência dos Atalhos (<b id="lblGamesTileOp">88%</b>)</span>
-                <input type="range" id="rngGamesTileOp" min="0.30" max="1" step="0.05" value="0.88" />
-              </label>
-              <label class="ctrl-item">
-                <span>Opacidade do Fundo (<b id="lblGamesOp">78%</b>)</span>
-                <input type="range" id="rngGamesOp" min="0.15" max="1" step="0.05" value="0.78" />
-              </label>
-              <label class="ctrl-item">
-                <span>Largura da Divisão (<b id="lblGamesWidth">320px</b>)</span>
-                <input type="range" id="rngGamesWidth" min="220" max="680" step="10" value="320" />
-              </label>
-            </div>
-            <div class="vc-switches">
-              <label class="toggle-inline">
-                <input type="checkbox" id="chkGamesLocked" />
-                <span>Travar posição e tamanho (jogos continuam clicáveis e renomeáveis)</span>
-              </label>
-              <label class="toggle-inline">
-                <input type="checkbox" id="chkGamesMoveDesktop" />
-                <span>Mover atalho original da Área de Trabalho para a Lixeira ao soltar</span>
-              </label>
-              <button id="btnGamesClear" class="btn btn-sm btn-ghost">🗑 Limpar Atalhos (<span id="lblGamesCount">0</span>)</button>
             </div>
           </div>
 
@@ -979,7 +1024,28 @@
         <div class="card changelog-card">
           <div class="card-title-row">
             <strong>📋 Histórico de Versões &amp; Mudanças (Changelog)</strong>
-            <span class="badge badge-lume">Versão Atual: v1.6.0</span>
+            <span class="badge badge-lume">Versão Atual: v1.7.0</span>
+          </div>
+
+          <div class="version-entry">
+            <div class="version-front">
+              <span class="badge badge-lume">v1.7.0</span>
+              <strong>Múltiplas Pastas no Desktop (Jogos, Trabalho, Programas...) &amp; Widgets Estritamente no Desktop</strong>
+              <span class="muted">21/12/2026</span>
+            </div>
+            <details class="spoiler-box" open>
+              <summary class="spoiler-summary">
+                <span class="spoiler-tag">[SPOILER]</span>
+                <span>Clique para expandir e ler todas as mudanças da versão v1.7.0</span>
+              </summary>
+              <div class="spoiler-body">
+                <ul>
+                  <li><b>[CORREÇÃO DE CAMADA — SOMENTE NO DESKTOP]:</b> Clima ao Vivo, Pastas/Jogos, HUD e Relógio agora usam fixação nativa de Z-order (<code>WM_WINDOWPOSCHANGING</code> + <code>HWND_BOTTOM</code>), garantindo que permaneçam <b>estritamente na área de trabalho</b> e nunca fiquem por cima de navegadores, jogos ou outras janelas ao clicar ou arrastar.</li>
+                  <li><b>[MÚLTIPLAS PASTAS / DIVISÕES NO DESKTOP]:</b> Agora é possível criar quantas pastas/divisões quiser na área de trabalho (<b>Jogos</b>, <b>Trabalho</b>, <b>Utilitários</b>, <b>Design</b>, <b>Apps</b>, <b>Mídia</b> ou personalizadas), cada uma com ícone próprio, cor de destaque, tamanho dos ícones, transparência, largura e renomeação rápida de pasta e atalhos.</li>
+                  <li><b>[MENU RÁPIDO NA PASTA]:</b> Clique com o botão direito no cabeçalho de qualquer pasta no desktop para renomear a pasta, criar uma nova pasta, travar/destravar posição ou abrir as configurações.</li>
+                </ul>
+              </div>
+            </details>
           </div>
 
           <div class="version-entry">
@@ -1169,7 +1235,7 @@
           <div class="card-title-row">
             <div>
               <strong>🔄 Atualização Automática &amp; Segura Dentro do App</strong>
-              <span class="badge badge-lume">Atual: v1.6.0</span>
+              <span class="badge badge-lume">Atual: v1.7.0</span>
             </div>
             <div class="header-actions">
               <button id="btnOpenGitHubCard" class="btn btn-sm btn-ghost">🐙 Página no GitHub</button>

@@ -89,7 +89,7 @@ public sealed class UpdateConfig
 {
     public bool AutoNotify { get; set; } = true; // Checks GitHub releases automatically & notifies on screen; never installs silently.
     public string ReleasesRepo { get; set; } = "Pegazuswarri0R/visual-lume";
-    public string LastSeenVersion { get; set; } = "1.6.0";
+    public string LastSeenVersion { get; set; } = "1.7.0";
 }
 
 public sealed class GameShortcutItem
@@ -104,8 +104,11 @@ public sealed class GameShortcutItem
 
 public sealed class DesktopGamesShelfConfig
 {
+    public string Id { get; set; } = "games";
     public bool Enabled { get; set; } = false;
     public string Title { get; set; } = "JOGOS";
+    public string IconGlyph { get; set; } = "🎮";
+    public string AccentHex { get; set; } = "#8CFF1A";
     public double Opacity { get; set; } = 0.78;
     public double TileOpacity { get; set; } = 0.88;
     public int IconSize { get; set; } = 36;
@@ -166,8 +169,9 @@ public sealed class AppConfig
     public double DesktopWeatherY { get; set; } = -1;
     public bool DesktopWeatherLocked { get; set; } = false;
 
-    // Independent Draggable & Resizable Desktop Games Shelf (Drag & Drop Shortcuts)
+    // Independent Draggable & Resizable Desktop Folders / Shelves (Games, Work, Tools, etc.)
     public DesktopGamesShelfConfig DesktopGames { get; set; } = new();
+    public List<DesktopGamesShelfConfig> DesktopShelves { get; set; } = new();
 
     // Desktop Clock (Mond / Anurati style — Screenshot 2)
     public DesktopClockConfig DesktopClock { get; set; } = new();

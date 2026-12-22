@@ -9,7 +9,7 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AssemblyName>VisuaLumeTaskbarHost</AssemblyName>
     <RootNamespace>VisuaLumeTaskbarHost</RootNamespace>
-    <Version>1.6.0</Version>
+    <Version>1.7.0</Version>
     <Authors>Lume Ecosystem</Authors>
     <Product>Visual Lume Taskbar XAML TAP</Product>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

@@ -22,9 +22,9 @@
             <Grid>
                 <StackPanel>
                     <!-- Header -->
-                    <DockPanel Margin="0,0,0,8">
+                    <DockPanel x:Name="HeaderPanel" Margin="0,0,0,8" Background="Transparent">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="🎮" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock x:Name="IconGlyphText" Text="🎮" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0" />
                             <TextBlock x:Name="TitleText" Text="JOGOS" FontSize="10.5" FontWeight="Bold"
                                        Foreground="#8CFF1A" VerticalAlignment="Center" />
                             <Border x:Name="CountBadge" Margin="7,0,0,0" Padding="6,1" CornerRadius="8"
@@ -77,10 +77,10 @@
                     <Border x:Name="EmptyStateBox" Padding="12,14" CornerRadius="12"
                             Background="#0CFFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1">
                         <StackPanel HorizontalAlignment="Center">
-                            <TextBlock Text="Arraste atalhos de jogos para cá"
+                            <TextBlock Text="Arraste atalhos para cá"
                                        FontSize="11.5" FontWeight="SemiBold" Foreground="#E2E8F0"
                                        HorizontalAlignment="Center" />
-                            <TextBlock Text="Ficam reduzidos, transparentes e organizados. Passe o mouse ou clique com o botão direito para renomear."
+                            <TextBlock Text="Jogos, programas ou pastas (.lnk, .url, .exe). Ficam reduzidos, transparentes e sempre renomeáveis."
                                        FontSize="10" Foreground="#94A3B8" TextWrapping="Wrap"
                                        TextAlignment="Center" Margin="0,4,0,0" />
                         </StackPanel>
@@ -97,7 +97,7 @@
                     <primitives:Thumb.Template>
                         <ControlTemplate TargetType="primitives:Thumb">
                             <Grid Background="Transparent">
-                                <TextBlock Text="◢" FontSize="11" Foreground="#668CFF1A"
+                                <TextBlock x:Name="ResizeGlyph" Text="◢" FontSize="11" Foreground="#668CFF1A"
                                            HorizontalAlignment="Right" VerticalAlignment="Bottom" />
                             </Grid>
                         </ControlTemplate>

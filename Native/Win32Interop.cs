@@ -21,8 +21,26 @@ public static class Win32Interop
     public static readonly IntPtr HWND_BOTTOM = new(1);
     public const uint SWP_NOSIZE = 0x0001;
     public const uint SWP_NOMOVE = 0x0002;
+    public const uint SWP_NOZORDER = 0x0004;
     public const uint SWP_NOACTIVATE = 0x0010;
     public const uint SWP_SHOWWINDOW = 0x0040;
+
+    public const int WM_ACTIVATE = 0x0006;
+    public const int WM_MOUSEACTIVATE = 0x0021;
+    public const int MA_NOACTIVATE = 3;
+    public const int WM_WINDOWPOSCHANGING = 0x0046;
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct WINDOWPOS
+    {
+        public IntPtr hwnd;
+        public IntPtr hwndInsertAfter;
+        public int x;
+        public int y;
+        public int cx;
+        public int cy;
+        public uint flags;
+    }
 
     public const int WM_HOTKEY = 0x0312;
     public const uint MOD_ALT = 0x0001;
@@ -348,7 +366,67 @@ public static class Win32Interop
 
     public static void SendToDesktopBottom(IntPtr hwnd)
     {
+        if (hwnd == IntPtr.Zero) return;
         SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE);
+    }
+
+    private static readonly HashSet<IntPtr> _pinnedDesktopHwnds = new();
+
+    /// <summary>
+    /// Permanently keeps a WPF desktop widget strictly at HWND_BOTTOM (behind all normal app windows,
+    /// visible only on the desktop) by intercepting WM_WINDOWPOSCHANGING and WM_MOUSEACTIVATE.
+    /// </summary>
+    public static void AttachDesktopBottomPin(System.Windows.Window window)
+    {
+        var hwnd = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+        if (hwnd == IntPtr.Zero) return;
+
+        SendToDesktopBottom(hwnd);
+
+        if (!_pinnedDesktopHwnds.Add(hwnd)) return;
+
+        var source = System.Windows.Interop.HwndSource.FromHwnd(hwnd);
+        if (source == null)
+        {
+            _pinnedDesktopHwnds.Remove(hwnd);
+            return;
+        }
+
+        IntPtr Hook(IntPtr h, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (msg == WM_WINDOWPOSCHANGING && lParam != IntPtr.Zero)
+            {
+                var wp = Marshal.PtrToStructure<WINDOWPOS>(lParam);
+                if ((wp.flags & SWP_NOZORDER) == 0)
+                {
+                    wp.hwndInsertAfter = HWND_BOTTOM;
+                    wp.flags |= SWP_NOACTIVATE;
+                    Marshal.StructureToPtr(wp, lParam, false);
+                }
+            }
+            else if (msg == WM_MOUSEACTIVATE)
+            {
+                handled = true;
+                return new IntPtr(MA_NOACTIVATE);
+            }
+            else if (msg == WM_ACTIVATE && wParam != IntPtr.Zero)
+            {
+                SendToDesktopBottom(h);
+            }
+
+            return IntPtr.Zero;
+        }
+
+        source.AddHook(Hook);
+        window.IsVisibleChanged += (_, e) =>
+        {
+            if (e.NewValue is true) SendToDesktopBottom(hwnd);
+        };
+        window.Closed += (_, _) =>
+        {
+            source.RemoveHook(Hook);
+            _pinnedDesktopHwnds.Remove(hwnd);
+        };
     }
 
     public static bool IsForegroundFullscreen()
