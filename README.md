@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-1.8.0-8CFF1A?style=for-the-badge&labelColor=0B1016" alt="Versão 1.8.0">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-1.9.0-8CFF1A?style=for-the-badge&labelColor=0B1016" alt="Versão 1.9.0">
   <img src="https://img.shields.io/badge/Windows-11-2B2B2B?style=for-the-badge&logo=windows" alt="Windows 11">
   <img src="https://img.shields.io/badge/idioma-pt--BR-00F0FF?style=for-the-badge&labelColor=0B1016" alt="Português do Brasil">
   <img src="https://img.shields.io/badge/Lume-Ecosystem-9B5CFF?style=for-the-badge&labelColor=0B1016" alt="Lume Ecosystem">
@@ -62,14 +62,14 @@ Ele reúne em um único aplicativo nativo em **.NET 10 + WPF + WebView2** tudo o
 | Módulo | O que faz |
 |---|---|
 | **Painel Geral (`Início`)** | Dashboard Bento com wallpaper ativo, gauges circulares de CPU/GPU, clima, Tema/Explorer rápido, Pastas no Desktop, barra RGB e Ações Rápidas |
-| **Papéis de Parede & `.MP4`** | Usa sua própria pasta local de imagens e vídeos animados atrás dos ícones (`WorkerW`) + buscador sob demanda 4K e `.MP4` |
+| **Papéis de Parede & `.MP4`** | Usa sua própria pasta local de imagens e vídeos animados atrás dos ícones (`WorkerW`) + buscador sob demanda **MotionBGs (4K .MP4)**, **Wallhaven (4K)** e **Mixkit (.MP4)** |
 | **Aparência do Windows** | **Tema Claro / Escuro / Misto** do Windows 11 em 1 clique, **Explorador de Arquivos Transparente (0% a 100%)** com Vidro Acrílico DWM e **Barra de Tarefas 100% Transparente** |
 | **Monitoramento & Clima** | CPU, GPU (temperatura, uso, clock, VRAM, Watts), RAM, Discos/NVMe, rotação de Fans (RPM/%) e clima para até 3 cidades |
 | **Estúdio RGB** | 14 efeitos modernos em 25 FPS, controle por zona, botão **1-clique para iniciar OpenRGB SDK Server** e Gigabyte ITE USB HID |
 | **Dock & Navegação** | Dock flutuante estilo Mac com lupa em 60 FPS, 4 modos de integração e ícones fixados reais + Barra Superior, Menu Iniciar Tela Cheia (`Alt+S`), Central (`Alt+A`), Spotlight (`Alt+Espaço`) e Cantos Ativos |
 | **Pastas & Widgets no Desktop** | Múltiplas **Pastas/Divisões translúcidas** (*Jogos, Trabalho, Utilitários...*), Relógio Desktop (Mond/Anurati), HUD e Clima — estritamente no Desktop e com **prévia visual ao vivo** |
 | **Modo Jogo Automático** | Detecta jogos e hiberna (ou encerra) automaticamente vídeos, sensores, RGB, transparência do Explorer e overlays para entregar 100% de FPS |
-| **Atualização na Tela** | Verifica novas releases no GitHub automaticamente, avisa na tela e atualiza com conferência SHA-256 preservando suas configs |
+| **Atualização na Tela** | Verifica novas releases no GitHub automaticamente, exibe **notificação flutuante** no desktop e permite **clicar, baixar e instalar direto no app** (Full ou Portable) com SHA-256 preservando suas configs |
 
 Tudo vale **ao vivo**, sem reiniciar o PC, e pode ser desfeito com **um clique**.
 
@@ -101,7 +101,7 @@ Escolha entre a **Instalação Full** (recomendada) ou a **Versão Portable** �
 
 - **Zero papéis de parede embutidos:** aponte qualquer pasta do seu computador com imagens (`.jpg`, `.png`, `.webp`, `.bmp`) e vídeos animados (`.mp4`, `.webm`, `.mkv`, `.mov`).
 - **Motor nativo `WorkerW`:** reproduz vídeos `.MP4` diretamente atrás dos ícones da área de trabalho com aceleração de GPU, enquadramento (`Cover`, `Contain`, `Fill`), velocidade, volume/mudo, brilho, saturação, desfoque e pausa automática em tela cheia.
-- **Busca online sob demanda:** pesquise papéis de parede estáticos 4K (Wallhaven) e vídeos em movimento `.MP4` (Mixkit) com prévia ao passar o mouse e download/aplicação em 1 clique.
+- **Busca online sob demanda (MotionBGs 4K .MP4, Wallhaven 4K & Mixkit .MP4):** pesquise papéis de parede animados em 4K/1080p direto no **`motionbgs.com`** e no **Mixkit**, ou estáticos 4K no **Wallhaven**, com prévia animada ao passar o mouse e download/aplicação em 1 clique.
 - **Sincronia com Tela de Bloqueio e Slideshow** configuráveis, além de botão **Restaurar Original** em 1 clique.
 
 ### Monitoramento de hardware & clima (até 3 locais)
@@ -154,8 +154,8 @@ Escolha entre a **Instalação Full** (recomendada) ou a **Versão Portable** �
 ![Segurança, Banner de Atualização Automática na Tela e Changelog](docs/painel-atualizacoes.png)
 
 - **Atalhos rápidos** na barra lateral (`🐙 Página no GitHub` e `↻ Verificar Atualizações`), no menu da bandeja do sistema e no Spotlight.
-- **Verificação automática e transparente:** ao abrir o app (e periodicamente a cada 6 horas), consulta as releases oficiais deste repositório no GitHub e exibe um **banner interativo no topo da tela** (e notificação na bandeja caso esteja minimizado) sempre que houver uma versão nova.
-- **Zero instalação oculta:** nada é baixado ou executado sem o seu clique em **Atualizar Agora**. O download exibe progresso ao vivo, verifica o hash **SHA-256** e abre o assistente preservando 100% das suas configurações.
+- **Notificação flutuante no desktop + banner no app:** ao abrir o app (e periodicamente a cada 4 horas), consulta as releases oficiais deste repositório no GitHub e exibe uma **notificação flutuante interativa** no canto inferior direito do Windows (além do banner no topo do app, botão rápido no Painel Geral e aviso na bandeja) sempre que houver uma versão nova.
+- **Baixar e instalar direto do Visual Lume (Full e Portable):** clique em **⬇ Baixar e Instalar Agora** para acompanhar o progresso em tempo real (`%` e `MB`), conferir a integridade **SHA-256** e atualizar automaticamente preservando 100% das suas configurações (tanto no **Instalador Full** quanto na **Versão Portable**, preservando `.\Data\`), com reinício automático do app.
 
 ---
 

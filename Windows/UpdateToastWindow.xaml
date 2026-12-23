@@ -1,0 +1,186 @@
+<Window x:Class="VisuaLumeStation.Windows.UpdateToastWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Atualização Disponível — Visual Lume"
+        Width="408" SizeToContent="Height"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        ResizeMode="NoResize">
+
+    <Border Margin="10"
+            CornerRadius="16"
+            Padding="16"
+            BorderThickness="1.4"
+            BorderBrush="#888CFF1A">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#F40B131E" Offset="0" />
+                <GradientStop Color="#F60F1D2C" Offset="1" />
+            </LinearGradientBrush>
+        </Border.Background>
+        <Border.Effect>
+            <DropShadowEffect Color="#000000" BlurRadius="26" ShadowDepth="6" Opacity="0.72" />
+        </Border.Effect>
+
+        <StackPanel>
+            <!-- Header -->
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0"
+                        CornerRadius="999"
+                        Padding="8,3"
+                        Background="#248CFF1A"
+                        BorderBrush="#668CFF1A"
+                        BorderThickness="1"
+                        VerticalAlignment="Center">
+                    <TextBlock Text="✨ ATUALIZAÇÃO DISPONÍVEL"
+                               Foreground="#8CFF1A"
+                               FontSize="10.5"
+                               FontWeight="Bold" />
+                </Border>
+
+                <Border Grid.Column="1"
+                        Margin="8,0,0,0"
+                        CornerRadius="999"
+                        Padding="8,3"
+                        Background="#1E00E5FF"
+                        BorderBrush="#4400E5FF"
+                        BorderThickness="1"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center">
+                    <TextBlock x:Name="ModeBadgeText"
+                               Text="Instalador Full"
+                               Foreground="#00E5FF"
+                               FontSize="10.5"
+                               FontWeight="SemiBold" />
+                </Border>
+
+                <Button Grid.Column="2"
+                        x:Name="CloseBtn"
+                        Content="✕"
+                        Width="24" Height="24"
+                        Cursor="Hand"
+                        Click="CloseBtn_Click"
+                        Foreground="#94A3B8"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        FontSize="12"
+                        FontWeight="Bold" />
+            </Grid>
+
+            <!-- Title & Subtitle -->
+            <TextBlock x:Name="TitleText"
+                       Text="Visual Lume v1.9.0 disponível!"
+                       Foreground="#F8FAFC"
+                       FontSize="15.5"
+                       FontWeight="Bold"
+                       TextWrapping="Wrap" />
+
+            <TextBlock x:Name="SubtitleText"
+                       Margin="0,4,0,0"
+                       Text="Clique abaixo para baixar, validar SHA-256 e instalar direto do app — todas as suas configurações ficam preservadas."
+                       Foreground="#9FB3C8"
+                       FontSize="12"
+                       TextWrapping="Wrap" />
+
+            <!-- Live Download Progress -->
+            <StackPanel x:Name="ProgressPanel" Visibility="Collapsed" Margin="0,12,0,0">
+                <Grid Margin="0,0,0,5">
+                    <TextBlock x:Name="ProgressStatusText"
+                               Text="Conectando ao GitHub..."
+                               Foreground="#E2E8F0"
+                               FontSize="11.5"
+                               FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis" />
+                </Grid>
+                <Border Height="7" CornerRadius="4" Background="#22FFFFFF" ClipToBounds="True">
+                    <ProgressBar x:Name="DownloadBar"
+                                 Minimum="0" Maximum="100" Value="0"
+                                 Height="7"
+                                 BorderThickness="0"
+                                 Background="Transparent"
+                                 Foreground="#8CFF1A" />
+                </Border>
+            </StackPanel>
+
+            <!-- Actions -->
+            <Grid Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="InstallNowBtn"
+                        Grid.Column="0"
+                        Click="InstallNowBtn_Click"
+                        Cursor="Hand"
+                        Height="34"
+                        Margin="0,0,8,0"
+                        FontSize="12.5"
+                        FontWeight="Bold"
+                        Foreground="#061014"
+                        BorderThickness="0">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd" CornerRadius="10" Padding="12,0">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#00E5FF" Offset="0" />
+                                        <GradientStop Color="#8CFF1A" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Opacity" Value="0.92" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Bd" Property="Opacity" Value="0.55" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                    <TextBlock x:Name="InstallBtnLabel" Text="⬇ Baixar e Instalar Agora" />
+                </Button>
+
+                <Button x:Name="NotesBtn"
+                        Grid.Column="1"
+                        Click="NotesBtn_Click"
+                        Cursor="Hand"
+                        Height="34"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Foreground="#E2E8F0">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd"
+                                    CornerRadius="10"
+                                    Padding="12,0"
+                                    Background="#14FFFFFF"
+                                    BorderBrush="#3394B3D6"
+                                    BorderThickness="1">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#24FFFFFF" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                    <TextBlock Text="📋 Novidades" />
+                </Button>
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>

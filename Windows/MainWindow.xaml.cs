@@ -137,6 +137,23 @@ public partial class MainWindow : Window
         SendToUi("updateResult", result);
     }
 
+    public void NotifyUpdateProgress(UpdateProgressInfo progress)
+    {
+        SendToUi("updateProgress", new
+        {
+            percent = progress.Percent,
+            downloadedBytes = progress.DownloadedBytes,
+            totalBytes = progress.TotalBytes,
+            stageText = progress.StageText
+        });
+    }
+
+    public void NotifyUpdateDownloadDone(bool ok, string message, string sha256)
+    {
+        SendToUi("updateDownloadDone", new { ok, message, sha256 });
+        SendToUi("toast", new { message, ok });
+    }
+
     public void NotifyTaskbarStatus(TaskbarGlassStatus status)
     {
         SendToUi("taskbarStatus", status);
@@ -784,12 +801,7 @@ public partial class MainWindow : Window
                 case "updates:download":
                     string dUrl = data.TryGetProperty("downloadUrl", out var duEl) ? duEl.GetString() ?? "" : "";
                     string aName = data.TryGetProperty("assetName", out var anEl) ? anEl.GetString() ?? "" : "";
-                    var dlRes = await _updateService.DownloadAndRunInstallerAsync(dUrl, aName, pct =>
-                    {
-                        SendToUi("updateProgress", new { percent = pct });
-                    });
-                    SendToUi("updateDownloadDone", new { ok = dlRes.Ok, message = dlRes.Message, sha256 = dlRes.Sha256 });
-                    SendToUi("toast", new { message = dlRes.Message, ok = dlRes.Ok });
+                    _ = _updateService.DownloadAndRunInstallerAsync(dUrl, aName);
                     break;
 
                 // Windows System Theme (Light / Dark / Mixed)

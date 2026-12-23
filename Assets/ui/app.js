@@ -131,16 +131,22 @@
         renderUpdateResult(msg.payload);
       } else if (msg.type === "updateProgress") {
         const pct = msg.payload.percent || 0;
+        const stage = msg.payload.stageText || `Baixando atualização oficial do GitHub: ${pct}%...`;
         $("updateProgressWrap").classList.remove("hidden");
         $("updateProgressBar").style.width = `${pct}%`;
+        $("updateStatusBox").textContent = stage;
         $("updateBannerProgressWrap").classList.remove("hidden");
         $("updateBannerProgressBar").style.width = `${pct}%`;
         $("updateBannerStatus").classList.remove("hidden");
-        $("updateBannerStatus").textContent = `Baixando atualização oficial do GitHub: ${pct}%...`;
+        $("updateBannerStatus").textContent = stage;
+        $("btnBannerUpdateNow").disabled = true;
+        $("btnDownloadUpdate").disabled = true;
       } else if (msg.type === "updateDownloadDone") {
         $("updateStatusBox").textContent = msg.payload.message;
         $("updateBannerStatus").classList.remove("hidden");
         $("updateBannerStatus").textContent = msg.payload.message;
+        $("btnBannerUpdateNow").disabled = !!msg.payload.ok;
+        $("btnDownloadUpdate").disabled = !!msg.payload.ok;
       } else if (msg.type === "rgbFrame") {
         renderRgbFrame(msg.payload);
       } else if (msg.type === "gameMode") {
@@ -513,7 +519,14 @@
 
   function triggerOnlineSearch() {
     const q = $("inpOnlineSearch").value.trim() || "cyberpunk";
-    $("onlineStatusText").textContent = `Buscando wallpapers "${q}" (${state.onlineMode === "video" ? "Vídeos .MP4" : state.onlineMode === "image" ? "Estáticos 4K" : "Estáticos 4K + .MP4"})...`;
+    const modeLabel = state.onlineMode === "motionbgs"
+      ? "MotionBGs 4K/HD .MP4"
+      : state.onlineMode === "video"
+        ? "Vídeos .MP4 (MotionBGs + Mixkit)"
+        : state.onlineMode === "image"
+          ? "Estáticos 4K (Wallhaven)"
+          : "MotionBGs .MP4 + Wallhaven 4K + Mixkit";
+    $("onlineStatusText").textContent = `Buscando wallpapers "${q}" (${modeLabel})...`;
     $("onlineGrid").replaceChildren();
     post("wallpaper:searchOnline", { query: q, mode: state.onlineMode });
   }
@@ -1966,7 +1979,7 @@
     post("updates:saveConfig", {
       releasesRepo: $("inpUpdateRepo").value.trim() || "Pegazuswarri0R/visual-lume",
       autoNotify: $("chkUpdateAutoNotify").checked,
-      lastSeenVersion: "1.8.0"
+      lastSeenVersion: "1.9.0"
     });
   }
   function triggerUpdateCheck() {
@@ -1981,13 +1994,18 @@
       post("updates:openReleasePage", { url: info?.releaseUrl || "" });
       return;
     }
-    $("updateStatusBox").textContent = "Baixando instalador oficial e verificando SHA-256...";
+    const label = info.isPortableMode
+      ? "Baixando pacote Portable oficial e verificando SHA-256..."
+      : "Baixando instalador oficial e verificando SHA-256...";
+    $("btnBannerUpdateNow").disabled = true;
+    $("btnDownloadUpdate").disabled = true;
+    $("updateStatusBox").textContent = label;
     $("updateProgressWrap").classList.remove("hidden");
-    $("updateProgressBar").style.width = "4%";
+    $("updateProgressBar").style.width = "3%";
     $("updateBannerProgressWrap").classList.remove("hidden");
-    $("updateBannerProgressBar").style.width = "4%";
+    $("updateBannerProgressBar").style.width = "3%";
     $("updateBannerStatus").classList.remove("hidden");
-    $("updateBannerStatus").textContent = "Baixando instalador oficial do GitHub e verificando SHA-256...";
+    $("updateBannerStatus").textContent = label;
     post("updates:download", { downloadUrl: info.downloadUrl, assetName: info.assetName });
   }
 
@@ -2014,20 +2032,33 @@
   $("btnBannerDismiss").addEventListener("click", () => $("updateBanner").classList.add("hidden"));
   $("btnBannerUpdateNow").addEventListener("click", triggerUpdateDownload);
   $("btnDownloadUpdate").addEventListener("click", triggerUpdateDownload);
+  if ($("homeUpdatePill")) {
+    $("homeUpdatePill").addEventListener("click", () => {
+      $("updateBanner").classList.remove("hidden");
+      switchTab("security");
+    });
+  }
 
   function renderUpdateResult(res) {
     if (!res) return;
     state.latestUpdateInfo = res;
     $("updateStatusBox").textContent = res.statusMessage || "Verificação concluída.";
 
+    const homePill = $("homeUpdatePill");
     if (res.updateAvailable) {
+      const modeTag = res.isPortableMode ? "Portable" : "Instalador Full";
+      const sizePart = res.assetSizeFormatted ? ` • ${res.assetSizeFormatted}` : "";
       $("sideUpdateDot").classList.remove("hidden");
       $("btnSideUpdates").classList.add("has-update");
       $("updateBanner").classList.remove("hidden");
-      $("updateBannerTitle").textContent = `Visual Lume v${res.latestVersion} disponível!`;
+      $("updateBannerTitle").textContent = `Visual Lume v${res.latestVersion} disponível! (${modeTag}${sizePart})`;
       $("updateBannerSubtitle").textContent = res.releaseName
-        ? `${res.releaseName} — Suas configurações ficam 100% preservadas.`
-        : "Nova versão encontrada no GitHub. Suas configurações ficam 100% preservadas.";
+        ? `${res.releaseName} — Clique em Baixar e Instalar Agora para atualizar preservando suas configurações.`
+        : "Nova versão encontrada no GitHub. Clique para baixar e instalar preservando suas configurações.";
+      if (homePill) {
+        homePill.textContent = `✨ Atualizar para v${res.latestVersion}`;
+        homePill.classList.remove("hidden");
+      }
 
       $("updateReleaseBox").classList.remove("hidden");
       $("updateReleaseTitle").textContent = `${res.releaseName || "v" + res.latestVersion} — Novidades`;
@@ -2041,6 +2072,7 @@
       $("btnSideUpdates").classList.remove("has-update");
       $("updateBanner").classList.add("hidden");
       $("updateReleaseBox").classList.add("hidden");
+      if (homePill) homePill.classList.add("hidden");
 
       if (!res.isAutomatic) {
         showToast(res.statusMessage || "Visual Lume está atualizado!");

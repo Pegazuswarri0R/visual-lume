@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http://127.0.0.1:* https://th.wallhaven.cc https://assets.mixkit.co data:; media-src 'self' http://127.0.0.1:* https://assets.mixkit.co; connect-src 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' http://127.0.0.1:* https://th.wallhaven.cc https://assets.mixkit.co https://motionbgs.com data:; media-src 'self' http://127.0.0.1:* https://assets.mixkit.co https://motionbgs.com; connect-src 'none'; frame-src 'none';" />
   <title>Visual Lume — Lume Ecosystem</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -15,7 +15,7 @@
         <img src="logo.svg" class="brand-logo" alt="Logo Visual Lume" />
         <div>
           <div class="brand-title">Visual Lume</div>
-          <div class="brand-sub">Lume Ecosystem • v1.8.0</div>
+          <div class="brand-sub">Lume Ecosystem • v1.9.0</div>
         </div>
       </div>
 
@@ -105,7 +105,7 @@
           <span id="updateBannerSubtitle" class="muted">Suas configurações, pastas e perfis ficam 100% preservados.</span>
         </div>
         <div class="update-banner-actions">
-          <button id="btnBannerUpdateNow" class="btn btn-sm btn-primary">⬇ Atualizar Agora</button>
+          <button id="btnBannerUpdateNow" class="btn btn-sm btn-primary">⬇ Baixar e Instalar Agora</button>
           <button id="btnBannerNotes" class="btn btn-sm btn-ghost">📋 Novidades</button>
           <button id="btnBannerGitHub" class="btn btn-sm btn-ghost">🐙 GitHub</button>
           <button id="btnBannerDismiss" class="btn btn-sm btn-ghost" title="Fechar aviso">✕</button>
@@ -123,6 +123,7 @@
             <p>Personalização avançada do Windows 11, monitoramento de hardware, RGB e pastas no desktop.</p>
           </div>
           <div class="home-header-pills">
+            <button id="homeUpdatePill" class="btn btn-sm btn-primary home-update-pill hidden" title="Nova atualização disponível — clique para baixar e instalar">✨ Nova Atualização</button>
             <div class="theme-pill-group">
               <span>Tema:</span>
               <button class="theme-pill-btn" data-home-theme="dark">Escuro</button>
@@ -286,40 +287,41 @@
 
         <div class="wp-source-tabs">
           <button id="btnWpViewLocal" class="wp-src-tab active">📁 Minha Pasta Local</button>
-          <button id="btnWpViewOnline" class="wp-src-tab">🌐 Motor de Busca Online (4K Estático &amp; .MP4 Animado)</button>
+          <button id="btnWpViewOnline" class="wp-src-tab">🌐 Motor de Busca Online (MotionBGs 4K .MP4, Wallhaven &amp; Mixkit)</button>
         </div>
 
         <div id="wpOnlinePanel" class="card online-search-panel hidden">
           <div class="card-title-row">
             <div>
-              <strong>🌐 Buscar Wallpapers Online — Estáticos 4K (Wallhaven) &amp; Com Movimento .MP4 (Mixkit)</strong>
+              <strong>🌐 Buscar Wallpapers Online — MotionBGs (4K .MP4), Wallhaven (4K) &amp; Mixkit (.MP4)</strong>
               <span id="onlineCountBadge" class="badge badge-cyan">Sob demanda</span>
             </div>
             <div class="segmented" id="onlineModeGroup">
               <button class="seg-btn active" data-mode="all">Todos</button>
-              <button class="seg-btn" data-mode="video">Com Movimento (.MP4)</button>
+              <button class="seg-btn" data-mode="motionbgs">MotionBGs (.MP4)</button>
+              <button class="seg-btn" data-mode="video">Vídeos (.MP4)</button>
               <button class="seg-btn" data-mode="image">Estáticos (4K)</button>
             </div>
           </div>
           <div class="online-search-row">
-            <input type="text" id="inpOnlineSearch" class="input-sm" placeholder="Busque por tema (ex: cyberpunk, neon, espaço, chuva, natureza, anime, oceano)..." />
+            <input type="text" id="inpOnlineSearch" class="input-sm" placeholder="Busque em MotionBGs, Wallhaven e Mixkit (ex: cyberpunk, anime, carros, kratos, espaço, chuva)..." />
             <button id="btnOnlineSearch" class="btn btn-primary">⌕ Buscar Wallpapers</button>
           </div>
           <div class="tag-chips" id="onlineQuickTags">
             <button class="tag-chip" data-q="cyberpunk">Cyberpunk</button>
+            <button class="tag-chip" data-q="anime">Anime</button>
             <button class="tag-chip" data-q="neon">Neon</button>
+            <button class="tag-chip" data-q="cars">Carros</button>
             <button class="tag-chip" data-q="space">Espaço</button>
             <button class="tag-chip" data-q="rain">Chuva</button>
             <button class="tag-chip" data-q="nature">Natureza</button>
             <button class="tag-chip" data-q="ocean">Oceano</button>
             <button class="tag-chip" data-q="city">Cidade</button>
-            <button class="tag-chip" data-q="abstract">Abstrato</button>
-            <button class="tag-chip" data-q="forest">Floresta</button>
-            <button class="tag-chip" data-q="fire">Fogo</button>
+            <button class="tag-chip" data-q="fantasy">Fantasia</button>
             <button class="tag-chip" data-q="gaming">Gaming</button>
             <button class="tag-chip" data-q="dark">Dark</button>
           </div>
-          <div id="onlineStatusText" class="muted">Digite um tema ou clique numa tag acima para buscar papéis de parede estáticos 4K ou vídeos animados .mp4.</div>
+          <div id="onlineStatusText" class="muted">Digite um tema ou clique numa tag acima para buscar papéis de parede animados 4K (.mp4 no MotionBGs &amp; Mixkit) ou estáticos 4K (Wallhaven).</div>
           <div id="onlineGrid" class="wp-grid"></div>
         </div>
 
@@ -1429,7 +1431,28 @@
         <div class="card changelog-card">
           <div class="card-title-row">
             <strong>📋 Histórico de Versões &amp; Mudanças (Changelog)</strong>
-            <span class="badge badge-lume">Versão Atual: v1.8.0</span>
+            <span class="badge badge-lume">Versão Atual: v1.9.0</span>
+          </div>
+
+          <div class="version-entry">
+            <div class="version-front">
+              <span class="badge badge-lume">v1.9.0</span>
+              <strong>MotionBGs.com (4K .MP4) nas Pesquisas de Wallpaper, Notificação Flutuante de Update &amp; Instalação 1-Clique Direto do App</strong>
+              <span class="muted">23/12/2026</span>
+            </div>
+            <details class="spoiler-box" open>
+              <summary class="spoiler-summary">
+                <span class="spoiler-tag">[SPOILER]</span>
+                <span>Clique para expandir e ler todas as mudanças da versão v1.9.0</span>
+              </summary>
+              <div class="spoiler-body">
+                <ul>
+                  <li><b>[MOTIONBGS.COM INTEGRADO (4K &amp; 1080p .MP4)]:</b> O site <code>motionbgs.com</code> foi adicionado ao Motor de Busca Online de Wallpapers com aba dedicada <b>MotionBGs (.MP4)</b>, busca combinada em <i>Todos</i> e <i>Vídeos (.MP4)</i>, prévia animada ao passar o mouse e download/aplicação direta em <b>4K MP4</b> (com fallback automático em 1080p).</li>
+                  <li><b>[NOTIFICAÇÃO FLUTUANTE DE ATUALIZAÇÃO]:</b> Sempre que uma nova versão é publicada no GitHub, o Visual Lume exibe uma <b>notificação flutuante Obsidian Glass</b> no canto inferior direito do desktop (além do banner no topo do app, botão pulsante no <i>Painel Geral</i> e aviso na bandeja).</li>
+                  <li><b>[BAIXAR E INSTALAR DIRETO DO APP (FULL &amp; PORTABLE)]:</b> Clique em <b>⬇ Baixar e Instalar Agora</b> na notificação ou no painel para acompanhar o download em tempo real (<code>%</code> e <code>MB</code>), validar o hash <b>SHA-256</b> e instalar automaticamente preservando 100% das suas configurações (suporta tanto <b>Instalador Full</b> quanto atualização automática da <b>Versão Portable</b> preservando <code>.\Data\</code>) com reinício automático.</li>
+                </ul>
+              </div>
+            </details>
           </div>
 
           <div class="version-entry">
@@ -1438,7 +1461,7 @@
               <strong>Novo Visual Bento Obsidian, 9 Seções Organizadas, Tema Claro/Escuro do Windows, Explorer Transparente (0–100%) &amp; OpenRGB 1-Clique</strong>
               <span class="muted">22/12/2026</span>
             </div>
-            <details class="spoiler-box" open>
+            <details class="spoiler-box">
               <summary class="spoiler-summary">
                 <span class="spoiler-tag">[SPOILER]</span>
                 <span>Clique para expandir e ler todas as mudanças da versão v1.8.0</span>
@@ -1662,7 +1685,7 @@
           <div class="card-title-row">
             <div>
               <strong>🔄 Atualização Automática &amp; Segura Dentro do App</strong>
-              <span class="badge badge-lume">Atual: v1.8.0</span>
+              <span class="badge badge-lume">Atual: v1.9.0</span>
             </div>
             <div class="header-actions">
               <button id="btnOpenGitHubCard" class="btn btn-sm btn-ghost">🐙 Página no GitHub</button>
@@ -1686,7 +1709,7 @@
               <strong id="updateReleaseTitle">Nova versão</strong>
               <div class="header-actions">
                 <button id="btnOpenReleasePage" class="btn btn-sm btn-ghost">↗ Ver no GitHub</button>
-                <button id="btnDownloadUpdate" class="btn btn-sm btn-primary">⬇ Baixar e Atualizar (Preservar Configs)</button>
+                <button id="btnDownloadUpdate" class="btn btn-sm btn-primary">⬇ Baixar e Instalar Agora (Preservar Configs)</button>
               </div>
             </div>
             <div class="progress-bar hidden" id="updateProgressWrap"><div id="updateProgressBar" class="progress-fill lume"></div></div>

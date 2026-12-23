@@ -96,7 +96,7 @@ public sealed class UpdateConfig
 {
     public bool AutoNotify { get; set; } = true; // Checks GitHub releases automatically & notifies on screen; never installs silently.
     public string ReleasesRepo { get; set; } = "Pegazuswarri0R/visual-lume";
-    public string LastSeenVersion { get; set; } = "1.8.0";
+    public string LastSeenVersion { get; set; } = "1.9.0";
 }
 
 public sealed class GameShortcutItem

@@ -38,8 +38,10 @@ public partial class App : System.Windows.Application
     private SpotlightWindow? _spotlightWindow;
     private ControlCenterWindow? _controlCenterWindow;
     private StartMenuWindow? _startMenuWindow;
+    private UpdateToastWindow? _updateToastWindow;
     private System.Windows.Forms.NotifyIcon? _trayIcon;
     private bool _hibernated;
+    private string? _lastNotifiedUpdateVersion;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -170,6 +172,9 @@ public partial class App : System.Windows.Application
 
         _gameDetector.GameStateChanged += OnGameStateChanged;
         _updateService.UpdateChecked += OnUpdateChecked;
+        _updateService.DownloadProgressChanged += OnUpdateDownloadProgress;
+        _updateService.DownloadFinished += OnUpdateDownloadFinished;
+        _updateService.ReadyToExitForUpdate += OnReadyToExitForUpdate;
 
         SetupTrayIcon();
         SyncShellWindows();
@@ -189,14 +194,66 @@ public partial class App : System.Windows.Application
         Dispatcher.BeginInvoke(() =>
         {
             _mainWindow?.NotifyUpdateChecked(result);
-            if (result.UpdateAvailable && _trayIcon != null && (_mainWindow == null || !_mainWindow.IsVisible))
+            if (!result.UpdateAvailable) return;
+
+            bool shouldPopup = !result.IsAutomatic ||
+                               !string.Equals(_lastNotifiedUpdateVersion, result.LatestVersion, StringComparison.OrdinalIgnoreCase);
+
+            if (shouldPopup)
+            {
+                _lastNotifiedUpdateVersion = result.LatestVersion;
+                EnsureUpdateToastWindow();
+                _updateToastWindow?.ShowUpdate(result);
+            }
+
+            if (_trayIcon != null && (_mainWindow == null || !_mainWindow.IsVisible))
             {
                 _trayIcon.ShowBalloonTip(
                     7000,
                     $"Visual Lume v{result.LatestVersion} disponível!",
-                    "Nova atualização encontrada no GitHub. Clique aqui para ver as novidades e atualizar preservando suas configurações.",
+                    "Nova atualização encontrada no GitHub. Clique aqui para baixar e instalar preservando suas configurações.",
                     System.Windows.Forms.ToolTipIcon.Info);
             }
+        });
+    }
+
+    private void EnsureUpdateToastWindow()
+    {
+        if (_updateToastWindow != null) return;
+        _updateToastWindow = new UpdateToastWindow();
+        _updateToastWindow.InstallNowRequested += info =>
+        {
+            _ = _updateService?.DownloadAndRunInstallerAsync(info.DownloadUrl, info.AssetName);
+        };
+        _updateToastWindow.ViewNotesRequested += () => _mainWindow?.FocusTab("security");
+    }
+
+    private void OnUpdateDownloadProgress(UpdateProgressInfo progress)
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            _mainWindow?.NotifyUpdateProgress(progress);
+            if (_updateToastWindow != null && _updateToastWindow.IsVisible)
+                _updateToastWindow.UpdateDownloadProgress(progress);
+        });
+    }
+
+    private void OnUpdateDownloadFinished(bool ok, string message, string sha256)
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            _mainWindow?.NotifyUpdateDownloadDone(ok, message, sha256);
+            if (_updateToastWindow != null && _updateToastWindow.IsVisible)
+                _updateToastWindow.NotifyDownloadFinished(ok, message);
+        });
+    }
+
+    private void OnReadyToExitForUpdate()
+    {
+        Dispatcher.BeginInvoke(async () =>
+        {
+            await Task.Delay(750);
+            ExitCleanly();
         });
     }
 
@@ -635,6 +692,7 @@ public partial class App : System.Windows.Application
         _spotlightWindow?.Close();
         _controlCenterWindow?.Close();
         _startMenuWindow?.Close();
+        _updateToastWindow?.Close();
         _mainWindow?.ForceClose();
 
         _gameDetector?.Dispose();

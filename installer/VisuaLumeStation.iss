@@ -1,5 +1,5 @@
 ; Visual Lume (Lume Ecosystem) - Instalador Inno Setup 6
-#define AppVer "1.8.0"
+#define AppVer "1.9.0"
 
 [Setup]
 AppId={{9E7A2C1D-4F18-4D92-B810-VISUALUMESTATION}
@@ -34,14 +34,14 @@ Name: "gameexit"; Description: "Modo Jogo Agressivo: encerrar completamente o Vi
 Name: "gamedisabled"; Description: "Não pausar automaticamente durante jogos (manter todas as funções sempre ativas)"; GroupDescription: "Desempenho em Jogos (escolha opcional):"; Flags: exclusive unchecked
 
 [Files]
-Source: "..\publish-v1.8.0-full\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\publish-v1.9.0-full\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\Visual Lume"; Filename: "{app}\VisuaLumeStation.exe"; IconFilename: "{app}\Assets\brand\visualume.ico"
 Name: "{autodesktop}\Visual Lume"; Filename: "{app}\VisuaLumeStation.exe"; IconFilename: "{app}\Assets\brand\visualume.ico"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\VisuaLumeStation.exe"; Description: "Iniciar Visual Lume agora"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\VisuaLumeStation.exe"; Description: "Iniciar Visual Lume agora"; Flags: nowait postinstall
 
 [Code]
 procedure CurStepChanged(CurStep: TSetupStep);
