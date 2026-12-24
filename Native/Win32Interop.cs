@@ -382,9 +382,10 @@ public static class Win32Interop
 
     /// <summary>
     /// Permanently keeps a WPF desktop widget strictly at HWND_BOTTOM (behind all normal app windows,
-    /// visible only on the desktop) by intercepting WM_WINDOWPOSCHANGING and WM_MOUSEACTIVATE.
+    /// visible only on the desktop). When allowTextFocus is true (e.g. Desktop Sticky Notes),
+    /// keyboard focus is permitted on click while Z-order still stays strictly pinned at HWND_BOTTOM.
     /// </summary>
-    public static void AttachDesktopBottomPin(System.Windows.Window window)
+    public static void AttachDesktopBottomPin(System.Windows.Window window, bool allowTextFocus = false)
     {
         var hwnd = new System.Windows.Interop.WindowInteropHelper(window).Handle;
         if (hwnd == IntPtr.Zero) return;
@@ -408,11 +409,12 @@ public static class Win32Interop
                 if ((wp.flags & SWP_NOZORDER) == 0)
                 {
                     wp.hwndInsertAfter = HWND_BOTTOM;
-                    wp.flags |= SWP_NOACTIVATE;
+                    if (!allowTextFocus)
+                        wp.flags |= SWP_NOACTIVATE;
                     Marshal.StructureToPtr(wp, lParam, false);
                 }
             }
-            else if (msg == WM_MOUSEACTIVATE)
+            else if (msg == WM_MOUSEACTIVATE && !allowTextFocus)
             {
                 handled = true;
                 return new IntPtr(MA_NOACTIVATE);

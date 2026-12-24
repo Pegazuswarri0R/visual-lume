@@ -23,6 +23,7 @@ public partial class App : System.Windows.Application
     private GameDetectorService? _gameDetector;
     private NativeTaskbarGlassService? _nativeTaskbarGlass;
     private ExplorerTransparencyService? _explorerTransparency;
+    private NotesCloudSyncService? _notesCloudSync;
     private SystemControlService? _systemControl;
     private HotCornersService? _hotCorners;
     private UpdateService? _updateService;
@@ -32,6 +33,7 @@ public partial class App : System.Windows.Application
     private DesktopHudWindow? _hudWindow;
     private DesktopWeatherWindow? _weatherWindow;
     private readonly Dictionary<string, DesktopGamesWindow> _shelfWindows = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, DesktopNoteWindow> _noteWindows = new(StringComparer.OrdinalIgnoreCase);
     private DesktopClockWindow? _clockWindow;
     private TopBarWindow? _topBarWindow;
     private DockWindow? _dockWindow;
@@ -126,6 +128,7 @@ public partial class App : System.Windows.Application
         _gameDetector = new GameDetectorService(_configService);
         _nativeTaskbarGlass = new NativeTaskbarGlassService(_configService);
         _explorerTransparency = new ExplorerTransparencyService(_configService);
+        _notesCloudSync = new NotesCloudSyncService(_configService);
         _systemControl = new SystemControlService();
         _hotCorners = new HotCornersService(_configService);
         _updateService = new UpdateService(_configService);
@@ -146,9 +149,20 @@ public partial class App : System.Windows.Application
 
         _mainWindow = new MainWindow(
             _configService, _wallpaperService, _wallpaperSearch, _hardwareMonitor, _rgbEngine,
-            _weatherService, _gameDetector, _updateService, _shellService, _nativeTaskbarGlass, _systemControl);
+            _weatherService, _gameDetector, _updateService, _shellService, _nativeTaskbarGlass, _systemControl, _notesCloudSync);
         _mainWindow.Icon = LoadBrandWindowIcon();
         _nativeTaskbarGlass.StatusChanged += st => _mainWindow?.NotifyTaskbarStatus(st);
+        _notesCloudSync.StatusChanged += st => Dispatcher.BeginInvoke(() =>
+        {
+            _mainWindow?.NotifyNotesSyncStatus(st);
+            foreach (var nw in _noteWindows.Values)
+                nw.UpdateCloudIndicator(st.IsActive, st.ActiveProviderLabel);
+        });
+        _notesCloudSync.NotesUpdatedFromCloud += () => Dispatcher.BeginInvoke(() =>
+        {
+            SyncShellWindows();
+            _mainWindow?.RefreshStateFromExternal();
+        });
         _mainWindow.ShellConfigChanged += SyncShellWindows;
         _mainWindow.ClockConfigChanged += SyncClockWindow;
         _mainWindow.ClockDragModeChanged += unlocked => _clockWindow?.SetDragMode(unlocked);
@@ -297,6 +311,8 @@ public partial class App : System.Windows.Application
         if (_weatherWindow != null) _weatherWindow.Visibility = hibernate ? Visibility.Hidden : Visibility.Visible;
         foreach (var sw in _shelfWindows.Values)
             sw.Visibility = hibernate ? Visibility.Hidden : Visibility.Visible;
+        foreach (var nw in _noteWindows.Values)
+            nw.Visibility = hibernate ? Visibility.Hidden : Visibility.Visible;
         if (_clockWindow != null) _clockWindow.Visibility = hibernate ? Visibility.Hidden : Visibility.Visible;
 
         if (_trayIcon != null)
@@ -571,6 +587,132 @@ public partial class App : System.Windows.Application
             _shelfWindows[staleId].Close();
             _shelfWindows.Remove(staleId);
         }
+
+        // Sync Desktop Sticky Notes windows
+        var activeNoteIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        bool cloudActive = _notesCloudSync?.LatestStatus.IsActive ?? false;
+        string cloudLabel = _notesCloudSync?.LatestStatus.ActiveProviderLabel ?? "Nuvem";
+
+        for (int nIdx = 0; nIdx < cfg.DesktopNotes.Count; nIdx++)
+        {
+            var note = cfg.DesktopNotes[nIdx];
+            if (!note.Enabled) continue;
+
+            string noteId = note.Id;
+            activeNoteIds.Add(noteId);
+
+            if (!_noteWindows.TryGetValue(noteId, out var noteWin))
+            {
+                noteWin = new DesktopNoteWindow();
+                noteWin.ContentChangedDebounced += newText =>
+                {
+                    _configService.Update(c =>
+                    {
+                        var found = c.DesktopNotes.FirstOrDefault(x => x.Id == noteId);
+                        if (found != null)
+                        {
+                            found.Content = newText;
+                            found.UpdatedAtUtc = DateTime.UtcNow;
+                        }
+                    });
+                    _notesCloudSync?.SchedulePush();
+                    _mainWindow?.RefreshStateFromExternal();
+                };
+                noteWin.PositionDragged += (x, y) =>
+                {
+                    _configService.Update(c =>
+                    {
+                        var found = c.DesktopNotes.FirstOrDefault(x => x.Id == noteId);
+                        if (found != null)
+                        {
+                            found.CustomX = Math.Round(x);
+                            found.CustomY = Math.Round(y);
+                        }
+                    });
+                };
+                noteWin.SizeChangedByUser += (w, h) =>
+                {
+                    _configService.Update(c =>
+                    {
+                        var found = c.DesktopNotes.FirstOrDefault(x => x.Id == noteId);
+                        if (found != null)
+                        {
+                            found.Width = Math.Round(w);
+                            found.Height = Math.Round(h);
+                        }
+                    });
+                    _mainWindow?.RefreshStateFromExternal();
+                };
+                noteWin.NoteRenamed += newTitle =>
+                {
+                    _configService.Update(c =>
+                    {
+                        var found = c.DesktopNotes.FirstOrDefault(x => x.Id == noteId);
+                        if (found != null)
+                        {
+                            found.Title = newTitle;
+                            found.UpdatedAtUtc = DateTime.UtcNow;
+                        }
+                    });
+                    SyncShellWindows();
+                    _notesCloudSync?.SchedulePush();
+                    _mainWindow?.RefreshStateFromExternal();
+                };
+                noteWin.ToggleLockRequested += () =>
+                {
+                    _configService.Update(c =>
+                    {
+                        var found = c.DesktopNotes.FirstOrDefault(x => x.Id == noteId);
+                        if (found != null) found.Locked = !found.Locked;
+                    });
+                    SyncShellWindows();
+                    _mainWindow?.RefreshStateFromExternal();
+                };
+                noteWin.NewNoteRequested += () =>
+                {
+                    _configService.Update(c =>
+                    {
+                        int num = c.DesktopNotes.Count + 1;
+                        c.DesktopNotes.Add(new Models.DesktopNoteConfig
+                        {
+                            Id = Guid.NewGuid().ToString("N")[..8],
+                            Enabled = true,
+                            Title = $"ANOTAÇÃO {num}",
+                            Content = string.Empty,
+                            AccentHex = "#FACC15",
+                            UpdatedAtUtc = DateTime.UtcNow
+                        });
+                    });
+                    SyncShellWindows();
+                    _notesCloudSync?.SchedulePush();
+                    _mainWindow?.RefreshStateFromExternal();
+                };
+                noteWin.SyncNowRequested += () => _ = Task.Run(() => _notesCloudSync?.SyncNow(pushLocalFirst: true));
+                noteWin.ConfigureNotesRequested += () => _mainWindow?.FocusTab("widgets");
+                noteWin.HideNoteRequested += () =>
+                {
+                    _configService.Update(c =>
+                    {
+                        var found = c.DesktopNotes.FirstOrDefault(x => x.Id == noteId);
+                        if (found != null) found.Enabled = false;
+                    });
+                    SyncShellWindows();
+                    _mainWindow?.RefreshStateFromExternal();
+                };
+
+                _noteWindows[noteId] = noteWin;
+                noteWin.Show();
+            }
+
+            noteWin.ApplyConfig(note, nIdx, cloudActive, cloudLabel);
+            if (_hibernated) noteWin.Visibility = Visibility.Hidden;
+        }
+
+        foreach (var staleNoteId in _noteWindows.Keys.Where(k => !activeNoteIds.Contains(k)).ToList())
+        {
+            _noteWindows[staleNoteId].Close();
+            _noteWindows.Remove(staleNoteId);
+        }
     }
 
     private void SyncClockWindow()
@@ -688,6 +830,8 @@ public partial class App : System.Windows.Application
         _weatherWindow?.Close();
         foreach (var sw in _shelfWindows.Values.ToList()) sw.Close();
         _shelfWindows.Clear();
+        foreach (var nw in _noteWindows.Values.ToList()) nw.Close();
+        _noteWindows.Clear();
         _clockWindow?.Close();
         _spotlightWindow?.Close();
         _controlCenterWindow?.Close();
@@ -699,6 +843,7 @@ public partial class App : System.Windows.Application
         _hotCorners?.Dispose();
         _nativeTaskbarGlass?.Dispose();
         _explorerTransparency?.Dispose();
+        _notesCloudSync?.Dispose();
         _updateService?.Dispose();
         _weatherService?.Dispose();
         _wallpaperSearch?.Dispose();

@@ -37,6 +37,7 @@ public partial class MainWindow : Window
     private readonly SystemShellService _shellService;
     private readonly NativeTaskbarGlassService _nativeTaskbarGlass;
     private readonly SystemControlService _systemControl;
+    private readonly NotesCloudSyncService _notesCloudSync;
 
     private bool _webViewReady;
     private bool _forceClose;
@@ -63,7 +64,8 @@ public partial class MainWindow : Window
         UpdateService updateService,
         SystemShellService shellService,
         NativeTaskbarGlassService nativeTaskbarGlass,
-        SystemControlService systemControl)
+        SystemControlService systemControl,
+        NotesCloudSyncService notesCloudSync)
     {
         InitializeComponent();
         _configService = configService;
@@ -77,6 +79,7 @@ public partial class MainWindow : Window
         _shellService = shellService;
         _nativeTaskbarGlass = nativeTaskbarGlass;
         _systemControl = systemControl;
+        _notesCloudSync = notesCloudSync;
 
         Loaded += OnLoaded;
         _hardwareMonitor.SnapshotUpdated += OnHardwareUpdated;
@@ -157,6 +160,11 @@ public partial class MainWindow : Window
     public void NotifyTaskbarStatus(TaskbarGlassStatus status)
     {
         SendToUi("taskbarStatus", status);
+    }
+
+    public void NotifyNotesSyncStatus(NotesCloudStatus status)
+    {
+        SendToUi("notesSyncStatus", status);
     }
 
     public async void CheckUpdatesAndFocus()
@@ -314,7 +322,8 @@ public partial class MainWindow : Window
             githubUrl = _updateService.GetRepositoryUrl(),
             latestUpdate = _updateService.LatestResult,
             taskbarStatus = _nativeTaskbarGlass.LatestStatus,
-            windowsTheme = BuildWindowsThemePayload()
+            windowsTheme = BuildWindowsThemePayload(),
+            notesSyncStatus = _notesCloudSync.LatestStatus
         });
     }
 
@@ -930,6 +939,144 @@ public partial class MainWindow : Window
                     break;
                 }
 
+                // Desktop Sticky Notes + Google Drive / OneDrive Sync
+                case "notes:create":
+                {
+                    string title = data.TryGetProperty("title", out var tEl) ? (tEl.GetString() ?? "").Trim() : "";
+                    string content = data.TryGetProperty("content", out var cEl) ? (cEl.GetString() ?? "") : "";
+                    string accent = data.TryGetProperty("accentHex", out var aEl) ? (aEl.GetString() ?? "").Trim() : "#FACC15";
+                    string newId = Guid.NewGuid().ToString("N")[..8];
+
+                    _configService.Update(c =>
+                    {
+                        var first = c.DesktopNotes.FirstOrDefault();
+                        if (string.IsNullOrWhiteSpace(title))
+                            title = $"ANOTAÇÃO {c.DesktopNotes.Count + 1}";
+                        c.DesktopNotes.Add(new DesktopNoteConfig
+                        {
+                            Id = newId,
+                            Enabled = true,
+                            Title = title,
+                            Content = content,
+                            AccentHex = string.IsNullOrWhiteSpace(accent) ? "#FACC15" : accent,
+                            Opacity = first?.Opacity ?? 0.78,
+                            FontSize = first?.FontSize ?? 13,
+                            Width = first?.Width ?? 300,
+                            Height = first?.Height ?? 250,
+                            UpdatedAtUtc = DateTime.UtcNow
+                        });
+                    });
+                    ShellConfigChanged?.Invoke();
+                    _notesCloudSync.SchedulePush();
+                    PushStateToUi();
+                    SendToUi("noteSelected", new { id = newId });
+                    SendToUi("toast", new { message = $"Bloco \"{title}\" criado no Desktop!", ok = true });
+                    break;
+                }
+
+                case "notes:update":
+                {
+                    string reqId = data.TryGetProperty("id", out var idEl) ? (idEl.GetString() ?? "") : "";
+                    bool contentOrTitleChanged = false;
+                    _configService.Update(c =>
+                    {
+                        var n = !string.IsNullOrWhiteSpace(reqId)
+                            ? c.DesktopNotes.FirstOrDefault(x => x.Id == reqId)
+                            : c.DesktopNotes.FirstOrDefault();
+                        if (n == null) return;
+
+                        if (data.TryGetProperty("enabled", out var v)) n.Enabled = v.GetBoolean();
+                        if (data.TryGetProperty("title", out v)) { n.Title = v.GetString() ?? n.Title; contentOrTitleChanged = true; }
+                        if (data.TryGetProperty("content", out v)) { n.Content = v.GetString() ?? ""; contentOrTitleChanged = true; }
+                        if (data.TryGetProperty("accentHex", out v)) { n.AccentHex = v.GetString() ?? n.AccentHex; contentOrTitleChanged = true; }
+                        if (data.TryGetProperty("opacity", out v)) n.Opacity = v.GetDouble();
+                        if (data.TryGetProperty("fontSize", out v)) n.FontSize = v.GetInt32();
+                        if (data.TryGetProperty("width", out v)) n.Width = v.GetDouble();
+                        if (data.TryGetProperty("height", out v)) n.Height = v.GetDouble();
+                        if (data.TryGetProperty("locked", out v)) n.Locked = v.GetBoolean();
+                        if (contentOrTitleChanged) n.UpdatedAtUtc = DateTime.UtcNow;
+                    });
+                    ShellConfigChanged?.Invoke();
+                    if (contentOrTitleChanged) _notesCloudSync.SchedulePush();
+                    PushStateToUi();
+                    break;
+                }
+
+                case "notes:delete":
+                {
+                    string reqId = data.TryGetProperty("id", out var idEl) ? (idEl.GetString() ?? "") : "";
+                    bool removed = false;
+                    _configService.Update(c =>
+                    {
+                        var n = c.DesktopNotes.FirstOrDefault(x => x.Id == reqId);
+                        if (n != null)
+                        {
+                            c.DesktopNotes.Remove(n);
+                            removed = true;
+                        }
+                    });
+                    ShellConfigChanged?.Invoke();
+                    if (removed) _notesCloudSync.SchedulePush();
+                    PushStateToUi();
+                    if (removed)
+                        SendToUi("toast", new { message = "Bloco de anotações excluído.", ok = true });
+                    break;
+                }
+
+                case "notes:syncConfig":
+                {
+                    _configService.Update(c =>
+                    {
+                        if (data.TryGetProperty("enabled", out var v)) c.NotesSync.Enabled = v.GetBoolean();
+                        if (data.TryGetProperty("provider", out v)) c.NotesSync.Provider = v.GetString() ?? "auto";
+                        if (data.TryGetProperty("subfolderName", out v)) c.NotesSync.SubfolderName = v.GetString() ?? "Visual Lume Notas";
+                        if (data.TryGetProperty("autoSync", out v)) c.NotesSync.AutoSync = v.GetBoolean();
+                        if (data.TryGetProperty("exportMarkdownFiles", out v)) c.NotesSync.ExportMarkdownFiles = v.GetBoolean();
+                        if (data.TryGetProperty("customFolderPath", out v)) c.NotesSync.CustomFolderPath = v.GetString() ?? "";
+                    });
+                    var st = _notesCloudSync.RefreshStatusAndWatcher(performInitialSync: _configService.Config.NotesSync.Enabled);
+                    PushStateToUi();
+                    SendToUi("notesSyncStatus", st);
+                    break;
+                }
+
+                case "notes:syncNow":
+                {
+                    var res = await Task.Run(() => _notesCloudSync.SyncNow(pushLocalFirst: true));
+                    PushStateToUi();
+                    SendToUi("notesSyncStatus", res.Status);
+                    SendToUi("toast", new { message = res.Message, ok = res.Ok });
+                    break;
+                }
+
+                case "notes:pickFolder":
+                {
+                    var chosenNoteFolder = _notesCloudSync.PickCustomSyncFolder();
+                    if (!string.IsNullOrEmpty(chosenNoteFolder))
+                    {
+                        _configService.Update(c =>
+                        {
+                            c.NotesSync.CustomFolderPath = chosenNoteFolder;
+                            c.NotesSync.Provider = "custom";
+                            c.NotesSync.Enabled = true;
+                        });
+                        var res = await Task.Run(() => _notesCloudSync.SyncNow(pushLocalFirst: true));
+                        PushStateToUi();
+                        SendToUi("notesSyncStatus", res.Status);
+                        SendToUi("toast", new { message = res.Message, ok = res.Ok });
+                    }
+                    break;
+                }
+
+                case "notes:openFolder":
+                    _notesCloudSync.OpenSyncFolder();
+                    break;
+
+                case "notes:downloadGoogleDrive":
+                    NotesCloudSyncService.OpenGoogleDriveDownloadPage();
+                    SendToUi("toast", new { message = "Abrindo página oficial do Google Drive para Desktop...", ok = true });
+                    break;
+
                 // Desktop Shell, Weather Widget, HUD & Game Mode
                 case "shell:update":
                     _configService.Update(c =>
@@ -1002,6 +1149,7 @@ public partial class MainWindow : Window
                         c.DesktopWeatherEnabled = false;
                         c.DesktopGames.Enabled = false;
                         foreach (var sh in c.DesktopShelves) sh.Enabled = false;
+                        foreach (var nt in c.DesktopNotes) nt.Enabled = false;
                         c.DesktopClock.Enabled = false;
                         c.StartWithWindows = false;
                     });

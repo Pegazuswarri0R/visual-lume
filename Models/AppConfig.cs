@@ -96,7 +96,7 @@ public sealed class UpdateConfig
 {
     public bool AutoNotify { get; set; } = true; // Checks GitHub releases automatically & notifies on screen; never installs silently.
     public string ReleasesRepo { get; set; } = "Pegazuswarri0R/visual-lume";
-    public string LastSeenVersion { get; set; } = "1.9.0";
+    public string LastSeenVersion { get; set; } = "1.10.0";
 }
 
 public sealed class GameShortcutItem
@@ -125,6 +125,33 @@ public sealed class DesktopGamesShelfConfig
     public bool Locked { get; set; } = false;
     public bool RemoveOriginalFromDesktop { get; set; } = false;
     public List<GameShortcutItem> Items { get; set; } = new();
+}
+
+public sealed class DesktopNoteConfig
+{
+    public string Id { get; set; } = "note-1";
+    public bool Enabled { get; set; } = false;
+    public string Title { get; set; } = "ANOTAÇÕES";
+    public string Content { get; set; } = string.Empty;
+    public string AccentHex { get; set; } = "#FACC15";
+    public double Opacity { get; set; } = 0.78;
+    public int FontSize { get; set; } = 13;
+    public double Width { get; set; } = 300;
+    public double Height { get; set; } = 250;
+    public double CustomX { get; set; } = -1;
+    public double CustomY { get; set; } = -1;
+    public bool Locked { get; set; } = false;
+    public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
+}
+
+public sealed class NotesSyncConfig
+{
+    public bool Enabled { get; set; } = false;
+    public string Provider { get; set; } = "auto"; // auto | onedrive | googledrive | custom
+    public string CustomFolderPath { get; set; } = string.Empty;
+    public string SubfolderName { get; set; } = "Visual Lume Notas";
+    public bool AutoSync { get; set; } = true;
+    public bool ExportMarkdownFiles { get; set; } = true;
 }
 
 public sealed class AppConfig
@@ -180,6 +207,10 @@ public sealed class AppConfig
     // Independent Draggable & Resizable Desktop Folders / Shelves (Games, Work, Tools, etc.)
     public DesktopGamesShelfConfig DesktopGames { get; set; } = new();
     public List<DesktopGamesShelfConfig> DesktopShelves { get; set; } = new();
+
+    // Independent Draggable & Resizable Desktop Sticky Notes + Google Drive / OneDrive Sync
+    public List<DesktopNoteConfig> DesktopNotes { get; set; } = new();
+    public NotesSyncConfig NotesSync { get; set; } = new();
 
     // Desktop Clock (Mond / Anurati style — Screenshot 2)
     public DesktopClockConfig DesktopClock { get; set; } = new();

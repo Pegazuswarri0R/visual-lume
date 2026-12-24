@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-1.9.0-8CFF1A?style=for-the-badge&labelColor=0B1016" alt="Versão 1.9.0">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-1.10.0-8CFF1A?style=for-the-badge&labelColor=0B1016" alt="Versão 1.10.0">
   <img src="https://img.shields.io/badge/Windows-11-2B2B2B?style=for-the-badge&logo=windows" alt="Windows 11">
   <img src="https://img.shields.io/badge/idioma-pt--BR-00F0FF?style=for-the-badge&labelColor=0B1016" alt="Português do Brasil">
   <img src="https://img.shields.io/badge/Lume-Ecosystem-9B5CFF?style=for-the-badge&labelColor=0B1016" alt="Lume Ecosystem">
@@ -67,7 +67,7 @@ Ele reúne em um único aplicativo nativo em **.NET 10 + WPF + WebView2** tudo o
 | **Monitoramento & Clima** | CPU, GPU (temperatura, uso, clock, VRAM, Watts), RAM, Discos/NVMe, rotação de Fans (RPM/%) e clima para até 3 cidades |
 | **Estúdio RGB** | 14 efeitos modernos em 25 FPS, controle por zona, botão **1-clique para iniciar OpenRGB SDK Server** e Gigabyte ITE USB HID |
 | **Dock & Navegação** | Dock flutuante estilo Mac com lupa em 60 FPS, 4 modos de integração e ícones fixados reais + Barra Superior, Menu Iniciar Tela Cheia (`Alt+S`), Central (`Alt+A`), Spotlight (`Alt+Espaço`) e Cantos Ativos |
-| **Pastas & Widgets no Desktop** | Múltiplas **Pastas/Divisões translúcidas** (*Jogos, Trabalho, Utilitários...*), Relógio Desktop (Mond/Anurati), HUD e Clima — estritamente no Desktop e com **prévia visual ao vivo** |
+| **Pastas & Widgets no Desktop** | Múltiplas **Pastas/Divisões translúcidas** (*Jogos, Trabalho, Utilitários...*), **Blocos de Anotações** com sincronização **Google Drive / OneDrive**, Relógio Desktop (Mond/Anurati), HUD e Clima — estritamente no Desktop e com **prévia visual ao vivo** |
 | **Modo Jogo Automático** | Detecta jogos e hiberna (ou encerra) automaticamente vídeos, sensores, RGB, transparência do Explorer e overlays para entregar 100% de FPS |
 | **Atualização na Tela** | Verifica novas releases no GitHub automaticamente, exibe **notificação flutuante** no desktop e permite **clicar, baixar e instalar direto no app** (Full ou Portable) com SHA-256 preservando suas configs |
 
@@ -142,7 +142,11 @@ Escolha entre a **Instalação Full** (recomendada) ou a **Versão Portable** �
 - **Relógio Desktop:** exibe dia da semana estilizado (`S Á B A D O`), data e hora na área de trabalho com fontes embutidas (**Anurati**, **Quicksand**, **Aquatico**), qualquer fonte instalada no Windows ou arquivos `.ttf/.otf` importados por você.
 - **Widgets diretamente arrastáveis (estritamente no Desktop):** Relógio Desktop, HUD de Hardware + Armazenamento, Widget de Clima (cabeçalho limpo) e **múltiplas Pastas / Divisões no Desktop** — crie quantas caixas translúcidas quiser (*Jogos*, *Trabalho*, *Utilitários*, *Design*, *Apps*, etc.) com ícone e cor personalizados, arraste atalhos (`.lnk`, `.url` da Steam/Epic, `.exe` ou pastas) para deixá-los reduzidos, transparentes e organizados em grade, sempre com opção rápida de renomear (`✎` no hover ou botão direito). Todos os widgets ficam fixados na camada do desktop e nunca cobrem outras janelas.
 
+- **Blocos de Anotações no Desktop com Sincronização Google Drive / OneDrive:** crie quantos blocos de notas translúcidos quiser (*Notas Rápidas*, *Tarefas*, *Ideias*, *Trabalho*) com checklist rápido (`☑`), cor de destaque, opacidade, tamanho de fonte e redimensionamento livre — editáveis direto no desktop sem cobrir outras janelas, com **sincronização bidirecional automática em `.md` + JSON** na sua pasta do **Google Drive** ou **OneDrive** (acessível até pelo celular).
+
 ![Pastas & Widgets no Desktop com Visualização da Área de Trabalho ao Vivo](docs/painel-pastas.png)
+
+![Blocos de Anotações no Desktop & Sincronização Google Drive / OneDrive](docs/painel-anotacoes.png)
 
 ### Modo Jogo automático
 

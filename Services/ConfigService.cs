@@ -113,6 +113,33 @@ public sealed class ConfigService
             sh.Width = Math.Clamp(sh.Width <= 0 ? 320 : sh.Width, 220, 680);
         }
         cfg.DesktopGames = cfg.DesktopShelves[0];
+        cfg.DesktopNotes ??= new List<DesktopNoteConfig>();
+        var seenNoteIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < cfg.DesktopNotes.Count; i++)
+        {
+            var n = cfg.DesktopNotes[i];
+            if (string.IsNullOrWhiteSpace(n.Id) || !seenNoteIds.Add(n.Id))
+            {
+                n.Id = Guid.NewGuid().ToString("N")[..8];
+                seenNoteIds.Add(n.Id);
+            }
+            if (string.IsNullOrWhiteSpace(n.Title))
+                n.Title = $"NOTA {i + 1}";
+            n.Content ??= string.Empty;
+            if (string.IsNullOrWhiteSpace(n.AccentHex) || !n.AccentHex.StartsWith('#'))
+                n.AccentHex = "#FACC15";
+            n.Opacity = Math.Clamp(n.Opacity, 0.15, 0.98);
+            n.FontSize = Math.Clamp(n.FontSize <= 0 ? 13 : n.FontSize, 11, 22);
+            n.Width = Math.Clamp(n.Width <= 0 ? 300 : n.Width, 210, 680);
+            n.Height = Math.Clamp(n.Height <= 0 ? 250 : n.Height, 160, 720);
+            if (n.UpdatedAtUtc == default)
+                n.UpdatedAtUtc = DateTime.UtcNow;
+        }
+        cfg.NotesSync ??= new NotesSyncConfig();
+        if (cfg.NotesSync.Provider is not ("auto" or "onedrive" or "googledrive" or "custom"))
+            cfg.NotesSync.Provider = "auto";
+        if (string.IsNullOrWhiteSpace(cfg.NotesSync.SubfolderName))
+            cfg.NotesSync.SubfolderName = "Visual Lume Notas";
         cfg.Dock ??= new DockConfig();
         cfg.NativeTaskbar ??= new NativeTaskbarConfig();
         cfg.ExplorerGlass ??= new ExplorerGlassConfig();

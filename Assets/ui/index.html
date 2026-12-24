@@ -15,7 +15,7 @@
         <img src="logo.svg" class="brand-logo" alt="Logo Visual Lume" />
         <div>
           <div class="brand-title">Visual Lume</div>
-          <div class="brand-sub">Lume Ecosystem • v1.9.0</div>
+          <div class="brand-sub">Lume Ecosystem • v1.10.0</div>
         </div>
       </div>
 
@@ -1039,6 +1039,7 @@
 
         <div class="subtabs-bar" id="widgetsSubtabs">
           <button class="subtab-btn active" data-subtab="sub-folders">📂 Pastas no Desktop</button>
+          <button class="subtab-btn" data-subtab="sub-notes">📝 Anotações (Blocos)</button>
           <button class="subtab-btn" data-subtab="sub-clock">🕒 Relógio Desktop</button>
           <button class="subtab-btn" data-subtab="sub-hud">📊 HUD de Hardware</button>
           <button class="subtab-btn" data-subtab="sub-weather">🌤 Widget de Clima</button>
@@ -1060,6 +1061,9 @@
 
               <!-- Live Miniature Folders -->
               <div class="dp-folders-layer" id="dpFoldersLayer"></div>
+
+              <!-- Live Miniature Sticky Notes -->
+              <div class="dp-notes-layer" id="dpNotesLayer"></div>
 
               <!-- Live Miniature Clock -->
               <div class="dp-clock-box" id="dpClockBox">
@@ -1197,7 +1201,149 @@
               </div>
             </div>
 
-            <!-- SUB-TAB 2: RELÓGIO DESKTOP -->
+            <!-- SUB-TAB 2: ANOTAÇÕES (BLOCOS NO DESKTOP + GOOGLE DRIVE / ONEDRIVE) -->
+            <div id="sub-notes" class="subtab-panel">
+              <div class="card game-mode-card">
+                <div class="setting-head">
+                  <div>
+                    <strong>📝 Blocos de Anotações no Desktop</strong>
+                    <p>Crie blocos translúcidos para digitar notas, listas e lembretes direto na área de trabalho — sempre atrás das outras janelas.</p>
+                  </div>
+                  <button id="btnNoteNewCustom" class="btn btn-sm btn-primary">➕ Nova Anotação</button>
+                </div>
+
+                <div class="tag-chips" id="noteTabsList"></div>
+
+                <div class="tag-chips" id="notePresetCreateBar">
+                  <span class="muted txt-115 self-center mr-2">Criar rápida:</span>
+                  <button class="tag-chip" data-note-title="NOTAS RÁPIDAS" data-note-accent="#FACC15" data-note-content="">📝 Notas Rápidas</button>
+                  <button class="tag-chip" data-note-title="TAREFAS DO DIA" data-note-accent="#8CFF1A" data-note-content="- [ ] Revisar prioridades&#10;- [ ] ">✅ Tarefas</button>
+                  <button class="tag-chip" data-note-title="IDEIAS &amp; PROJETOS" data-note-accent="#00E5FF" data-note-content="">💡 Ideias</button>
+                  <button class="tag-chip" data-note-title="TRABALHO" data-note-accent="#FF3EA5" data-note-content="">📋 Trabalho</button>
+                </div>
+
+                <div id="noteEmptyHint" class="hint-box">
+                  Clique em <b>➕ Nova Anotação</b> ou escolha um modelo rápido acima para fixar seu primeiro bloco de anotações translúcido no Desktop.
+                </div>
+
+                <div id="noteEditorWrap" class="hidden">
+                  <div class="setting-head items-center pt-border">
+                    <strong>Exibir este bloco no Desktop</strong>
+                    <input type="checkbox" class="switch" id="chkDesktopNoteEnabled" />
+                  </div>
+
+                  <div class="clock-controls-grid mt-8">
+                    <label class="ctrl-item">
+                      <span>Título do Bloco</span>
+                      <input type="text" id="inpNoteTitle" class="input-sm" value="ANOTAÇÕES" maxlength="32" />
+                    </label>
+                    <label class="ctrl-item">
+                      <span>Cor de Destaque</span>
+                      <div class="swatch-row" id="noteColorSwatches">
+                        <button class="color-dot-btn dot-yellow" data-note-color="#FACC15" title="Amarelo Post-it"></button>
+                        <button class="color-dot-btn dot-lume" data-note-color="#8CFF1A" title="Verde Lume"></button>
+                        <button class="color-dot-btn dot-cyan" data-note-color="#00E5FF" title="Ciano"></button>
+                        <button class="color-dot-btn dot-amber" data-note-color="#F59E0B" title="Âmbar"></button>
+                        <button class="color-dot-btn dot-pink" data-note-color="#FF3EA5" title="Rosa Neon"></button>
+                        <button class="color-dot-btn dot-purple" data-note-color="#9B6BFF" title="Roxo"></button>
+                        <button class="color-dot-btn dot-white" data-note-color="#F8FAFC" title="Branco"></button>
+                        <input type="color" id="colNoteAccent" class="color-input-mini" value="#FACC15" title="Cor personalizada" />
+                      </div>
+                    </label>
+                  </div>
+
+                  <label class="ctrl-item mt-8">
+                    <span>Conteúdo do Bloco (também editável clicando direto no Desktop)</span>
+                    <textarea id="txtNoteContent" class="note-editor-area" rows="5" placeholder="Digite suas anotações, tarefas (- [ ] item) ou lembretes aqui..."></textarea>
+                  </label>
+
+                  <div class="clock-controls-grid mt-8">
+                    <label class="ctrl-item">
+                      <span>Opacidade do Painel (<b id="lblNoteOp">78%</b>)</span>
+                      <input type="range" id="rngNoteOp" min="0.15" max="0.98" step="0.03" value="0.78" />
+                    </label>
+                    <label class="ctrl-item">
+                      <span>Tamanho da Fonte (<b id="lblNoteFont">13px</b>)</span>
+                      <input type="range" id="rngNoteFont" min="11" max="22" step="1" value="13" />
+                    </label>
+                    <label class="ctrl-item">
+                      <span>Largura (<b id="lblNoteWidth">300px</b>)</span>
+                      <input type="range" id="rngNoteWidth" min="210" max="680" step="10" value="300" />
+                    </label>
+                    <label class="ctrl-item">
+                      <span>Altura (<b id="lblNoteHeight">250px</b>)</span>
+                      <input type="range" id="rngNoteHeight" min="160" max="720" step="10" value="250" />
+                    </label>
+                  </div>
+
+                  <div class="vc-switches mt-8">
+                    <label class="toggle-inline"><input type="checkbox" id="chkNoteLocked" /><span>Travar posição e tamanho (continua editável ao clicar)</span></label>
+                    <button id="btnNoteDelete" class="btn btn-sm btn-danger-soft">🗑 Excluir Bloco</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CLOUD SYNC CARD: GOOGLE DRIVE / ONEDRIVE -->
+              <div class="card game-mode-card">
+                <div class="setting-head">
+                  <div>
+                    <strong>☁ Sincronizar Anotações com Google Drive / OneDrive</strong>
+                    <p>Salva e sincroniza automaticamente seus blocos em arquivos <code>.md</code> + índice JSON direto na sua pasta do <b>Google Drive</b> ou <b>OneDrive</b> — acesse e edite até no celular!</p>
+                  </div>
+                  <input type="checkbox" class="switch" id="chkNotesSyncEnabled" />
+                </div>
+
+                <div class="cloud-provider-grid" id="notesCloudProviderGrid">
+                  <button class="cloud-provider-card" data-cloud-provider="googledrive">
+                    <div class="cloud-prov-head">
+                      <span>🟢 Google Drive</span>
+                      <span id="badgeGDriveDetect" class="badge badge-muted">Verificando...</span>
+                    </div>
+                    <div id="lblGDrivePath" class="muted txt-11">Google Drive para Desktop</div>
+                  </button>
+
+                  <button class="cloud-provider-card" data-cloud-provider="onedrive">
+                    <div class="cloud-prov-head">
+                      <span>🔵 OneDrive</span>
+                      <span id="badgeOneDriveDetect" class="badge badge-muted">Verificando...</span>
+                    </div>
+                    <div id="lblOneDrivePath" class="muted txt-11">Microsoft OneDrive</div>
+                  </button>
+
+                  <button class="cloud-provider-card" data-cloud-provider="custom">
+                    <div class="cloud-prov-head">
+                      <span>📁 Outra Pasta</span>
+                      <span class="badge badge-cyan">Manual</span>
+                    </div>
+                    <div id="lblCustomSyncPath" class="muted txt-11">Qualquer pasta na nuvem</div>
+                  </button>
+                </div>
+
+                <div class="clock-controls-grid">
+                  <label class="ctrl-item">
+                    <span>Nome da Subpasta na Nuvem</span>
+                    <input type="text" id="inpNotesSyncSubfolder" class="input-sm" value="Visual Lume Notas" maxlength="40" />
+                  </label>
+                  <div class="ctrl-item justify-end">
+                    <div class="header-actions">
+                      <button id="btnNotesSyncNow" class="btn btn-sm btn-primary">↻ Sincronizar Agora</button>
+                      <button id="btnNotesPickFolder" class="btn btn-sm btn-ghost">📁 Escolher Pasta</button>
+                      <button id="btnNotesOpenFolder" class="btn btn-sm btn-ghost">↗ Abrir Pasta</button>
+                      <button id="btnNotesGetGDrive" class="btn btn-sm btn-ghost hidden">⬇ Google Drive PC</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="vc-switches">
+                  <label class="toggle-inline"><input type="checkbox" id="chkNotesAutoSync" checked /><span>Sincronização automática em tempo real (bidirecional)</span></label>
+                  <label class="toggle-inline"><input type="checkbox" id="chkNotesExportMd" checked /><span>Exportar cada bloco como arquivo <code>.md</code> editável no celular</span></label>
+                </div>
+
+                <div id="notesSyncStatusBox" class="hint-box">Sincronização em nuvem desativada. Ative acima para conectar ao Google Drive ou OneDrive.</div>
+              </div>
+            </div>
+
+            <!-- SUB-TAB 3: RELÓGIO DESKTOP -->
             <div id="sub-clock" class="subtab-panel">
               <div class="card clock-studio-card">
                 <div class="setting-head">
@@ -1431,7 +1577,27 @@
         <div class="card changelog-card">
           <div class="card-title-row">
             <strong>📋 Histórico de Versões &amp; Mudanças (Changelog)</strong>
-            <span class="badge badge-lume">Versão Atual: v1.9.0</span>
+            <span class="badge badge-lume">Versão Atual: v1.10.0</span>
+          </div>
+
+          <div class="version-entry">
+            <div class="version-front">
+              <span class="badge badge-lume">v1.10.0</span>
+              <strong>Blocos de Anotações no Desktop &amp; Sincronização Bidirecional com Google Drive / OneDrive</strong>
+              <span class="muted">24/12/2026</span>
+            </div>
+            <details class="spoiler-box" open>
+              <summary class="spoiler-summary">
+                <span class="spoiler-tag">[SPOILER]</span>
+                <span>Clique para expandir e ler todas as mudanças da versão v1.10.0</span>
+              </summary>
+              <div class="spoiler-body">
+                <ul>
+                  <li><b>[BLOCOS DE ANOTAÇÕES NO DESKTOP]:</b> Nova sub-aba <b>📝 Anotações (Blocos)</b> dentro de <i>Pastas &amp; Widgets</i> para criar quantos blocos translúcidos quiser (<i>Notas Rápidas, Tarefas, Ideias, Trabalho</i>) com cor de destaque, opacidade, fonte, largura, altura, botão de checklist (<code>☑</code>) e edição direta na área de trabalho — sempre fixados atrás das outras janelas e com miniatura ao vivo na <i>Visualização da Área de Trabalho</i>.</li>
+                  <li><b>[SINCRONIZAÇÃO DIRETA GOOGLE DRIVE / ONEDRIVE]:</b> Detecção automática do <b>Google Drive para Desktop</b> e <b>Microsoft OneDrive</b> (ou qualquer pasta personalizada), sincronizando bidirecionalmente em tempo real em arquivos <code>.md</code> editáveis até pelo celular + índice <code>visual-lume-notes.json</code>.</li>
+                </ul>
+              </div>
+            </details>
           </div>
 
           <div class="version-entry">
@@ -1440,7 +1606,7 @@
               <strong>MotionBGs.com (4K .MP4) nas Pesquisas de Wallpaper, Notificação Flutuante de Update &amp; Instalação 1-Clique Direto do App</strong>
               <span class="muted">23/12/2026</span>
             </div>
-            <details class="spoiler-box" open>
+            <details class="spoiler-box">
               <summary class="spoiler-summary">
                 <span class="spoiler-tag">[SPOILER]</span>
                 <span>Clique para expandir e ler todas as mudanças da versão v1.9.0</span>
@@ -1685,7 +1851,7 @@
           <div class="card-title-row">
             <div>
               <strong>🔄 Atualização Automática &amp; Segura Dentro do App</strong>
-              <span class="badge badge-lume">Atual: v1.9.0</span>
+              <span class="badge badge-lume">Atual: v1.10.0</span>
             </div>
             <div class="header-actions">
               <button id="btnOpenGitHubCard" class="btn btn-sm btn-ghost">🐙 Página no GitHub</button>

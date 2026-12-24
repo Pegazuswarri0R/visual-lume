@@ -100,6 +100,7 @@
         if (msg.payload.latestUpdate) renderUpdateResult(msg.payload.latestUpdate);
         if (msg.payload.taskbarStatus) renderTaskbarStatus(msg.payload.taskbarStatus);
         if (msg.payload.windowsTheme) renderWindowsThemeState(msg.payload.windowsTheme);
+        if (msg.payload.notesSyncStatus) renderNotesSyncStatus(msg.payload.notesSyncStatus);
       } else if (msg.type === "state") {
         state.config = msg.payload.config;
         state.wallpapers = msg.payload.wallpapers || [];
@@ -158,6 +159,13 @@
           state.selectedShelfId = msg.payload.id;
           if (state.config) renderShelvesUi(state.config);
         }
+      } else if (msg.type === "noteSelected") {
+        if (msg.payload?.id) {
+          state.selectedNoteId = msg.payload.id;
+          if (state.config) renderNotesUi(state.config);
+        }
+      } else if (msg.type === "notesSyncStatus") {
+        renderNotesSyncStatus(msg.payload);
       } else if (msg.type === "switchTab") {
         switchTab(msg.payload.tab);
       } else if (msg.type === "toast") {
@@ -357,6 +365,9 @@
 
     // Desktop Folders / Shelves (Games, Work, Tools, etc.)
     renderShelvesUi(c);
+
+    // Desktop Sticky Notes + Cloud Sync
+    renderNotesUi(c);
 
     $("chkSpotlight").checked = !!c.spotlightHotkeyEnabled;
     $("chkControlCenterHotkey").checked = c.controlCenterHotkeyEnabled !== false;
@@ -1725,6 +1736,37 @@
       });
     }
 
+    // Miniature Sticky Notes
+    const notesLayer = $("dpNotesLayer");
+    if (notesLayer) {
+      notesLayer.replaceChildren();
+      const notes = (c.desktopNotes || []).filter((n) => n.enabled);
+      notes.slice(0, 3).forEach((nt) => {
+        const box = document.createElement("div");
+        box.className = `dp-note-box${nt.id === state.selectedNoteId ? " selected" : ""}`;
+        const op = Math.max(0.2, Math.min(0.98, nt.opacity ?? 0.78));
+        box.style.background = `rgba(7, 11, 16, ${(op * 0.90).toFixed(2)})`;
+        box.style.borderColor = nt.accentHex || "#FACC15";
+
+        const title = document.createElement("div");
+        title.className = "dp-note-title";
+        title.style.color = nt.accentHex || "#FACC15";
+        title.textContent = `📝 ${nt.title || "ANOTAÇÃO"}`;
+
+        const preview = document.createElement("div");
+        preview.className = "dp-note-preview";
+        preview.textContent = (nt.content || "Clique para escrever...").slice(0, 64);
+
+        box.append(title, preview);
+        box.addEventListener("click", () => {
+          state.selectedNoteId = nt.id;
+          switchWidgetSubtab("sub-notes");
+          renderNotesUi(state.config);
+        });
+        notesLayer.appendChild(box);
+      });
+    }
+
     // Miniature Clock
     const clk = c.desktopClock || {};
     const clkBox = $("dpClockBox");
@@ -1979,7 +2021,7 @@
     post("updates:saveConfig", {
       releasesRepo: $("inpUpdateRepo").value.trim() || "Pegazuswarri0R/visual-lume",
       autoNotify: $("chkUpdateAutoNotify").checked,
-      lastSeenVersion: "1.9.0"
+      lastSeenVersion: "1.10.0"
     });
   }
   function triggerUpdateCheck() {
@@ -2126,6 +2168,229 @@
   if ($("btnDownloadOpenRgb")) {
     $("btnDownloadOpenRgb").addEventListener("click", () => post("rgb:downloadOpenRgb"));
   }
+
+  // ==================== DESKTOP STICKY NOTES & CLOUD SYNC (GOOGLE DRIVE / ONEDRIVE) ====================
+  function getActiveNote(c) {
+    const notes = c?.desktopNotes || [];
+    if (notes.length === 0) return null;
+    if (!state.selectedNoteId || !notes.some((n) => n.id === state.selectedNoteId)) {
+      state.selectedNoteId = notes[0].id;
+    }
+    return notes.find((n) => n.id === state.selectedNoteId) || notes[0];
+  }
+
+  function renderNotesUi(c) {
+    if (!c) return;
+    const notes = c.desktopNotes || [];
+    const tabsEl = $("noteTabsList");
+    const editorWrap = $("noteEditorWrap");
+    const emptyHint = $("noteEmptyHint");
+    if (!tabsEl || !editorWrap || !emptyHint) return;
+
+    tabsEl.replaceChildren();
+    const active = getActiveNote(c);
+
+    notes.forEach((nt) => {
+      const btn = document.createElement("button");
+      btn.className = `tag-chip${active && nt.id === active.id ? " active" : ""}`;
+      btn.textContent = `${nt.enabled ? "● " : "○ "}📝 ${nt.title || "Nota"}`;
+      btn.addEventListener("click", () => {
+        state.selectedNoteId = nt.id;
+        renderNotesUi(state.config);
+        renderDesktopPreview();
+      });
+      tabsEl.appendChild(btn);
+    });
+
+    if (!active) {
+      editorWrap.classList.add("hidden");
+      emptyHint.classList.remove("hidden");
+    } else {
+      emptyHint.classList.add("hidden");
+      editorWrap.classList.remove("hidden");
+      $("chkDesktopNoteEnabled").checked = !!active.enabled;
+      if (document.activeElement !== $("inpNoteTitle"))
+        $("inpNoteTitle").value = active.title || "ANOTAÇÕES";
+      if (document.activeElement !== $("txtNoteContent"))
+        $("txtNoteContent").value = active.content || "";
+      const accent = (active.accentHex || "#FACC15").toUpperCase();
+      $("colNoteAccent").value = accent;
+      document.querySelectorAll("#noteColorSwatches .color-dot-btn").forEach((dot) => {
+        dot.classList.toggle("active", (dot.dataset.noteColor || "").toUpperCase() === accent);
+      });
+      const op = active.opacity ?? 0.78;
+      $("rngNoteOp").value = op;
+      $("lblNoteOp").textContent = `${Math.round(op * 100)}%`;
+      const fs = active.fontSize ?? 13;
+      $("rngNoteFont").value = fs;
+      $("lblNoteFont").textContent = `${fs}px`;
+      const w = active.width ?? 300;
+      $("rngNoteWidth").value = w;
+      $("lblNoteWidth").textContent = `${Math.round(w)}px`;
+      const h = active.height ?? 250;
+      $("rngNoteHeight").value = h;
+      $("lblNoteHeight").textContent = `${Math.round(h)}px`;
+      $("chkNoteLocked").checked = !!active.locked;
+    }
+
+    // Cloud Sync controls
+    const sync = c.notesSync || {};
+    $("chkNotesSyncEnabled").checked = !!sync.enabled;
+    if (document.activeElement !== $("inpNotesSyncSubfolder"))
+      $("inpNotesSyncSubfolder").value = sync.subfolderName || "Visual Lume Notas";
+    $("chkNotesAutoSync").checked = sync.autoSync !== false;
+    $("chkNotesExportMd").checked = sync.exportMarkdownFiles !== false;
+    const prov = sync.provider || "auto";
+    document.querySelectorAll("#notesCloudProviderGrid .cloud-provider-card").forEach((card) => {
+      card.classList.toggle("active", card.dataset.cloudProvider === prov);
+    });
+    if (sync.customFolderPath && $("lblCustomSyncPath")) {
+      $("lblCustomSyncPath").textContent = sync.customFolderPath;
+      $("lblCustomSyncPath").title = sync.customFolderPath;
+    }
+  }
+
+  function renderNotesSyncStatus(st) {
+    if (!st) return;
+    state.notesSyncStatus = st;
+    if ($("badgeGDriveDetect")) {
+      $("badgeGDriveDetect").textContent = st.googleDriveDetected ? "Detectado" : "Não encontrado";
+      $("badgeGDriveDetect").className = st.googleDriveDetected ? "badge badge-lume" : "badge badge-muted";
+    }
+    if ($("lblGDrivePath")) {
+      $("lblGDrivePath").textContent = st.googleDriveDetected ? st.googleDrivePath : "Instale o Google Drive PC ou escolha pasta";
+      $("lblGDrivePath").title = st.googleDrivePath || "";
+    }
+    if ($("badgeOneDriveDetect")) {
+      $("badgeOneDriveDetect").textContent = st.oneDriveDetected ? "Detectado" : "Não encontrado";
+      $("badgeOneDriveDetect").className = st.oneDriveDetected ? "badge badge-lume" : "badge badge-muted";
+    }
+    if ($("lblOneDrivePath")) {
+      $("lblOneDrivePath").textContent = st.oneDriveDetected ? st.oneDrivePath : "OneDrive não detectado neste usuário";
+      $("lblOneDrivePath").title = st.oneDrivePath || "";
+    }
+    if ($("btnNotesGetGDrive")) {
+      $("btnNotesGetGDrive").classList.toggle("hidden", !!st.googleDriveDetected);
+    }
+    if ($("notesSyncStatusBox")) {
+      const folderPart = st.resolvedSyncFolder ? ` — Pasta: ${st.resolvedSyncFolder}` : "";
+      $("notesSyncStatusBox").textContent = `${st.statusMessage || ""}${folderPart}`;
+    }
+    if (st.activeProvider && st.activeProvider !== "none") {
+      const curProv = state.config?.notesSync?.provider || "auto";
+      if (curProv === "auto") {
+        document.querySelectorAll("#notesCloudProviderGrid .cloud-provider-card").forEach((card) => {
+          card.classList.toggle("active", card.dataset.cloudProvider === st.activeProvider);
+        });
+      }
+    }
+  }
+
+  let noteContentTimer = null;
+  function emitNoteUpdate() {
+    if (!state.selectedNoteId) return;
+    post("notes:update", {
+      id: state.selectedNoteId,
+      enabled: $("chkDesktopNoteEnabled").checked,
+      title: $("inpNoteTitle").value.trim() || "ANOTAÇÕES",
+      content: $("txtNoteContent").value,
+      accentHex: $("colNoteAccent").value,
+      opacity: parseFloat($("rngNoteOp").value),
+      fontSize: parseInt($("rngNoteFont").value, 10),
+      width: parseFloat($("rngNoteWidth").value),
+      height: parseFloat($("rngNoteHeight").value),
+      locked: $("chkNoteLocked").checked
+    });
+  }
+
+  function emitNotesSyncConfig(overrideProvider = null) {
+    const provider = overrideProvider || state.config?.notesSync?.provider || "auto";
+    post("notes:syncConfig", {
+      enabled: $("chkNotesSyncEnabled").checked,
+      provider,
+      subfolderName: $("inpNotesSyncSubfolder").value.trim() || "Visual Lume Notas",
+      autoSync: $("chkNotesAutoSync").checked,
+      exportMarkdownFiles: $("chkNotesExportMd").checked,
+      customFolderPath: state.config?.notesSync?.customFolderPath || ""
+    });
+  }
+
+  if ($("btnNoteNewCustom")) {
+    $("btnNoteNewCustom").addEventListener("click", () => {
+      const nextNum = (state.config?.desktopNotes?.length || 0) + 1;
+      post("notes:create", { title: `ANOTAÇÃO ${nextNum}`, content: "", accentHex: "#FACC15" });
+    });
+  }
+  document.querySelectorAll("#notePresetCreateBar .tag-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      post("notes:create", {
+        title: chip.dataset.noteTitle || "ANOTAÇÃO",
+        accentHex: chip.dataset.noteAccent || "#FACC15",
+        content: chip.dataset.noteContent || ""
+      });
+    });
+  });
+  ["chkDesktopNoteEnabled", "chkNoteLocked", "colNoteAccent"].forEach((id) => {
+    if ($(id)) $(id).addEventListener("change", emitNoteUpdate);
+  });
+  if ($("inpNoteTitle")) {
+    $("inpNoteTitle").addEventListener("input", () => {
+      clearTimeout(noteContentTimer);
+      noteContentTimer = setTimeout(emitNoteUpdate, 350);
+    });
+  }
+  if ($("txtNoteContent")) {
+    $("txtNoteContent").addEventListener("input", () => {
+      clearTimeout(noteContentTimer);
+      noteContentTimer = setTimeout(emitNoteUpdate, 450);
+    });
+  }
+  document.querySelectorAll("#noteColorSwatches .color-dot-btn").forEach((dot) => {
+    dot.addEventListener("click", () => {
+      const hex = dot.dataset.noteColor || "#FACC15";
+      $("colNoteAccent").value = hex;
+      document.querySelectorAll("#noteColorSwatches .color-dot-btn").forEach((d) => d.classList.remove("active"));
+      dot.classList.add("active");
+      emitNoteUpdate();
+    });
+  });
+  ["rngNoteOp", "rngNoteFont", "rngNoteWidth", "rngNoteHeight"].forEach((id) => {
+    if ($(id)) {
+      $(id).addEventListener("input", () => {
+        $("lblNoteOp").textContent = `${Math.round(parseFloat($("rngNoteOp").value) * 100)}%`;
+        $("lblNoteFont").textContent = `${$("rngNoteFont").value}px`;
+        $("lblNoteWidth").textContent = `${$("rngNoteWidth").value}px`;
+        $("lblNoteHeight").textContent = `${$("rngNoteHeight").value}px`;
+        emitNoteUpdate();
+      });
+    }
+  });
+  if ($("btnNoteDelete")) {
+    $("btnNoteDelete").addEventListener("click", () => {
+      if (state.selectedNoteId) post("notes:delete", { id: state.selectedNoteId });
+    });
+  }
+  document.querySelectorAll("#notesCloudProviderGrid .cloud-provider-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      const prov = card.dataset.cloudProvider || "auto";
+      if (prov === "custom") {
+        post("notes:pickFolder");
+        return;
+      }
+      $("chkNotesSyncEnabled").checked = true;
+      emitNotesSyncConfig(prov);
+    });
+  });
+  ["chkNotesSyncEnabled", "chkNotesAutoSync", "chkNotesExportMd"].forEach((id) => {
+    if ($(id)) $(id).addEventListener("change", () => emitNotesSyncConfig());
+  });
+  if ($("inpNotesSyncSubfolder")) {
+    $("inpNotesSyncSubfolder").addEventListener("change", () => emitNotesSyncConfig());
+  }
+  if ($("btnNotesSyncNow")) $("btnNotesSyncNow").addEventListener("click", () => post("notes:syncNow"));
+  if ($("btnNotesPickFolder")) $("btnNotesPickFolder").addEventListener("click", () => post("notes:pickFolder"));
+  if ($("btnNotesOpenFolder")) $("btnNotesOpenFolder").addEventListener("click", () => post("notes:openFolder"));
+  if ($("btnNotesGetGDrive")) $("btnNotesGetGDrive").addEventListener("click", () => post("notes:downloadGoogleDrive"));
 
   post("ready");
 })();

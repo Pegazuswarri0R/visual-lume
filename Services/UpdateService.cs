@@ -43,7 +43,7 @@ public sealed class UpdateProgressInfo
 /// </summary>
 public sealed class UpdateService : IDisposable
 {
-    public const string CurrentAppVersion = "1.9.0";
+    public const string CurrentAppVersion = "1.10.0";
     public const string DefaultRepo = "Pegazuswarri0R/visual-lume";
 
     private readonly ConfigService _configService;
@@ -65,11 +65,11 @@ public sealed class UpdateService : IDisposable
     {
         _configService = configService;
         _http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("VisualLume-Updater/1.9");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("VisualLume-Updater/1.10");
         _http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
 
         _downloadHttp = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
-        _downloadHttp.DefaultRequestHeaders.UserAgent.ParseAdd("VisualLume-Updater/1.9");
+        _downloadHttp.DefaultRequestHeaders.UserAgent.ParseAdd("VisualLume-Updater/1.10");
     }
 
     public string GetNormalizedRepo()

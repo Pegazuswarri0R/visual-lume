@@ -650,6 +650,77 @@ input[type="range"] { accent-color: var(--cyan); width: 100%; cursor: pointer; }
   max-width: 58%;
   z-index: 2;
 }
+.dp-notes-layer {
+  position: absolute; bottom: 22px; left: 10px;
+  display: flex; flex-wrap: wrap; gap: 7px;
+  max-width: 56%;
+  z-index: 2;
+}
+.dp-note-box {
+  width: 104px;
+  padding: 5px 7px;
+  border-radius: 8px;
+  background: rgba(7, 11, 16, 0.80);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+  display: flex; flex-direction: column; gap: 3px;
+  cursor: pointer;
+}
+.dp-note-box.selected { box-shadow: 0 0 0 1.5px #FFF, 0 6px 14px rgba(0,0,0,0.6); }
+.dp-note-title {
+  font-size: 7px; font-weight: 800; letter-spacing: 0.3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.dp-note-preview {
+  font-size: 6.8px; color: #CBD5E1; line-height: 1.25;
+  max-height: 28px; overflow: hidden; white-space: pre-line;
+}
+.note-editor-area {
+  width: 100%;
+  min-height: 104px;
+  resize: vertical;
+  background: rgba(7, 11, 17, 0.90);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 11px;
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.45;
+  outline: none;
+}
+.note-editor-area:focus { border-color: var(--cyan); }
+.cloud-provider-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.cloud-provider-card {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: rgba(10, 15, 22, 0.72);
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.cloud-provider-card:hover { border-color: rgba(0, 229, 255, 0.45); transform: translateY(-1px); }
+.cloud-provider-card.active {
+  border-color: var(--lume);
+  background: linear-gradient(180deg, rgba(140, 255, 26, 0.12), rgba(0, 229, 255, 0.06));
+  box-shadow: 0 0 0 1px rgba(140, 255, 26, 0.28);
+}
+.cloud-prov-head {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
+  font-size: 12px; font-weight: 700;
+}
+.cloud-prov-head > span:first-child { white-space: nowrap; }
+.cloud-provider-card .muted {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .dp-folder-box {
   min-width: 92px; max-width: 122px;
   padding: 6px 7px;
@@ -731,6 +802,7 @@ input[type="range"] { accent-color: var(--cyan); width: 100%; cursor: pointer; }
 }
 .color-dot-btn:hover { transform: scale(1.12); }
 .color-dot-btn.active { border-color: #FFF; box-shadow: 0 0 0 2px rgba(255,255,255,0.35); transform: scale(1.12); }
+.dot-yellow { background: #FACC15; }
 .dot-lume { background: #8CFF1A; }
 .dot-cyan { background: #00E5FF; }
 .dot-blue { background: #38BDF8; }
