@@ -777,6 +777,12 @@
       cond.className = "weather-cond";
       cond.textContent = r ? r.condition : (state.config?.weatherEnabled ? "Carregando..." : "Consulta desativada");
       tempBox.append(temp, cond);
+      if (r && !r.error && Number.isFinite(Number(r.feelsLikeC))) {
+        const feels = document.createElement("div");
+        feels.className = "weather-feels";
+        feels.textContent = `Sensação térmica: ${Number(r.feelsLikeC).toFixed(1)}°C`;
+        tempBox.append(feels);
+      }
       main.append(icon, tempBox);
 
       const det = document.createElement("div");
@@ -1610,12 +1616,18 @@
     // 2. Home Weather Summary
     const w0 = Array.isArray(state.weather) && state.weather.length > 0 ? state.weather[0] : null;
     if (w0) {
+      const hasFeels = !w0.error && Number.isFinite(Number(w0.feelsLikeC));
+      const feelsText = hasFeels ? `Sensação ${Number(w0.feelsLikeC).toFixed(1)}°C` : "";
       if ($("homeWeatherIcon")) $("homeWeatherIcon").textContent = w0.icon || "🌤";
       if ($("homeWeatherCity")) $("homeWeatherCity").textContent = w0.name || "Clima";
       if ($("homeWeatherDesc")) $("homeWeatherDesc").textContent = w0.condition || "";
       if ($("homeWeatherTemp")) $("homeWeatherTemp").textContent = w0.error ? "--°C" : `${Number(w0.tempC).toFixed(1)}°C`;
+      if ($("homeWeatherFeels")) $("homeWeatherFeels").textContent = feelsText;
       if ($("dpWeatherTemp")) $("dpWeatherTemp").textContent = w0.error ? "--°C" : `${Number(w0.tempC).toFixed(1)}°C`;
+      if ($("dpWeatherFeels")) $("dpWeatherFeels").textContent = feelsText;
       if ($("dpWeatherCity")) $("dpWeatherCity").textContent = `${w0.name || ""} • ${w0.condition || ""}`;
+    } else {
+      if ($("homeWeatherFeels")) $("homeWeatherFeels").textContent = "";
     }
 
     // 3. Home Explorer & Theme sync
@@ -2021,7 +2033,7 @@
     post("updates:saveConfig", {
       releasesRepo: $("inpUpdateRepo").value.trim() || "Pegazuswarri0R/visual-lume",
       autoNotify: $("chkUpdateAutoNotify").checked,
-      lastSeenVersion: "1.10.0"
+      lastSeenVersion: "1.10.1"
     });
   }
   function triggerUpdateCheck() {

@@ -134,20 +134,35 @@ public partial class DesktopWeatherWindow : Window
                 });
                 Grid.SetColumn(cityStack, 1);
 
-                var tempText = new TextBlock
+                var tempStack = new StackPanel
+                {
+                    VerticalAlignment = VerticalAlignment.Center,
+                    HorizontalAlignment = System.Windows.HorizontalAlignment.Right
+                };
+                tempStack.Children.Add(new TextBlock
                 {
                     Text = r.Error ? "--°C" : $"{r.TempC:0.0}°C",
                     FontSize = 19,
                     FontWeight = FontWeights.ExtraBold,
                     Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(140, 255, 26)),
-                    VerticalAlignment = VerticalAlignment.Center,
                     HorizontalAlignment = System.Windows.HorizontalAlignment.Right
-                };
-                Grid.SetColumn(tempText, 2);
+                });
+                if (!r.Error)
+                {
+                    tempStack.Children.Add(new TextBlock
+                    {
+                        Text = $"Sensação {r.FeelsLikeC:0.0}°C",
+                        FontSize = 10,
+                        Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(125, 211, 252)),
+                        HorizontalAlignment = System.Windows.HorizontalAlignment.Right,
+                        Margin = new Thickness(0, -1, 0, 0)
+                    });
+                }
+                Grid.SetColumn(tempStack, 2);
 
                 topGrid.Children.Add(iconEl);
                 topGrid.Children.Add(cityStack);
-                topGrid.Children.Add(tempText);
+                topGrid.Children.Add(tempStack);
                 stack.Children.Add(topGrid);
 
                 if (!r.Error)

@@ -15,7 +15,7 @@
         <img src="logo.svg" class="brand-logo" alt="Logo Visual Lume" />
         <div>
           <div class="brand-title">Visual Lume</div>
-          <div class="brand-sub">Lume Ecosystem • v1.10.0</div>
+          <div class="brand-sub">Lume Ecosystem • v1.10.1</div>
         </div>
       </div>
 
@@ -201,7 +201,10 @@
                   <div id="homeWeatherDesc" class="home-weather-desc">Clique para adicionar cidades</div>
                 </div>
               </div>
-              <strong id="homeWeatherTemp" class="clr-lume txt-15">--°C</strong>
+              <div class="home-weather-right">
+                <strong id="homeWeatherTemp" class="clr-lume txt-15">--°C</strong>
+                <span id="homeWeatherFeels" class="home-weather-feels"></span>
+              </div>
             </div>
           </div>
 
@@ -1084,6 +1087,7 @@
                 <div class="dp-weather-box" id="dpWeatherBox">
                   <div class="dp-weather-title">🌤 CLIMA AO VIVO</div>
                   <div class="dp-weather-temp" id="dpWeatherTemp">28,1°C</div>
+                  <div class="dp-weather-feels" id="dpWeatherFeels">Sensação 29,4°C</div>
                   <div class="dp-weather-city" id="dpWeatherCity">Araraquara • Nublado</div>
                 </div>
               </div>
@@ -1577,7 +1581,26 @@
         <div class="card changelog-card">
           <div class="card-title-row">
             <strong>📋 Histórico de Versões &amp; Mudanças (Changelog)</strong>
-            <span class="badge badge-lume">Versão Atual: v1.10.0</span>
+            <span class="badge badge-lume">Versão Atual: v1.10.1</span>
+          </div>
+
+          <div class="version-entry">
+            <div class="version-front">
+              <span class="badge badge-lume">v1.10.1</span>
+              <strong>Sensação Térmica no Clima (Widget Desktop, Painel Início e Monitoramento)</strong>
+              <span class="muted">26/12/2026</span>
+            </div>
+            <details class="spoiler-box" open>
+              <summary class="spoiler-summary">
+                <span class="spoiler-tag">[SPOILER]</span>
+                <span>Clique para expandir e ler todas as mudanças da versão v1.10.1</span>
+              </summary>
+              <div class="spoiler-body">
+                <ul>
+                  <li><b>[SENSAÇÃO TÉRMICA NO CLIMA]:</b> Adicionada a exibição da <b>sensação térmica</b> (<code>apparent_temperature</code> via Open-Meteo) em todos os pontos do clima: no <b>widget flutuante do Desktop</b>, nos cards detalhados da aba <b>Monitoramento &amp; Clima</b>, no card resumido da aba <b>Início</b> e na <b>Visualização da Área de Trabalho</b>.</li>
+                </ul>
+              </div>
+            </details>
           </div>
 
           <div class="version-entry">
@@ -1586,7 +1609,7 @@
               <strong>Blocos de Anotações no Desktop &amp; Sincronização Bidirecional com Google Drive / OneDrive</strong>
               <span class="muted">24/12/2026</span>
             </div>
-            <details class="spoiler-box" open>
+            <details class="spoiler-box">
               <summary class="spoiler-summary">
                 <span class="spoiler-tag">[SPOILER]</span>
                 <span>Clique para expandir e ler todas as mudanças da versão v1.10.0</span>
@@ -1851,7 +1874,7 @@
           <div class="card-title-row">
             <div>
               <strong>🔄 Atualização Automática &amp; Segura Dentro do App</strong>
-              <span class="badge badge-lume">Atual: v1.10.0</span>
+              <span class="badge badge-lume">Atual: v1.10.1</span>
             </div>
             <div class="header-actions">
               <button id="btnOpenGitHubCard" class="btn btn-sm btn-ghost">🐙 Página no GitHub</button>

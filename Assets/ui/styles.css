@@ -412,6 +412,8 @@ input[type="range"] { accent-color: var(--cyan); width: 100%; cursor: pointer; }
 .home-weather-icon { font-size: 22px; }
 .home-weather-city { font-size: 12.5px; font-weight: 700; color: #FFF; }
 .home-weather-desc { font-size: 11px; color: var(--muted); }
+.home-weather-right { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+.home-weather-feels { font-size: 10.5px; color: var(--cyan-soft); white-space: nowrap; }
 
 /* Home Folders List */
 .home-folders-list { display: flex; flex-direction: column; gap: 6px; }
@@ -782,6 +784,7 @@ input[type="range"] { accent-color: var(--cyan); width: 100%; cursor: pointer; }
 }
 .dp-weather-title { font-size: 6.5px; font-weight: 800; color: var(--cyan); }
 .dp-weather-temp { font-size: 13px; font-weight: 800; color: var(--lume); }
+.dp-weather-feels { font-size: 7.5px; color: var(--cyan-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dp-weather-city { font-size: 7.5px; color: #CBD5E1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .dp-taskbar {
@@ -943,6 +946,7 @@ input[type="range"] { accent-color: var(--cyan); width: 100%; cursor: pointer; }
 .weather-icon { font-size: 32px; }
 .weather-temp { font-size: 28px; font-weight: 800; color: var(--lume); }
 .weather-cond { font-size: 12.5px; color: #E2E8F0; }
+.weather-feels { font-size: 11.5px; color: var(--cyan-soft); margin-top: 2px; }
 .weather-details { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); padding-top: 6px; border-top: 1px solid var(--border); }
 
 .drives-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }

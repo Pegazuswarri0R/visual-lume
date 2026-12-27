@@ -43,7 +43,7 @@ public sealed class UpdateProgressInfo
 /// </summary>
 public sealed class UpdateService : IDisposable
 {
-    public const string CurrentAppVersion = "1.10.0";
+    public const string CurrentAppVersion = "1.10.1";
     public const string DefaultRepo = "Pegazuswarri0R/visual-lume";
 
     private readonly ConfigService _configService;
