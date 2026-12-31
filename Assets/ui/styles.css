@@ -1050,6 +1050,41 @@ input[type="range"] { accent-color: var(--cyan); width: 100%; cursor: pointer; }
 }
 
 /* ==================== SETTINGS / DOCK / SYSTEM ==================== */
+.gamdias-card { display: flex; flex-direction: column; gap: 14px; border-color: rgba(140, 255, 26, 0.24); }
+.gamdias-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.gamdias-lcd-strip {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 12px 14px; border-radius: 12px;
+  background: rgba(5, 9, 14, 0.78);
+  border: 1px solid rgba(148, 179, 214, 0.16);
+}
+.gamdias-lcd-screen {
+  min-width: 128px; padding: 8px 14px; border-radius: 10px;
+  background: #04070B; border: 1px solid rgba(148, 179, 214, 0.22);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.85);
+}
+.gamdias-lcd-screen.connected {
+  border-color: rgba(140, 255, 26, 0.55);
+  box-shadow: inset 0 0 16px rgba(140, 255, 26, 0.10), 0 0 14px rgba(140, 255, 26, 0.14);
+}
+.gamdias-lcd-screen.alarm {
+  border-color: rgba(255, 76, 110, 0.85);
+  box-shadow: inset 0 0 18px rgba(255, 76, 110, 0.25), 0 0 18px rgba(255, 76, 110, 0.35);
+}
+.gamdias-lcd-tag {
+  font-size: 9.5px; font-weight: 800; letter-spacing: 1.4px;
+  color: var(--cyan); text-transform: uppercase;
+}
+.gamdias-lcd-temp {
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: 22px; font-weight: 800; letter-spacing: 1px;
+  color: #E2E8F0; line-height: 1.15;
+}
+.gamdias-lcd-screen.connected .gamdias-lcd-temp { color: var(--lume); text-shadow: 0 0 12px rgba(140, 255, 26, 0.45); }
+.gamdias-lcd-screen.alarm .gamdias-lcd-temp { color: var(--red); text-shadow: 0 0 14px rgba(255, 76, 110, 0.65); }
+.gamdias-lcd-info { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 180px; }
+
 .clock-studio-card, .game-mode-card { display: flex; flex-direction: column; gap: 14px; border-color: rgba(0, 229, 255, 0.20); }
 .clock-controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
 .clock-controls-grid input[type="color"] { width: 100%; height: 32px; border: 1px solid var(--border); border-radius: 8px; background: transparent; cursor: pointer; }

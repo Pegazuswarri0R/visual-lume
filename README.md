@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-1.10.1-8CFF1A?style=for-the-badge&labelColor=0B1016" alt="Versão 1.10.1">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-1.11.0-8CFF1A?style=for-the-badge&labelColor=0B1016" alt="Versão 1.11.0">
   <img src="https://img.shields.io/badge/Windows-11-2B2B2B?style=for-the-badge&logo=windows" alt="Windows 11">
   <img src="https://img.shields.io/badge/idioma-pt--BR-00F0FF?style=for-the-badge&labelColor=0B1016" alt="Português do Brasil">
   <img src="https://img.shields.io/badge/Lume-Ecosystem-9B5CFF?style=for-the-badge&labelColor=0B1016" alt="Lume Ecosystem">
@@ -110,6 +110,7 @@ Escolha entre a **Instalação Full** (recomendada) ou a **Versão Portable** �
 
 - Leitura multi-camada sem depender de apenas uma fonte: **LibreHardwareMonitorLib**, **MSI Afterburner Shared Memory** (funciona até sem Admin), **NVIDIA NVML** e contadores nativos do Windows.
 - Exibe **CPU** (temperatura, uso, clock, consumo em Watts), **GPU** (temperatura, uso, clock, VRAM, Watts, fan), **RAM**, **Placa-Mãe**, **rotação de Fans (RPM / %)**, **histórico térmico ao vivo (60s)** e **Armazenamento (NVMe/SSD)**.
+- **Painel Digital GAMDIAS sem ZEUS CAST:** suporte nativo Win32 USB HID para exibir temperatura em tempo real em watercoolers/gabinetes **GAMDIAS CHIONE Digital (`1B80:B53C`)**, **BOREAS P2-62D (`B53A`)**, **ATLAS Digital (`B538`)** e **BOREAS M2-51D (`B554`)**, economizando RAM e mantendo a atualização ultraleve ativa mesmo durante o Modo Jogo (com cessão automática caso o ZEUS CAST esteja aberto).
 - **Monitoramento do Tempo (opcional):** adicione até **3 cidades** via Open-Meteo (sem chave e sem rastreamento), com temperatura atual, **sensação térmica**, mínima/máxima, umidade, vento e opção de exibir o widget de clima arrastável e redimensionável direto na área de trabalho.
 
 ### Estúdio RGB — fans, memórias RAM, placa-mãe e GPU

@@ -140,6 +140,10 @@ public sealed class ConfigService
             cfg.NotesSync.Provider = "auto";
         if (string.IsNullOrWhiteSpace(cfg.NotesSync.SubfolderName))
             cfg.NotesSync.SubfolderName = "Visual Lume Notas";
+        cfg.GamdiasDisplay ??= new GamdiasDisplayConfig();
+        if (cfg.GamdiasDisplay.SensorSource is not ("cpu" or "gpu" or "max"))
+            cfg.GamdiasDisplay.SensorSource = "cpu";
+        cfg.GamdiasDisplay.AlarmTempC = Math.Clamp(cfg.GamdiasDisplay.AlarmTempC, 65, 105);
         cfg.Dock ??= new DockConfig();
         cfg.NativeTaskbar ??= new NativeTaskbarConfig();
         cfg.ExplorerGlass ??= new ExplorerGlassConfig();

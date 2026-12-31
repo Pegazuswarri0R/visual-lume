@@ -15,7 +15,7 @@
         <img src="logo.svg" class="brand-logo" alt="Logo Visual Lume" />
         <div>
           <div class="brand-title">Visual Lume</div>
-          <div class="brand-sub">Lume Ecosystem • v1.10.1</div>
+          <div class="brand-sub">Lume Ecosystem • v1.11.0</div>
         </div>
       </div>
 
@@ -483,6 +483,56 @@
             </div>
             <div id="fansList" class="fans-list"></div>
           </div>
+        </div>
+
+        <!-- GAMDIAS DIGITAL DISPLAY (NATIVE WIN32 USB HID — ZERO ZEUS CAST) -->
+        <div class="card gamdias-card">
+          <div class="setting-head">
+            <div>
+              <div class="gamdias-title-row">
+                <strong>🖥 Painel Digital GAMDIAS (Sem ZEUS CAST)</strong>
+                <span id="gamdiasStateBadge" class="badge badge-muted">Procurando...</span>
+              </div>
+              <p>Envia a temperatura direto via USB HID (mesmo protocolo nativo do LS OS) para <b>CHIONE Digital</b> (<code>1B80:B53C</code>), <b>BOREAS P2-62D</b> (<code>B53A</code>), <b>ATLAS</b> (<code>B538</code>) e <b>BOREAS M2-51D</b> (<code>B554</code>). Dispensa o app ZEUS CAST para economizar RAM e cede o controle automaticamente se ele for aberto.</p>
+            </div>
+            <input type="checkbox" class="switch" id="chkGamdiasEnabled" checked />
+          </div>
+
+          <div class="gamdias-lcd-strip">
+            <div class="gamdias-lcd-screen" id="gamdiasLcdScreen">
+              <span class="gamdias-lcd-tag" id="gamdiasLcdSensor">CPU</span>
+              <span class="gamdias-lcd-temp" id="gamdiasLcdTemp">--.-°C</span>
+            </div>
+            <div class="gamdias-lcd-info">
+              <strong id="gamdiasDeviceName">Aguardando painel GAMDIAS...</strong>
+              <span id="gamdiasDeviceMeta" class="muted txt-115">USB HID 65 bytes • Protocolo nativo sem drivers extras</span>
+            </div>
+            <button id="btnGamdiasReconnect" class="btn btn-sm btn-ghost">↻ Detectar / Reconectar</button>
+          </div>
+
+          <div class="clock-controls-grid">
+            <label class="ctrl-item">
+              <span>Sensor Exibido no Visor</span>
+              <select id="selGamdiasSensor" class="select-sm">
+                <option value="cpu">Processador — CPU (Padrão LS OS)</option>
+                <option value="gpu">Placa de Vídeo — GPU</option>
+                <option value="max">Mais Quente (CPU ou GPU)</option>
+              </select>
+            </label>
+            <label class="ctrl-item">
+              <span>Alerta Piscando no Visor (<b id="lblGamdiasAlarm">90 °C</b>)</span>
+              <input type="range" id="rngGamdiasAlarm" min="65" max="105" step="1" value="90" />
+            </label>
+          </div>
+
+          <div class="vc-switches">
+            <label class="toggle-inline">
+              <input type="checkbox" id="chkGamdiasKeepGameMode" checked />
+              <span>Manter envio da temperatura ativo durante o Modo Jogo (leitura ultraleve sem perder FPS)</span>
+            </label>
+          </div>
+
+          <div id="gamdiasStatusBox" class="hint-box">Procurando painel GAMDIAS via USB HID...</div>
         </div>
 
         <!-- WEATHER MONITORING (UP TO 3 LOCATIONS - OPT-IN) -->
@@ -1497,7 +1547,7 @@
           <div class="setting-head">
             <div>
               <strong>🎮 Modo Jogo Automático (Hibernar / Parar ao Executar Jogos)</strong>
-              <p>Detecta automaticamente jogos (Steam, Epic, Xbox, Ubisoft, EA, Riot, emuladores e tela cheia) e hiberna vídeo .mp4, sensores, RGB, transparência do Explorer e overlays para entregar 100% de FPS.</p>
+              <p>Detecta automaticamente jogos (Steam, Epic, Xbox, Ubisoft, EA, Riot, emuladores e tela cheia) e hiberna vídeo .mp4, overlays, RGB e transparência do Explorer para entregar 100% de FPS — mantendo opcionalmente apenas o envio ultraleve da temperatura para o painel GAMDIAS.</p>
             </div>
             <input type="checkbox" class="switch" id="chkGameMode" checked />
           </div>
@@ -1581,7 +1631,28 @@
         <div class="card changelog-card">
           <div class="card-title-row">
             <strong>📋 Histórico de Versões &amp; Mudanças (Changelog)</strong>
-            <span class="badge badge-lume">Versão Atual: v1.10.1</span>
+            <span class="badge badge-lume">Versão Atual: v1.11.0</span>
+          </div>
+
+          <div class="version-entry">
+            <div class="version-front">
+              <span class="badge badge-lume">v1.11.0</span>
+              <strong>Painel Digital GAMDIAS Nativo (Sem ZEUS CAST) &amp; Leitura Contínua no Modo Jogo</strong>
+              <span class="muted">31/12/2026</span>
+            </div>
+            <details class="spoiler-box" open>
+              <summary class="spoiler-summary">
+                <span class="spoiler-tag">[SPOILER]</span>
+                <span>Clique para expandir e ler todas as mudanças da versão v1.11.0</span>
+              </summary>
+              <div class="spoiler-body">
+                <ul>
+                  <li><b>[PAINEL DIGITAL GAMDIAS SEM ZEUS CAST]:</b> Integrado o motor nativo Win32 USB HID do <b>LS OS</b> diretamente no Visual Lume para exibir temperatura em tempo real nos painéis <b>GAMDIAS CHIONE Digital</b> (<code>1B80:B53C</code>), <b>BOREAS P2-62D</b> (<code>B53A</code>), <b>ATLAS Digital</b> (<code>B538</code>) e <b>BOREAS M2-51D</b> (<code>B554</code>) — eliminando a necessidade do app <b>ZEUS CAST</b> instalado para economizar memória RAM, com cessão automática caso o ZEUS CAST seja aberto e reconexão automática após suspensão.</li>
+                  <li><b>[ATIVO NO MODO JOGO SEM PERDER FPS]:</b> Nova leitura mínima dedicada que mantém o envio da temperatura para o visor GAMDIAS ativo mesmo enquanto o Modo Jogo hiberna wallpapers, overlays, RGB e HUD.</li>
+                  <li><b>[SENSORES CPU REFORÇADOS]:</b> Priorização aprimorada de <code>Tctl/Tdie</code> / <code>CPU Package</code> + suporte automático de fallback para <code>LumeCpuSensorsV1</code> e <code>HWiNFO64 Shared Memory</code>, além de card dedicado na aba <b>Hardware &amp; Clima</b> com prévia do visor, seleção de sensor (CPU / GPU / Mais Quente) e alerta térmico configurável.</li>
+                </ul>
+              </div>
+            </details>
           </div>
 
           <div class="version-entry">
@@ -1590,7 +1661,7 @@
               <strong>Sensação Térmica no Clima (Widget Desktop, Painel Início e Monitoramento)</strong>
               <span class="muted">26/12/2026</span>
             </div>
-            <details class="spoiler-box" open>
+            <details class="spoiler-box">
               <summary class="spoiler-summary">
                 <span class="spoiler-tag">[SPOILER]</span>
                 <span>Clique para expandir e ler todas as mudanças da versão v1.10.1</span>
@@ -1874,7 +1945,7 @@
           <div class="card-title-row">
             <div>
               <strong>🔄 Atualização Automática &amp; Segura Dentro do App</strong>
-              <span class="badge badge-lume">Atual: v1.10.1</span>
+              <span class="badge badge-lume">Atual: v1.11.0</span>
             </div>
             <div class="header-actions">
               <button id="btnOpenGitHubCard" class="btn btn-sm btn-ghost">🐙 Página no GitHub</button>

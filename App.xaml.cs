@@ -18,6 +18,7 @@ public partial class App : System.Windows.Application
     private AudioLevelService? _audioLevel;
     private OpenRgbClient? _openRgb;
     private GigabyteRgbBridge? _gigabyteBridge;
+    private GamdiasDisplayService? _gamdiasDisplay;
     private RgbEffectEngine? _rgbEngine;
     private WeatherService? _weatherService;
     private GameDetectorService? _gameDetector;
@@ -123,6 +124,7 @@ public partial class App : System.Windows.Application
         _audioLevel = new AudioLevelService();
         _openRgb = new OpenRgbClient();
         _gigabyteBridge = new GigabyteRgbBridge();
+        _gamdiasDisplay = new GamdiasDisplayService(_configService);
         _rgbEngine = new RgbEffectEngine(_configService, _hardwareMonitor, _audioLevel, _openRgb, _gigabyteBridge);
         _weatherService = new WeatherService(_configService);
         _gameDetector = new GameDetectorService(_configService);
@@ -149,9 +151,10 @@ public partial class App : System.Windows.Application
 
         _mainWindow = new MainWindow(
             _configService, _wallpaperService, _wallpaperSearch, _hardwareMonitor, _rgbEngine,
-            _weatherService, _gameDetector, _updateService, _shellService, _nativeTaskbarGlass, _systemControl, _notesCloudSync);
+            _weatherService, _gameDetector, _updateService, _shellService, _nativeTaskbarGlass, _systemControl, _notesCloudSync, _gamdiasDisplay);
         _mainWindow.Icon = LoadBrandWindowIcon();
         _nativeTaskbarGlass.StatusChanged += st => _mainWindow?.NotifyTaskbarStatus(st);
+        _gamdiasDisplay.StatusChanged += st => _mainWindow?.NotifyGamdiasStatus(st);
         _notesCloudSync.StatusChanged += st => Dispatcher.BeginInvoke(() =>
         {
             _mainWindow?.NotifyNotesSyncStatus(st);
@@ -165,17 +168,30 @@ public partial class App : System.Windows.Application
         });
         _mainWindow.ShellConfigChanged += SyncShellWindows;
         _mainWindow.ClockConfigChanged += SyncClockWindow;
+        _mainWindow.GamdiasConfigChanged += () =>
+        {
+            SyncGamdiasHibernatePolicy();
+            _ = Task.Run(() => _gamdiasDisplay?.ApplyConfigAndProbeNow());
+        };
         _mainWindow.ClockDragModeChanged += unlocked => _clockWindow?.SetDragMode(unlocked);
         _mainWindow.SpotlightHotkeyPressed += () => _spotlightWindow.OpenFresh();
         _mainWindow.ControlCenterRequested += () => _controlCenterWindow.ToggleOpen();
         _mainWindow.StartMenuRequested += () => _startMenuWindow.ToggleOpen();
         _mainWindow.StartMenuVisualChanged += () => _startMenuWindow.ApplyVisualConfig(_configService.Config.StartMenu);
 
+        SyncGamdiasHibernatePolicy();
+
         _hardwareMonitor.SnapshotUpdated += snap =>
         {
+            _gamdiasDisplay?.OnHardwareSnapshot(snap);
             if (_hibernated) return;
             _hudWindow?.UpdateHardware(snap);
             _topBarWindow?.UpdateHardware(snap);
+        };
+
+        _hardwareMonitor.MinimalTemperatureUpdated += (cpuTemp, gpuTemp) =>
+        {
+            _gamdiasDisplay?.OnMinimalTemperatures(cpuTemp, gpuTemp);
         };
 
         _weatherService.WeatherUpdated += readings =>
@@ -294,9 +310,18 @@ public partial class App : System.Windows.Application
         });
     }
 
+    private void SyncGamdiasHibernatePolicy()
+    {
+        if (_configService == null || _hardwareMonitor == null) return;
+        var g = _configService.Config.GamdiasDisplay;
+        _hardwareMonitor.SetKeepMinimalTempDuringHibernate(g.Enabled && g.KeepActiveInGameMode);
+    }
+
     private void SetHibernateState(bool hibernate, string gameName)
     {
         _hibernated = hibernate;
+        SyncGamdiasHibernatePolicy();
+        _gamdiasDisplay?.SetGameModeState(hibernate);
         _wallpaperService?.SetHibernated(hibernate);
         _hardwareMonitor?.SetHibernated(hibernate);
         _rgbEngine?.SetHibernated(hibernate);
@@ -850,6 +875,7 @@ public partial class App : System.Windows.Application
         _rgbEngine?.Dispose();
         _openRgb?.Dispose();
         _gigabyteBridge?.Dispose();
+        _gamdiasDisplay?.Dispose();
         _audioLevel?.Dispose();
         _wallpaperService?.Dispose();
         _hardwareMonitor?.Dispose();

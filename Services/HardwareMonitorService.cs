@@ -22,11 +22,14 @@ public sealed class HardwareMonitorService : IDisposable
     private DateTime _lastNvidiaSmi = DateTime.MinValue;
     private NvidiaSmiData? _cachedNvidiaSmi;
     private volatile bool _hibernated;
+    private volatile bool _keepMinimalTempDuringHibernate;
     private bool _disposed;
 
     public void SetHibernated(bool hibernated) => _hibernated = hibernated;
+    public void SetKeepMinimalTempDuringHibernate(bool keep) => _keepMinimalTempDuringHibernate = keep;
 
     public event Action<HardwareSnapshot>? SnapshotUpdated;
+    public event Action<double, double>? MinimalTemperatureUpdated;
 
     public HardwareSnapshot Latest
     {
@@ -96,7 +99,20 @@ public sealed class HardwareMonitorService : IDisposable
 
     private void PollSafe()
     {
-        if (_disposed || _hibernated) return;
+        if (_disposed) return;
+
+        if (_hibernated)
+        {
+            if (!_keepMinimalTempDuringHibernate) return;
+            try
+            {
+                CollectMinimalTempsOnly(out double cpuTemp, out double gpuTemp);
+                MinimalTemperatureUpdated?.Invoke(cpuTemp, gpuTemp);
+            }
+            catch { }
+            return;
+        }
+
         try
         {
             var snap = CollectSnapshot();
@@ -104,6 +120,87 @@ public sealed class HardwareMonitorService : IDisposable
             SnapshotUpdated?.Invoke(snap);
         }
         catch { }
+    }
+
+    /// <summary>
+    /// Ultra-lightweight CPU/GPU temperature read used during Game Mode hibernation so the
+    /// GAMDIAS USB HID display keeps updating in real time with near-zero CPU/RAM/FPS impact.
+    /// </summary>
+    private void CollectMinimalTempsOnly(out double cpuTempC, out double gpuTempC)
+    {
+        cpuTempC = 0;
+        gpuTempC = 0;
+
+        Computer? comp;
+        lock (_computerLock) comp = _computer;
+        if (comp != null)
+        {
+            try
+            {
+                int bestCpuPrio = -1;
+                foreach (var hw in comp.Hardware)
+                {
+                    if (hw.HardwareType == HardwareType.Cpu)
+                    {
+                        hw.Update();
+                        foreach (var s in hw.Sensors)
+                        {
+                            if (s.SensorType != SensorType.Temperature || !s.Value.HasValue) continue;
+                            float val = s.Value.Value;
+                            if (float.IsNaN(val) || float.IsInfinity(val) || val <= 5f || val >= 130f) continue;
+                            int prio = GetCpuTempPriority(s.Name ?? string.Empty);
+                            if (prio > bestCpuPrio)
+                            {
+                                bestCpuPrio = prio;
+                                cpuTempC = Math.Round(val, 1);
+                            }
+                        }
+                    }
+                    else if (hw.HardwareType is HardwareType.GpuNvidia or HardwareType.GpuAmd or HardwareType.GpuIntel)
+                    {
+                        hw.Update();
+                        foreach (var s in hw.Sensors)
+                        {
+                            if (s.SensorType != SensorType.Temperature || !s.Value.HasValue) continue;
+                            float val = s.Value.Value;
+                            if (float.IsNaN(val) || float.IsInfinity(val) || val <= 5f || val >= 130f) continue;
+                            if (s.Name.Contains("Core", StringComparison.OrdinalIgnoreCase) || gpuTempC <= 0)
+                                gpuTempC = Math.Round(val, 1);
+                        }
+                    }
+                }
+            }
+            catch { }
+        }
+
+        if (cpuTempC <= 0 && TryReadLumeDaemonSharedMemory(out double daemonTemp, out _, out _))
+            cpuTempC = Math.Round(daemonTemp, 1);
+
+        if (cpuTempC <= 0 && TryReadHwInfoSharedMemory(out double hwInfoTemp, out _))
+            cpuTempC = Math.Round(hwInfoTemp, 1);
+
+        if (cpuTempC <= 0 || gpuTempC <= 0)
+        {
+            var tmpSnap = new HardwareSnapshot { CpuTempC = cpuTempC, GpuTempC = gpuTempC };
+            if (TryReadMsiAfterburner(tmpSnap, new Dictionary<string, FanReading>()))
+            {
+                if (cpuTempC <= 0) cpuTempC = tmpSnap.CpuTempC;
+                if (gpuTempC <= 0) gpuTempC = tmpSnap.GpuTempC;
+            }
+        }
+    }
+
+    private static int GetCpuTempPriority(string name)
+    {
+        if (name.Contains("Tctl/Tdie", StringComparison.OrdinalIgnoreCase)) return 10;
+        if (name.Equals("CPU Package", StringComparison.OrdinalIgnoreCase)) return 9;
+        if (name.Contains("Tdie", StringComparison.OrdinalIgnoreCase)) return 8;
+        if (name.Equals("Core Average", StringComparison.OrdinalIgnoreCase)) return 7;
+        if (name.Contains("Package", StringComparison.OrdinalIgnoreCase)) return 6;
+        if (name.Contains("Tctl", StringComparison.OrdinalIgnoreCase)) return 6;
+        if (name.Contains("CCD1", StringComparison.OrdinalIgnoreCase)) return 5;
+        if (name.Contains("Core Max", StringComparison.OrdinalIgnoreCase)) return 4;
+        return 1;
     }
 
     private HardwareSnapshot CollectSnapshot()
@@ -135,25 +232,27 @@ public sealed class HardwareMonitorService : IDisposable
                     if (hw.HardwareType == HardwareType.Cpu)
                     {
                         snap.CpuName = hw.Name;
+                        int bestCpuTempPrio = -1;
                         foreach (var s in hw.Sensors)
                         {
                             if (!s.Value.HasValue) continue;
                             float val = s.Value.Value;
+                            if (float.IsNaN(val) || float.IsInfinity(val)) continue;
+                            string sName = s.Name ?? string.Empty;
                             if (s.SensorType == SensorType.Temperature)
                             {
-                                if (s.Name.Contains("Package", StringComparison.OrdinalIgnoreCase) ||
-                                    s.Name.Contains("Tctl", StringComparison.OrdinalIgnoreCase) ||
-                                    s.Name.Contains("Core (Tctl", StringComparison.OrdinalIgnoreCase) ||
-                                    snap.CpuTempC <= 0)
+                                if (val > 5 && val < 130)
                                 {
-                                    if (val > 0 && val < 125)
+                                    int prio = GetCpuTempPriority(sName);
+                                    if (prio > bestCpuTempPrio)
                                     {
+                                        bestCpuTempPrio = prio;
                                         snap.CpuTempC = Math.Round(val, 1);
                                         gotLhmData = true;
                                     }
                                 }
                             }
-                            else if (s.SensorType == SensorType.Load && s.Name.Contains("Total", StringComparison.OrdinalIgnoreCase))
+                            else if (s.SensorType == SensorType.Load && sName.Contains("Total", StringComparison.OrdinalIgnoreCase))
                             {
                                 snap.CpuLoadPercent = Math.Round(val, 1);
                                 gotLhmData = true;
@@ -162,7 +261,7 @@ public sealed class HardwareMonitorService : IDisposable
                             {
                                 snap.CpuClockMhz = Math.Round(val, 0);
                             }
-                            else if (s.SensorType == SensorType.Power && s.Name.Contains("Package", StringComparison.OrdinalIgnoreCase))
+                            else if (s.SensorType == SensorType.Power && sName.Contains("Package", StringComparison.OrdinalIgnoreCase))
                             {
                                 snap.CpuPowerWatts = Math.Round(val, 1);
                             }
@@ -260,7 +359,24 @@ public sealed class HardwareMonitorService : IDisposable
             catch { }
         }
 
-        // 2. MSI Afterburner Shared Memory (works even WITHOUT Admin! Reads CPU Temp, GPU Temp, Fan RPM/%, Clocks, Power)
+        // 2. LumeStation PawnIO Daemon Shared Memory (works WITHOUT Admin if LS OS daemon is running)
+        if (snap.CpuTempC <= 0 && TryReadLumeDaemonSharedMemory(out double lumeTemp, out double lumePower, out double lumeClock))
+        {
+            if (lumeTemp > 0) snap.CpuTempC = Math.Round(lumeTemp, 1);
+            if (snap.CpuPowerWatts <= 0 && lumePower > 0) snap.CpuPowerWatts = Math.Round(lumePower, 1);
+            if (snap.CpuClockMhz <= 0 && lumeClock > 0) snap.CpuClockMhz = Math.Round(lumeClock, 0);
+            backends.Add("Lume CPU Daemon");
+        }
+
+        // 3. HWiNFO64 Shared Memory fallback (works WITHOUT Admin if HWiNFO64 Shared Memory is enabled)
+        if (snap.CpuTempC <= 0 && TryReadHwInfoSharedMemory(out double hwTemp, out double hwPower))
+        {
+            if (hwTemp > 0) snap.CpuTempC = Math.Round(hwTemp, 1);
+            if (snap.CpuPowerWatts <= 0 && hwPower > 0) snap.CpuPowerWatts = Math.Round(hwPower, 1);
+            backends.Add("HWiNFO64");
+        }
+
+        // 4. MSI Afterburner Shared Memory (works even WITHOUT Admin! Reads CPU Temp, GPU Temp, Fan RPM/%, Clocks, Power)
         if (TryReadMsiAfterburner(snap, fansByKey))
         {
             backends.Add("MSI Afterburner");
@@ -419,6 +535,102 @@ public sealed class HardwareMonitorService : IDisposable
             }
 
             return foundAny;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    private struct LumeSharedCpuPacket
+    {
+        public uint Magic;
+        public int SourceFlags;
+        public long TimestampUtcMs;
+        public float CpuTempC;
+        public float CpuPowerW;
+        public float CpuClockMhz;
+    }
+
+    private static bool TryReadLumeDaemonSharedMemory(out double tempC, out double powerW, out double clockMhz)
+    {
+        tempC = 0;
+        powerW = 0;
+        clockMhz = 0;
+        try
+        {
+            using var mmf = MemoryMappedFile.OpenExisting(@"Global\LumeCpuSensorsV1", MemoryMappedFileRights.Read);
+            using var view = mmf.CreateViewAccessor(0, 64, MemoryMappedFileAccess.Read);
+            view.Read(0, out LumeSharedCpuPacket pkt);
+            if (pkt.Magic != 0x4C554D45) return false; // 'LUME'
+            long ageMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - pkt.TimestampUtcMs;
+            if (ageMs < -5000 || ageMs > 10000) return false;
+
+            if (pkt.CpuTempC > 1 && pkt.CpuTempC < 130) tempC = pkt.CpuTempC;
+            if (pkt.CpuPowerW > 0.1 && pkt.CpuPowerW < 600) powerW = pkt.CpuPowerW;
+            if (pkt.CpuClockMhz > 100 && pkt.CpuClockMhz < 9000) clockMhz = pkt.CpuClockMhz;
+            return tempC > 1 || powerW > 0.5;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool TryReadHwInfoSharedMemory(out double tempC, out double powerW)
+    {
+        tempC = 0;
+        powerW = 0;
+        try
+        {
+            using var mmf = MemoryMappedFile.OpenExisting(@"Global\HWiNFO_SENS_SM2", MemoryMappedFileRights.Read);
+            using var view = mmf.CreateViewAccessor(0, 0, MemoryMappedFileAccess.Read);
+
+            uint sig = view.ReadUInt32(0);
+            if (sig != 0x53695748) return false; // 'HWiS'
+
+            uint readingOffset = view.ReadUInt32(32);
+            uint readingSize = view.ReadUInt32(36);
+            uint readingCount = view.ReadUInt32(40);
+            if (readingSize < 300 || readingCount == 0 || readingCount > 4096) return false;
+
+            var labelBuf = new byte[128];
+            int bestTempPrio = -1;
+            int bestPwrPrio = -1;
+
+            for (uint i = 0; i < readingCount; i++)
+            {
+                long off = readingOffset + (long)i * readingSize;
+                uint rType = view.ReadUInt32(off); // 1 = Temp, 5 = Power
+                if (rType != 1 && rType != 5) continue;
+
+                view.ReadArray(off + 12, labelBuf, 0, 128);
+                int nul = Array.IndexOf(labelBuf, (byte)0);
+                var label = Encoding.ASCII.GetString(labelBuf, 0, nul >= 0 ? nul : 128).Trim();
+                double val = view.ReadDouble(off + 284);
+                if (double.IsNaN(val) || double.IsInfinity(val)) continue;
+
+                if (rType == 1 && val > 5 && val < 125)
+                {
+                    int prio = label.Contains("Tctl/Tdie", StringComparison.OrdinalIgnoreCase) ? 10
+                        : label.Equals("CPU Package", StringComparison.OrdinalIgnoreCase) ? 9
+                        : label.Contains("CPU (Tdie)", StringComparison.OrdinalIgnoreCase) ? 8
+                        : label.Contains("Core Temperatures", StringComparison.OrdinalIgnoreCase) ? 6
+                        : label.StartsWith("CPU", StringComparison.OrdinalIgnoreCase) ? 4
+                        : -1;
+                    if (prio > bestTempPrio) { bestTempPrio = prio; tempC = val; }
+                }
+                else if (rType == 5 && val > 0.5 && val < 600)
+                {
+                    int prio = label.Equals("CPU Package Power", StringComparison.OrdinalIgnoreCase) ? 10
+                        : label.Contains("CPU Package", StringComparison.OrdinalIgnoreCase) ? 8
+                        : label.Contains("Package Power", StringComparison.OrdinalIgnoreCase) ? 6
+                        : -1;
+                    if (prio > bestPwrPrio) { bestPwrPrio = prio; powerW = val; }
+                }
+            }
+            return tempC > 1 || powerW > 0.5;
         }
         catch
         {

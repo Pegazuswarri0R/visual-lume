@@ -101,6 +101,7 @@
         if (msg.payload.taskbarStatus) renderTaskbarStatus(msg.payload.taskbarStatus);
         if (msg.payload.windowsTheme) renderWindowsThemeState(msg.payload.windowsTheme);
         if (msg.payload.notesSyncStatus) renderNotesSyncStatus(msg.payload.notesSyncStatus);
+        if (msg.payload.gamdiasStatus) renderGamdiasStatus(msg.payload.gamdiasStatus);
       } else if (msg.type === "state") {
         state.config = msg.payload.config;
         state.wallpapers = msg.payload.wallpapers || [];
@@ -166,6 +167,8 @@
         }
       } else if (msg.type === "notesSyncStatus") {
         renderNotesSyncStatus(msg.payload);
+      } else if (msg.type === "gamdiasStatus") {
+        renderGamdiasStatus(msg.payload);
       } else if (msg.type === "switchTab") {
         switchTab(msg.payload.tab);
       } else if (msg.type === "toast") {
@@ -368,6 +371,15 @@
 
     // Desktop Sticky Notes + Cloud Sync
     renderNotesUi(c);
+
+    // GAMDIAS Digital Display
+    const gd = c.gamdiasDisplay || {};
+    if ($("chkGamdiasEnabled")) $("chkGamdiasEnabled").checked = gd.enabled !== false;
+    if ($("selGamdiasSensor")) $("selGamdiasSensor").value = gd.sensorSource || "cpu";
+    const gdAlarm = gd.alarmTempC ?? 90;
+    if ($("rngGamdiasAlarm")) $("rngGamdiasAlarm").value = gdAlarm;
+    if ($("lblGamdiasAlarm")) $("lblGamdiasAlarm").textContent = `${gdAlarm} °C`;
+    if ($("chkGamdiasKeepGameMode")) $("chkGamdiasKeepGameMode").checked = gd.keepActiveInGameMode !== false;
 
     $("chkSpotlight").checked = !!c.spotlightHotkeyEnabled;
     $("chkControlCenterHotkey").checked = c.controlCenterHotkeyEnabled !== false;
@@ -2403,6 +2415,88 @@
   if ($("btnNotesPickFolder")) $("btnNotesPickFolder").addEventListener("click", () => post("notes:pickFolder"));
   if ($("btnNotesOpenFolder")) $("btnNotesOpenFolder").addEventListener("click", () => post("notes:openFolder"));
   if ($("btnNotesGetGDrive")) $("btnNotesGetGDrive").addEventListener("click", () => post("notes:downloadGoogleDrive"));
+
+  // ==================== GAMDIAS DIGITAL DISPLAY (NATIVE WIN32 USB HID) ====================
+  function renderGamdiasStatus(st) {
+    if (!st) return;
+    state.gamdiasStatus = st;
+
+    const badge = $("gamdiasStateBadge");
+    const lcdScreen = $("gamdiasLcdScreen");
+    const lcdSensor = $("gamdiasLcdSensor");
+    const lcdTemp = $("gamdiasLcdTemp");
+    const devName = $("gamdiasDeviceName");
+    const devMeta = $("gamdiasDeviceMeta");
+    const statusBox = $("gamdiasStatusBox");
+
+    if (badge) {
+      if (st.state === "connected") {
+        badge.textContent = st.isGameModeActive ? "🎮 Ativo (Modo Jogo)" : "● Conectado";
+        badge.className = "badge badge-lume";
+      } else if (st.state === "waiting_sensor") {
+        badge.textContent = "● Detectado (Aguardando Sensor)";
+        badge.className = "badge badge-cyan";
+      } else if (st.state === "yielded_zeus") {
+        badge.textContent = "⏸ ZEUS CAST Ativo";
+        badge.className = "badge badge-amber";
+      } else if (st.state === "disabled") {
+        badge.textContent = "○ Desativado";
+        badge.className = "badge badge-muted";
+      } else {
+        badge.textContent = "○ Não Detectado";
+        badge.className = "badge badge-muted";
+      }
+    }
+
+    if (lcdScreen) {
+      lcdScreen.classList.toggle("connected", st.state === "connected");
+      lcdScreen.classList.toggle("alarm", !!st.alarmFlashing);
+    }
+    if (lcdSensor) lcdSensor.textContent = st.activeSensorLabel || "CPU";
+    if (lcdTemp) {
+      lcdTemp.textContent = st.state === "connected" && st.lastTempC > 0
+        ? `${Number(st.lastTempC).toFixed(1)}°C`
+        : "--.-°C";
+    }
+    if (devName) {
+      devName.textContent = st.deviceName
+        ? st.deviceName
+        : (st.zeusCastRunning ? "Controle cedido ao ZEUS CAST" : "Nenhum painel GAMDIAS detectado");
+    }
+    if (devMeta) {
+      if (st.deviceId) {
+        const gmTxt = st.keepActiveInGameMode ? "Ativo no Modo Jogo" : "Pausa no Modo Jogo";
+        devMeta.textContent = `USB HID ${st.deviceId} • 65 bytes Output Report • ${gmTxt}`;
+      } else {
+        devMeta.textContent = "Compatível: CHIONE (B53C), BOREAS P2-62D (B53A), ATLAS (B538), BOREAS M2-51D (B554)";
+      }
+    }
+    if (statusBox && st.statusMessage) {
+      statusBox.textContent = st.statusMessage;
+    }
+  }
+
+  function emitGamdiasConfig() {
+    post("gamdias:update", {
+      enabled: $("chkGamdiasEnabled").checked,
+      sensorSource: $("selGamdiasSensor").value,
+      alarmTempC: parseInt($("rngGamdiasAlarm").value, 10) || 90,
+      keepActiveInGameMode: $("chkGamdiasKeepGameMode").checked
+    });
+  }
+
+  ["chkGamdiasEnabled", "selGamdiasSensor", "chkGamdiasKeepGameMode"].forEach((id) => {
+    if ($(id)) $(id).addEventListener("change", emitGamdiasConfig);
+  });
+  if ($("rngGamdiasAlarm")) {
+    $("rngGamdiasAlarm").addEventListener("input", () => {
+      if ($("lblGamdiasAlarm")) $("lblGamdiasAlarm").textContent = `${$("rngGamdiasAlarm").value} °C`;
+      emitGamdiasConfig();
+    });
+  }
+  if ($("btnGamdiasReconnect")) {
+    $("btnGamdiasReconnect").addEventListener("click", () => post("gamdias:reconnect"));
+  }
 
   post("ready");
 })();

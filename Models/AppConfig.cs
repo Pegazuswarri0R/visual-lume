@@ -96,7 +96,7 @@ public sealed class UpdateConfig
 {
     public bool AutoNotify { get; set; } = true; // Checks GitHub releases automatically & notifies on screen; never installs silently.
     public string ReleasesRepo { get; set; } = "Pegazuswarri0R/visual-lume";
-    public string LastSeenVersion { get; set; } = "1.10.1";
+    public string LastSeenVersion { get; set; } = "1.11.0";
 }
 
 public sealed class GameShortcutItem
@@ -152,6 +152,14 @@ public sealed class NotesSyncConfig
     public string SubfolderName { get; set; } = "Visual Lume Notas";
     public bool AutoSync { get; set; } = true;
     public bool ExportMarkdownFiles { get; set; } = true;
+}
+
+public sealed class GamdiasDisplayConfig
+{
+    public bool Enabled { get; set; } = true;
+    public string SensorSource { get; set; } = "cpu"; // cpu | gpu | max
+    public int AlarmTempC { get; set; } = 90; // 65 to 105 °C (flashing alert on LCD)
+    public bool KeepActiveInGameMode { get; set; } = true;
 }
 
 public sealed class AppConfig
@@ -226,6 +234,9 @@ public sealed class AppConfig
 
     // RGB Lighting Studio
     public RgbConfig Rgb { get; set; } = new();
+
+    // GAMDIAS Digital Display (CHIONE / BOREAS / ATLAS — native USB HID, zero ZEUS CAST)
+    public GamdiasDisplayConfig GamdiasDisplay { get; set; } = new();
 
     // Backup of original Windows wallpaper for 1-click restore
     public string OriginalWindowsWallpaper { get; set; } = string.Empty;

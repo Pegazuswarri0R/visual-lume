@@ -38,6 +38,7 @@ public partial class MainWindow : Window
     private readonly NativeTaskbarGlassService _nativeTaskbarGlass;
     private readonly SystemControlService _systemControl;
     private readonly NotesCloudSyncService _notesCloudSync;
+    private readonly GamdiasDisplayService _gamdiasDisplay;
 
     private bool _webViewReady;
     private bool _forceClose;
@@ -47,6 +48,7 @@ public partial class MainWindow : Window
 
     public event Action? ShellConfigChanged;
     public event Action? ClockConfigChanged;
+    public event Action? GamdiasConfigChanged;
     public event Action<bool>? ClockDragModeChanged;
     public event Action? SpotlightHotkeyPressed;
     public event Action? ControlCenterRequested;
@@ -65,7 +67,8 @@ public partial class MainWindow : Window
         SystemShellService shellService,
         NativeTaskbarGlassService nativeTaskbarGlass,
         SystemControlService systemControl,
-        NotesCloudSyncService notesCloudSync)
+        NotesCloudSyncService notesCloudSync,
+        GamdiasDisplayService gamdiasDisplay)
     {
         InitializeComponent();
         _configService = configService;
@@ -80,6 +83,7 @@ public partial class MainWindow : Window
         _nativeTaskbarGlass = nativeTaskbarGlass;
         _systemControl = systemControl;
         _notesCloudSync = notesCloudSync;
+        _gamdiasDisplay = gamdiasDisplay;
 
         Loaded += OnLoaded;
         _hardwareMonitor.SnapshotUpdated += OnHardwareUpdated;
@@ -165,6 +169,12 @@ public partial class MainWindow : Window
     public void NotifyNotesSyncStatus(NotesCloudStatus status)
     {
         SendToUi("notesSyncStatus", status);
+    }
+
+    public void NotifyGamdiasStatus(GamdiasDisplayStatus status)
+    {
+        if (!_webViewReady || !IsVisible) return;
+        SendToUi("gamdiasStatus", status);
     }
 
     public async void CheckUpdatesAndFocus()
@@ -253,7 +263,10 @@ public partial class MainWindow : Window
         WindowState = WindowState.Normal;
         Activate();
         if (_webViewReady)
+        {
             SendToUi("switchTab", new { tab = tabName });
+            SendToUi("gamdiasStatus", _gamdiasDisplay.LatestStatus);
+        }
     }
 
     public void ForceClose()
@@ -323,7 +336,8 @@ public partial class MainWindow : Window
             latestUpdate = _updateService.LatestResult,
             taskbarStatus = _nativeTaskbarGlass.LatestStatus,
             windowsTheme = BuildWindowsThemePayload(),
-            notesSyncStatus = _notesCloudSync.LatestStatus
+            notesSyncStatus = _notesCloudSync.LatestStatus,
+            gamdiasStatus = _gamdiasDisplay.LatestStatus
         });
     }
 
@@ -475,6 +489,39 @@ public partial class MainWindow : Window
                         }
                     }
                     break;
+
+                // GAMDIAS Digital Display (CHIONE / BOREAS / ATLAS — native Win32 USB HID, zero ZEUS CAST)
+                case "gamdias:update":
+                    _configService.Update(c =>
+                    {
+                        if (data.TryGetProperty("enabled", out var v)) c.GamdiasDisplay.Enabled = v.GetBoolean();
+                        if (data.TryGetProperty("sensorSource", out v)) c.GamdiasDisplay.SensorSource = v.GetString() ?? "cpu";
+                        if (data.TryGetProperty("alarmTempC", out v)) c.GamdiasDisplay.AlarmTempC = Math.Clamp(v.GetInt32(), 65, 105);
+                        if (data.TryGetProperty("keepActiveInGameMode", out v)) c.GamdiasDisplay.KeepActiveInGameMode = v.GetBoolean();
+                    });
+                    GamdiasConfigChanged?.Invoke();
+                    PushStateToUi();
+                    break;
+
+                case "gamdias:reconnect":
+                {
+                    await Task.Run(() => _gamdiasDisplay.ApplyConfigAndProbeNow());
+                    var st = _gamdiasDisplay.LatestStatus;
+                    SendToUi("gamdiasStatus", st);
+                    SendToUi("toast", new
+                    {
+                        message = st.State switch
+                        {
+                            "connected" => $"Painel {st.DeviceName} conectado ({st.LastTempC:0.0} °C)!",
+                            "waiting_sensor" => $"Painel {st.DeviceName} detectado! Aguardando leitura do sensor.",
+                            "yielded_zeus" => "ZEUS CAST está aberto — feche o ZEUS CAST para o Visual Lume assumir o visor.",
+                            "disabled" => "Ative o leitor do painel GAMDIAS para conectar.",
+                            _ => "Nenhum painel GAMDIAS (CHIONE / BOREAS / ATLAS) encontrado via USB."
+                        },
+                        ok = st.State is "connected" or "waiting_sensor"
+                    });
+                    break;
+                }
 
                 // Weather (Opt-in, up to 3 locations)
                 case "weather:toggle":
